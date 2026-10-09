@@ -8,6 +8,7 @@
 - El usuario confirmó cuatro marcadores y límite de zoom en iPhone 17.
 - Se inició el flujo de especificaciones, contexto portable y skill del proyecto para continuar en Git y otras IA.
 - Se creó el repositorio privado `Rodri-Paredes/cochaYa` y se preparó el primer commit de código, documentos y evidencias.
+- Se añadió una verificación automática en GitHub para pruebas de API, compilación web y tipos del cliente móvil.
 
 ## 2026-10-08
 

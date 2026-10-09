@@ -12,6 +12,7 @@ Terminar cochaYa! para presentarlo como proyecto de grado el 12 de octubre. El n
 - API `backend/`: Express/Mongoose con MongoDB. La integración aprobó **86** comprobaciones, incluidas rechazo de creación/búsqueda fuera de Cochabamba. La ruta pública entrega solo campos seguros de registros sintéticos.
 - Móvil `mobile/`: Expo SDK 57. `npm run typecheck` y `npm run build` exportaron Android/iOS. El usuario confirmó cuatro marcadores y límite del mapa en su iPhone 17. Falta completar el recorrido de reporte y atención en teléfonos.
 - Demo local: `node docs/start-local.cjs` deja web en `http://127.0.0.1:5178`, API en puerto 5004 y MongoDB en 27019. Metro usa 8081; la IP LAN observada fue 192.168.0.38, que puede cambiar.
+- GitHub: repositorio privado `Rodri-Paredes/cochaYa`, rama `main`; `.github/workflows/ci.yml` comprueba API, build web y tipos móviles en cada push/PR. Consulta el estado de la ejecución antes de declarar una entrega validada en remoto.
 
 ## Dónde continuar
 
