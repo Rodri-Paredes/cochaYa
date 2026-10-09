@@ -20,8 +20,12 @@ const login=email=>req('/auth/login',null,{email,password:'password123'});
  await expect('CP-03 formulario vacío','/incidents',ct,{},400);
  const payload={title:'[DEMO] Recorrido integración',description:'Bache sintético para verificar todo el recorrido',category:'potholes',latitude:-17.3895,longitude:-66.1568,images:[photo],operationKey:'test-key-unique-001'};
  await expect('Fuera del área de Cochabamba','/incidents',ct,{...payload,latitude:-17.50},400);
+ await expect('Descripción menor de 10 caracteres','/incidents',ct,{...payload,description:'123456789'},400);
+ await expect('Título de tipo inválido','/incidents',ct,{...payload,title:123},400);
  for(const changes of [{latitude:100},{images:[]},{images:['data:image/png;base64,dGVzdA==']},{category:'inexistente'},{description:'corta'}])await expect('Validación '+Object.keys(changes),'/incidents',ct,{...payload,...changes},400);
  const created=await expect('CP-04 registro','/incidents',ct,payload,201),id=created._id,path=`/incidents/${id}`;
+ const brief=await expect('Reporte breve sin título','/incidents',ct,{...payload,title:'',description:'Bache grande',operationKey:'brief-report-001'},201);
+ check('Título generado desde categoría',()=>assert.equal(brief.title,'Baches en Cochabamba'));
  const replay=await expect('Reintento idempotente','/incidents',ct,payload,200);check('Código conservado',()=>assert.equal(replay._id,id));
  const near=await expect('CP-05 proximidad','/incidents/nearby?latitude=-17.3895&longitude=-66.1568&category=potholes',ct,null,200);check('Coincide sin datos privados',()=>{assert.ok(near.some(i=>i._id===id));assert.equal(near[0].reportedBy,undefined);});
  for(const q of ['latitude=-17.3895&longitude=-66.1568&category=water','latitude=-17.39&longitude=-66.16&category=potholes']){const data=await req('/incidents/nearby?'+q,ct);check('Categoría o radio excluye',()=>{assert.equal(data.status,200);assert.ok(!data.body.some(i=>i._id===id));});}

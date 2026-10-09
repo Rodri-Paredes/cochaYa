@@ -9,7 +9,8 @@ Terminar cochaYa! para presentarlo como proyecto de grado el 12 de octubre. El n
 ## Estado técnico comprobado
 
 - Web `project/`: React/Vite, landing y paneles. `npm run build` pasó el 9/10. El mapa público mostró cuatro marcadores, límite de zoom y sin desborde a 1366/390 px. Capturas en `docs/evidencias/2026-10-09/`.
-- API `backend/`: Express/Mongoose con MongoDB. La integración aprobó **86** comprobaciones, incluidas rechazo de creación/búsqueda fuera de Cochabamba. La ruta pública entrega solo campos seguros de registros sintéticos.
+- API `backend/`: Express/Mongoose con MongoDB. La integración aprobó **90** comprobaciones, incluidas rechazo de creación/búsqueda fuera de Cochabamba y reporte breve sin título. La ruta pública entrega solo campos seguros de registros sintéticos.
+- Reporte breve: el usuario guardó un reporte desde iPhone 17 con las reglas anteriores y preguntó por la fricción del texto. Se hizo título opcional y descripción mínima de 10 caracteres; la API genera “{categoría} en Cochabamba” si el título queda vacío. La integración pasó **90** comprobaciones. Falta repetir el formulario nuevo en el teléfono.
 - Móvil `mobile/`: Expo SDK 57. `npm run typecheck` y `npm run build` exportaron Android/iOS. El usuario confirmó cuatro marcadores y límite del mapa en su iPhone 17. Falta completar el recorrido de reporte y atención en teléfonos.
 - Demo local: `node docs/start-local.cjs` deja web en `http://127.0.0.1:5178`, API en puerto 5004 y MongoDB en 27019. Metro usa 8081; la IP LAN observada fue 192.168.0.38, que puede cambiar.
 - GitHub: repositorio privado `Rodri-Paredes/cochaYa`, rama `main`; `.github/workflows/ci.yml` comprueba API, build web y tipos móviles en cada push/PR. Consulta el estado de la ejecución antes de declarar una entrega validada en remoto.

@@ -45,13 +45,14 @@ const createIncident = async (req, res) => {
   try {
     const { title, description, category, latitude, longitude, images, operationKey } = req.body;
     if (!coordinatesValid(latitude, longitude)) return fail(res, 'La ubicación debe estar dentro del área de cobertura de Cochabamba');
-    if (typeof title !== 'string' || !title.trim() || title.length > 120 || typeof description !== 'string' || description.trim().length < 20 || description.length > 1000 || !category || !validPhotos(images)) return fail(res, 'Completa título, descripción de 20 a 1000 caracteres, categoría y de 1 a 3 fotografías PNG/JPEG/WebP (máximo 5 MB cada una)');
+    if ((title !== undefined && (typeof title !== 'string' || title.trim().length > 120)) || typeof description !== 'string' || description.trim().length < 10 || description.length > 1000 || !category || !validPhotos(images)) return fail(res, 'Completa una descripción de 10 a 1000 caracteres, categoría y de 1 a 3 fotografías PNG/JPEG/WebP (máximo 5 MB cada una). El título es opcional');
     const catalogCategory=typeof category==='string' ? await Category.findOne({code:category,active:true}) : null;
     if (!catalogCategory) return fail(res, 'Categoría inactiva o inexistente');
+    const reportTitle=typeof title==='string' && title.trim() ? title.trim() : `${catalogCategory.name} en Cochabamba`;
     if (operationKey !== undefined && (typeof operationKey !== 'string' || operationKey.length < 8 || operationKey.length > 128)) return fail(res, 'Clave de operación inválida');
     if (operationKey) { const prior = await populateIncident(Incident.findOne({ reportedBy: req.user._id, operationKey })); if (prior) return res.json(await hydrate(prior)); }
     const imageRefs=await storePhotos(images,createdFiles);
-    const i = await Incident.create({ title, description: description.trim(), category, categoryName:catalogCategory.name, latitude, longitude, location: { type: 'Point', coordinates: [longitude, latitude] }, images:imageRefs, image: imageRefs[0], operationKey, reportedBy: req.user._id, history: [{ event: 'created', status: 'pending', note: 'Incidencia registrada', changedBy: req.user._id }] });
+    const i = await Incident.create({ title:reportTitle, description: description.trim(), category, categoryName:catalogCategory.name, latitude, longitude, location: { type: 'Point', coordinates: [longitude, latitude] }, images:imageRefs, image: imageRefs[0], operationKey, reportedBy: req.user._id, history: [{ event: 'created', status: 'pending', note: 'Incidencia registrada', changedBy: req.user._id }] });
     saved=true;
     await require('../lib/notifications').syncIncident(i._id).catch(()=>{});
     res.status(201).json(await hydrate(populateIncident(Incident.findById(i._id))));

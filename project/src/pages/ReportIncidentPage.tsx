@@ -70,7 +70,7 @@ export default function ReportIncidentPage() {
   };
 
   const handleSubmit = async () => {
-    if (!selectedCategory || !title.trim() || description.trim().length < 20 || !locationConfirmed || !images.length) { setError('Completa categoría, título, descripción de al menos 20 caracteres, fotografía y confirma la ubicación.'); return; }
+    if (!selectedCategory || description.trim().length < 10 || !locationConfirmed || !images.length) { setError('Selecciona categoría, escribe una descripción de al menos 10 caracteres, añade una fotografía y confirma la ubicación. El título es opcional.'); return; }
     setIsSubmitting(true);
     setError('');
     try { const created = await api<{ _id: string }>('/incidents', { method: 'POST', body: JSON.stringify({ title, description, category: selectedCategory, operationKey, latitude: coordinates.lat, longitude: coordinates.lng, images }) }); setCreatedId(created._id); setIsSubmitted(true); }
@@ -214,6 +214,7 @@ export default function ReportIncidentPage() {
                 <Input
                   id="title"
                   placeholder={t('report.field_title_ph')}
+                  maxLength={120}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="h-11 rounded-xl bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white"
@@ -227,6 +228,7 @@ export default function ReportIncidentPage() {
                 <Textarea
                   id="description"
                   placeholder={t('report.field_desc_ph')}
+                  maxLength={1000}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="min-h-[110px] rounded-xl bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white"
@@ -312,7 +314,7 @@ export default function ReportIncidentPage() {
 
               <div>
                 <p className="font-bold text-slate-900">
-                  {title || t('report.preview_title_ph')}
+                  {title.trim() || (selectedCategory ? `${categories.find(c=>c.id===selectedCategory)?.label || 'Incidencia'} en Cochabamba` : t('report.preview_title_ph'))}
                 </p>
                 <p className="text-xs text-slate-600 line-clamp-2 mt-1">
                   {description || t('report.preview_desc_ph')}

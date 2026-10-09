@@ -5,6 +5,7 @@ Estas especificaciones expresan el comportamiento acordado; el código y las pru
 - [Producto y alcance](product.md)
 - [Arquitectura y contratos](architecture.md)
 - [Mapa de incidencias y cobertura](features/mapa-incidencias.md)
+- [Reporte ciudadano breve](features/reporte-rapido.md)
 - [Trabajo pendiente priorizado](backlog.md)
 - [Decisiones](decisions/0001-cobertura-urbana.md)
 - [Plantilla para funciones nuevas](TEMPLATE.md)
