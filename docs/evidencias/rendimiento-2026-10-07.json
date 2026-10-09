@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-07T21:00:36.846Z",
+  "node": "v24.14.1",
+  "incidents": 10000,
+  "environment": "MongoDB temporal local, sin fotos; 30 usuarios concurrentes, 10 consultas por usuario",
+  "list": {
+    "requests": 300,
+    "concurrentUsers": 30,
+    "errors": 0,
+    "p95ms": 602.6731999999997,
+    "maxMs": 954.7560920000001
+  },
+  "nearbyHttp": {
+    "requests": 300,
+    "concurrentUsers": 30,
+    "errors": 0,
+    "p95ms": 166.96388000000024,
+    "maxMs": 375.60665900000004
+  },
+  "geospatialQuery": {
+    "requests": 300,
+    "p95ms": 107.4715240000005
+  },
+  "targets": {
+    "listP95ms": 2000,
+    "geospatialQueryP95ms": 250
+  }
+}

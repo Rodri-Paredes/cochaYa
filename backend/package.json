@@ -1,0 +1,30 @@
+{
+  "name": "cochacity-backend",
+  "version": "1.0.0",
+  "description": "API académica cochaYa!",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node config/seed-runner.js",
+    "test:integration": "node test/integration.test.js",
+    "test:persistence": "node test/persistence.test.js",
+    "test:unit": "node --test test/filters.test.js",
+    "test:storage": "node test/storage.test.js",
+    "test:closure": "node test/closure.test.js",
+    "test:performance": "node test/performance.test.js",
+    "test:recovery": "node test/recovery.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb-memory-server": "^11.2.0",
+    "mongoose": "^8.4.0"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

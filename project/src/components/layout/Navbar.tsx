@@ -1,0 +1,1 @@
+export default function Navbar({title,subtitle}:{title?:string;subtitle?:string;showSearch?:boolean}){return <header className="bg-white border-b p-4 pl-16 lg:pl-6"><h1 className="font-bold text-xl">{title}</h1><p className="text-sm text-slate-500">{subtitle}</p></header>;}

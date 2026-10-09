@@ -1,0 +1,39 @@
+{
+  "fecha": "2026-10-06",
+  "tipo": "Resumen de resultados observados; no es un log crudo",
+  "comprobaciones": [
+    {
+      "comando": "npm run test:integration --prefix backend",
+      "resultado": "84 comprobaciones aprobadas en MongoDB temporal aislado"
+    },
+    {
+      "comando": "npm run test:storage --prefix backend",
+      "resultado": "12 MB binarios separados, documento menor de 3 KB, recuperación idéntica, compatibilidad y limpieza de adjuntos de operación fallida"
+    },
+    {
+      "comando": "PERSISTENCE_TEST_URI=mongodb://127.0.0.1:27019/cochacity_test_persistence npm run test:persistence --prefix backend",
+      "resultado": "Incidencia, fotografías idénticas e historial conservados después de reiniciar API"
+    },
+    {
+      "comando": "npm run typecheck --prefix project; npm run build --prefix project",
+      "resultado": "Tipos y build aprobados; advertencias de bundle >500 kB y Browserslist antigua"
+    },
+    {
+      "comando": "npm run typecheck --prefix mobile; npm run build --prefix mobile",
+      "resultado": "Tipos aprobados y bundles Hermes Android/iOS exportados; sin ejecución en dispositivos"
+    },
+    {
+      "comando": "node docs/capture-catalogs.mjs",
+      "resultado": "7 capturas, cero excepciones JavaScript; formularios de alta/edición, categoría dinámica y atención por otro integrante aprobados"
+    },
+    {
+      "comando": "node backend/test/filters.test.js",
+      "resultado": "3 pruebas aprobadas; 0 fallos"
+    },
+    {
+      "comando": "EVIDENCE_API_URL=http://127.0.0.1:5004/api EVIDENCE_WEB_URL=http://127.0.0.1:5178 node docs/capture-evidence.mjs",
+      "resultado": "Recorrido completo, recuperación de red y escritorio/responsive aprobados; cero excepciones JavaScript"
+    }
+  ],
+  "pendientes": "Ver docs/ESTADO-ENTREGA.md"
+}

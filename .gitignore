@@ -1,0 +1,15 @@
+.env
+**/.env
+**/node_modules/
+**/dist/
+**/.expo/
+*.tsbuildinfo
+
+.local/
+.agents/
+.aws/
+.codex/
+
+# Otros proyectos del directorio universitario; cochaYa! vive en backend, project y mobile.
+lulumelon-site/
+style-shop-site/

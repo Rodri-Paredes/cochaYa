@@ -1,0 +1,10 @@
+services:
+  mongodb:
+    image: mongo:8.2
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - cochacity_demo:/data/db
+    restart: unless-stopped
+volumes:
+  cochacity_demo:

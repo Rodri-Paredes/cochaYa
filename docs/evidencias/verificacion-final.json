@@ -1,0 +1,35 @@
+{
+  "fecha": "2026-10-05",
+  "tipo": "Resumen de resultados observados; no es un log crudo",
+  "comprobaciones": [
+    {
+      "comando": "npm ls --depth=0 (backend, project, mobile)",
+      "resultado": "Dependencias satisfechas, exit 0"
+    },
+    {
+      "comando": "npm run typecheck --prefix project && npm run build --prefix project",
+      "resultado": "exit 0; Vite advierte bundle mayor de 500 kB y Browserslist antigua"
+    },
+    {
+      "comando": "npm run typecheck --prefix mobile",
+      "resultado": "exit 0"
+    },
+    {
+      "comando": "npm run build --prefix mobile",
+      "resultado": "exit 0; Android 584 módulos e iOS 586 módulos; bundles Hermes exportados"
+    },
+    {
+      "comando": "npm run test:integration --prefix backend",
+      "resultado": "exit 0; 55 comprobaciones PASS en MongoDB temporal aislado"
+    },
+    {
+      "comando": "PERSISTENCE_TEST_URI=mongodb://127.0.0.1:27019/cochacity_test_persistence npm run test:persistence --prefix backend",
+      "resultado": "exit 0; incidencia, fotografía e historial conservados tras reiniciar API"
+    },
+    {
+      "comando": "npm run test:unit --prefix backend",
+      "resultado": "exit 0; archivo de pruebas aprobado; contiene tres casos de búsqueda y fecha"
+    }
+  ],
+  "pendientes": "Ver docs/ESTADO-ENTREGA.md"
+}
