@@ -76,7 +76,7 @@ El nombre visible es **cochaYa!**. Las cuentas de demostración, identificadores
 | Administrador | admin@cochacity.bo |
 | Técnico | carlos.mendoza@cochacity.gov |
 
-1. Ciudadano: entrar, escribir una descripción breve (10–1000 caracteres), seleccionar categoría, adjuntar PNG/JPEG/WebP y confirmar el punto. El título es opcional; si se omite, se genera desde la categoría. Consultar coincidencias a 30 m antes del envío. La confirmación contiene el código MongoDB único.
+1. Ciudadano: entrar, escribir un título de 10–120 caracteres y una descripción de 10–1000 caracteres, seleccionar categoría, adjuntar PNG/JPEG/WebP y confirmar el punto. Consultar coincidencias a 30 m antes del envío. La confirmación contiene el código MongoDB único.
 2. Cerrar sesión y entrar como administrador. Buscar el reporte, escribir motivo, asignar al técnico activo individualmente o dentro de una cuadrilla y establecer prioridad.
 3. Entrar como técnico. Seleccionar tarea, iniciar, guardar avances con observación/foto, y finalizar con observación y evidencia.
 4. Administrador: verificar detalle/historial, escribir motivo y pulsar Cerrar incidencia.

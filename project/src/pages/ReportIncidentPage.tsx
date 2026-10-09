@@ -70,7 +70,7 @@ export default function ReportIncidentPage() {
   };
 
   const handleSubmit = async () => {
-    if (!selectedCategory || description.trim().length < 10 || !locationConfirmed || !images.length) { setError('Selecciona categoría, escribe una descripción de al menos 10 caracteres, añade una fotografía y confirma la ubicación. El título es opcional.'); return; }
+    if (!selectedCategory || title.trim().length < 10 || description.trim().length < 10 || !locationConfirmed || !images.length) { setError('Selecciona categoría, escribe título y descripción de al menos 10 caracteres cada uno, añade una fotografía y confirma la ubicación.'); return; }
     setIsSubmitting(true);
     setError('');
     try { const created = await api<{ _id: string }>('/incidents', { method: 'POST', body: JSON.stringify({ title, description, category: selectedCategory, operationKey, latitude: coordinates.lat, longitude: coordinates.lng, images }) }); setCreatedId(created._id); setIsSubmitted(true); }
@@ -214,6 +214,7 @@ export default function ReportIncidentPage() {
                 <Input
                   id="title"
                   placeholder={t('report.field_title_ph')}
+                  minLength={10}
                   maxLength={120}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -314,7 +315,7 @@ export default function ReportIncidentPage() {
 
               <div>
                 <p className="font-bold text-slate-900">
-                  {title.trim() || (selectedCategory ? `${categories.find(c=>c.id===selectedCategory)?.label || 'Incidencia'} en Cochabamba` : t('report.preview_title_ph'))}
+                  {title.trim() || t('report.preview_title_ph')}
                 </p>
                 <p className="text-xs text-slate-600 line-clamp-2 mt-1">
                   {description || t('report.preview_desc_ph')}

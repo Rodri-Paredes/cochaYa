@@ -45,10 +45,10 @@ const createIncident = async (req, res) => {
   try {
     const { title, description, category, latitude, longitude, images, operationKey } = req.body;
     if (!coordinatesValid(latitude, longitude)) return fail(res, 'La ubicación debe estar dentro del área de cobertura de Cochabamba');
-    if ((title !== undefined && (typeof title !== 'string' || title.trim().length > 120)) || typeof description !== 'string' || description.trim().length < 10 || description.length > 1000 || !category || !validPhotos(images)) return fail(res, 'Completa una descripción de 10 a 1000 caracteres, categoría y de 1 a 3 fotografías PNG/JPEG/WebP (máximo 5 MB cada una). El título es opcional');
+    if (typeof title !== 'string' || title.trim().length < 10 || title.trim().length > 120 || typeof description !== 'string' || description.trim().length < 10 || description.length > 1000 || !category || !validPhotos(images)) return fail(res, 'Completa título de 10 a 120 caracteres, descripción de 10 a 1000 caracteres, categoría y de 1 a 3 fotografías PNG/JPEG/WebP (máximo 5 MB cada una)');
     const catalogCategory=typeof category==='string' ? await Category.findOne({code:category,active:true}) : null;
     if (!catalogCategory) return fail(res, 'Categoría inactiva o inexistente');
-    const reportTitle=typeof title==='string' && title.trim() ? title.trim() : `${catalogCategory.name} en Cochabamba`;
+    const reportTitle=title.trim();
     if (operationKey !== undefined && (typeof operationKey !== 'string' || operationKey.length < 8 || operationKey.length > 128)) return fail(res, 'Clave de operación inválida');
     if (operationKey) { const prior = await populateIncident(Incident.findOne({ reportedBy: req.user._id, operationKey })); if (prior) return res.json(await hydrate(prior)); }
     const imageRefs=await storePhotos(images,createdFiles);
