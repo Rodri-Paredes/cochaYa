@@ -1,0 +1,27 @@
+{
+  "checkedAtUtc": "2026-10-16T23:15:23Z",
+  "change": "CP-110",
+  "scope": "Expo photo-picker timeout and late-result recovery",
+  "automated": {
+    "photoPickerGateTests": {
+      "passed": 4,
+      "failed": 0
+    },
+    "mobileCiTestSuites": "passed",
+    "expoTypecheck": "passed",
+    "expoIosExport": "passed",
+    "expoAndroidExport": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "device": {
+    "userConfirmedExpoGoLoadsOn": [
+      "iPhone"
+    ],
+    "androidLoadConfirmed": false,
+    "photoSelectionAndSubmissionConfirmed": false
+  },
+  "limitations": [
+    "Automated timer tests do not replace selecting and submitting a real image on a phone.",
+    "expo-image-picker 57.0.20 does not apply shouldDownloadFromNetwork to the iOS PHPicker image-loading path; iCloud image behavior remains unverified."
+  ]
+}

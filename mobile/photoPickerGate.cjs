@@ -13,4 +13,12 @@ function createPhotoPickerGate() {
   };
 }
 
-module.exports = {createPhotoPickerGate};
+function withPhotoPickerTimeout(operation, timeoutMs, timeoutMessage) {
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(timeoutMessage)), timeoutMs);
+  });
+  return Promise.race([Promise.resolve(operation), deadline]).finally(() => clearTimeout(timer));
+}
+
+module.exports = {createPhotoPickerGate, withPhotoPickerTimeout};

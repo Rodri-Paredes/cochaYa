@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {createPhotoPickerGate} = require('../photoPickerGate.cjs');
+const {createPhotoPickerGate, withPhotoPickerTimeout} = require('../photoPickerGate.cjs');
 
 test('ignora una segunda apertura mientras cámara o galería siguen activas', async () => {
   const runPhotoPicker = createPhotoPickerGate();
@@ -25,4 +25,26 @@ test('libera la apertura si el selector falla', async () => {
   const runPhotoPicker = createPhotoPickerGate();
   await assert.rejects(runPhotoPicker(async () => {throw new Error('fallo del selector');}), /fallo del selector/);
   assert.equal(await runPhotoPicker(async () => {}), true);
+});
+
+test('vence el selector sin permitir que una respuesta tardía cambie el borrador', async () => {
+  const runPhotoPicker = createPhotoPickerGate();
+  const events = [];
+  let finishPicker;
+  const nativePicker = new Promise(resolve => {finishPicker = resolve;});
+
+  await assert.rejects(() => runPhotoPicker(async () => {
+    const result = await withPhotoPickerTimeout(nativePicker, 5, 'selector vencido');
+    events.push(result);
+  }), /selector vencido/);
+  assert.equal(await runPhotoPicker(async () => {}), true);
+
+  finishPicker({uri: 'file://late.jpg'});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(events, []);
+});
+
+test('devuelve el resultado si cámara o galería responden antes del límite', async () => {
+  const result = await withPhotoPickerTimeout(Promise.resolve({uri: 'file://photo.jpg'}), 100, 'selector vencido');
+  assert.deepEqual(result, {uri: 'file://photo.jpg'});
 });

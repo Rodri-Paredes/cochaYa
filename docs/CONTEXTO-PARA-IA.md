@@ -2,9 +2,13 @@
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
+## Vencimiento recuperable del selector de fotos — CP-110 (16/10/2026)
+
+Cámara, galería y permiso de cámara ahora tienen un límite de 60 segundos. Al vencer, Expo informa cómo recuperarse y libera el bloqueo de los botones; una respuesta nativa tardía no adjunta una foto al borrador. El bloqueo pasó 4/4 pruebas, todas las suites móviles de CI, typecheck y exportaciones iOS/Android. El usuario confirmó que Expo Go abre en iPhone; no confirmó Android ni la selección/envío físico de fotos. Al inspeccionar `expo-image-picker` 57.0.20 se confirmó que `shouldDownloadFromNetwork` no controla fotos de PHPicker (solo la ruta de video); no se puede asegurar que una selección desde iCloud evite una descarga. Criterio: [reporte rápido 35](../specs/features/reporte-rapido.md); [evidencia CP-110](evidencias/2026-10-16/photo-picker/resultado.json). Próximo: confirmar la selección, adjunto, envío y navegación en iPhone; resolver Android y el caso de iCloud en la ronda física.
+
 ## Verificación de entorno activo — CP-109 (16/10/2026)
 
-Se reutilizaron los servicios cochaYa! existentes; MongoDB/API/web no fueron reemplazados. La portada web por LAN devolvió HTTP 200, mostró los cuatro puntos sintéticos y no registró errores JavaScript. La API de mapa público devolvió HTTP 200, cuatro elementos con los siete campos permitidos y coordenadas dentro de la cobertura de demostración. Metro respondió HTTP 200 con SDK 57 y su proceso usa `http://192.168.0.38:5004/api`; URI Expo Go actual: `exp://192.168.0.38:8081`. La URI y disponibilidad de LAN se comprobaron desde este equipo; no se afirma que un teléfono haya conectado. [Evidencia](evidencias/2026-10-16/runtime/landing-lan.json). Próximo: recorrido físico de ciudadano/técnico/administración en iPhone y Android, especialmente selección de cámara/galería y envío.
+Se reutilizaron los servicios cochaYa! existentes; MongoDB/API/web no fueron reemplazados. La portada web por LAN devolvió HTTP 200, mostró los cuatro puntos sintéticos y no registró errores JavaScript. La API de mapa público devolvió HTTP 200, cuatro elementos con los siete campos permitidos y coordenadas dentro de la cobertura de demostración. Metro respondió HTTP 200 con SDK 57 y su proceso usa `http://192.168.0.38:5004/api`; URI Expo Go actual: `exp://192.168.0.38:8081`. El usuario confirmó que cochaYa! abre en iPhone; Android y los flujos físicos siguen pendientes. [Evidencia](evidencias/2026-10-16/runtime/landing-lan.json). Próximo: recorrido físico de ciudadano/técnico/administración en iPhone y Android, especialmente selección de cámara/galería y envío.
 
 ## Avance más reciente — CP-108 (16/10/2026)
 

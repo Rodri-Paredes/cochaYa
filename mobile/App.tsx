@@ -75,8 +75,12 @@ const {clampNoticePage, parseNoticeFeed} = require('./noticeFeed.cjs') as {
   clampNoticePage: (page: number, total: number, pageSize?: number) => number;
   parseNoticeFeed: (value: unknown) => {items: Notice[]; total: number; unread: number; page: number; limit: number};
 };
-const {createPhotoPickerGate} = require('./photoPickerGate.cjs') as {createPhotoPickerGate: () => (operation: () => Promise<void>) => Promise<boolean>};
+const {createPhotoPickerGate, withPhotoPickerTimeout} = require('./photoPickerGate.cjs') as {
+  createPhotoPickerGate: () => (operation: () => Promise<void>) => Promise<boolean>;
+  withPhotoPickerTimeout: <T>(operation: Promise<T>, timeoutMs: number, timeoutMessage: string) => Promise<T>;
+};
 const {createPhotoPickerOptions} = require('./photoPickerOptions.cjs') as {createPhotoPickerOptions: (mode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode) => ImagePicker.ImagePickerOptions};
+const PHOTO_PICKER_TIMEOUT_MS = 60_000;
 const {createNearbySearchController} = require('./nearbySearch.cjs') as {
   createNearbySearchController: (onChange: (state: NearbySearchState) => void) => NearbySearchController;
 };
@@ -316,13 +320,21 @@ export default function App() {
     setProfileName(updated.name); setCurrentPassword(''); setNewPassword(''); setMessage('Perfil actualizado.');
   }, 'Guardando tu perfil');
   async function choosePhoto(camera: boolean, target: 'report' | 'evidence') {
-    if (camera && (await ImagePicker.requestCameraPermissionsAsync()).status !== 'granted') throw Error('Permiso de cámara denegado. Puedes elegir una foto de la galería.');
+    if (camera) {
+      const permission = await withPhotoPickerTimeout(
+        ImagePicker.requestCameraPermissionsAsync(), PHOTO_PICKER_TIMEOUT_MS,
+        'La solicitud de cámara tardó demasiado. Cierra cualquier aviso pendiente e inténtalo otra vez.',
+      );
+      if (permission.status !== 'granted') throw Error('Permiso de cámara denegado. Puedes elegir una foto de la galería.');
+    }
     const currentCount = target === 'report' ? photos.length : taskDraft.evidence.length;
     if (currentCount >= 3) throw Error('Ya añadiste 3 fotografías. Quita una para elegir otra.');
     const pickerOptions = createPhotoPickerOptions(ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Current);
-    const result = camera
-      ? await ImagePicker.launchCameraAsync(pickerOptions)
-      : await ImagePicker.launchImageLibraryAsync(pickerOptions);
+    const result = await withPhotoPickerTimeout(
+      camera ? ImagePicker.launchCameraAsync(pickerOptions) : ImagePicker.launchImageLibraryAsync(pickerOptions),
+      PHOTO_PICKER_TIMEOUT_MS,
+      `La ${camera ? 'cámara' : 'galería'} tardó demasiado. Cierra el selector si sigue abierto e inténtalo otra vez.`,
+    );
     if (result.canceled) return;
     if (currentCount + result.assets.length > 3) throw Error('Puedes adjuntar hasta 3 fotografías. Quita una antes de añadir más.');
     if (!result.assets.length) return;

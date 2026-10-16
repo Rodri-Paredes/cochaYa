@@ -1,9 +1,15 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Recuperar el selector de fotos que no responde (CP-110)
+
+- Cámara/galería y el permiso de cámara ahora vencen a los 60 segundos con un error recuperable. Si el selector nativo devuelve una foto tarde, se descarta; el formulario no añade ese resultado ni mantiene bloqueados los botones.
+- Todas las suites móviles definidas en CI, el typecheck y la exportación Expo para iOS/Android aprobaron localmente. El usuario confirmó que Expo Go abre en iPhone; selección/envío de fotos en el teléfono y carga en Android siguen pendientes. [Evidencia](evidencias/2026-10-16/photo-picker/resultado.json).
+- Inspección del SDK instalado: `shouldDownloadFromNetwork` se aplica a la ruta de video y no controla la carga de fotos de PHPicker; no se afirma que una foto de iCloud evite descargarse. [Criterio 35](../specs/features/reporte-rapido.md); estado detallado en [la matriz](TEST-MATRIX.md).
+
 ## 2026-10-16 — Comprobar disponibilidad actual de la demo (CP-109)
 
 - Web y API responden por la LAN actual; el mapa público entrega cuatro marcadores sintéticos y solo los siete campos permitidos. La portada mostró cero errores JavaScript.
-- Metro está activo con SDK 57 y referencia la API de la misma LAN. La prueba confirma preparación del entorno local, no conexión del teléfono. [Evidencia](evidencias/2026-10-16/runtime/landing-lan.json).
+- Metro está activo con SDK 57 y referencia la API de la misma LAN. Después, el usuario confirmó que la app abre en iPhone; Android y la selección/envío de fotos no están confirmados. [Evidencia](evidencias/2026-10-16/runtime/landing-lan.json).
 
 ## 2026-10-16 — Validar la respuesta de reportes cercanos (CP-108)
 

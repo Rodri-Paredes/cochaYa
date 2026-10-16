@@ -1,5 +1,5 @@
 {
-  "checkedAtUtc": "2026-10-16T23:05:13Z",
+  "checkedAtUtc": "2026-10-16T23:12:34Z",
   "scope": "Live local demo readiness; no authenticated data or records were changed.",
   "web": {
     "url": "http://192.168.0.38:5178/",
@@ -29,6 +29,11 @@
     "runtimeVersion": "exposdk:57.0.0",
     "apiBaseInProcessEnvironment": "http://192.168.0.38:5004/api",
     "deepLink": "exp://192.168.0.38:8081",
-    "physicalDeviceConnectionVerified": false
+    "physicalDeviceConnectionVerified": true,
+    "userConfirmedExpoGoLoadsOn": [
+      "iPhone"
+    ],
+    "androidLoadConfirmed": false,
+    "photoSelectionConfirmed": false
   }
 }
