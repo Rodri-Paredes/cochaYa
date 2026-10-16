@@ -3,7 +3,7 @@
 ## 2026-10-16 — Confirmar reportes Expo sin esperar recargas (CP-101)
 
 - Expo muestra la confirmación inmediatamente después de recibir un identificador persistido; refrescar la bandeja y los avisos ocurre en segundo plano. Un error o timeout conserva el borrador y su clave idempotente, y no repite la escritura automáticamente.
-- Cuatro pruebas cubren respuesta confirmada, recarga colgada, fallo de red, respuesta sin identificador y reintento explícito con la misma clave. Typecheck y exportaciones Expo iOS/Android aprobaron localmente; CI y revisión física del tiempo de espera/reintento siguen pendientes.
+- Cuatro pruebas cubren respuesta confirmada, recarga colgada, fallo de red, respuesta sin identificador y reintento explícito con la misma clave. Typecheck, exportaciones Expo iOS/Android y GitHub Actions aprobaron ([CI CP-101](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38965939699)); revisión física del tiempo de espera/reintento sigue pendiente.
 
 ## 2026-10-16 — Filtros de período para administración Expo (CP-100)
 

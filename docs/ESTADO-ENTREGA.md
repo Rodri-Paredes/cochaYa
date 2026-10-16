@@ -20,7 +20,7 @@ Actualización CP-99 (16/10): el lanzador inició MongoDB, API y web desde cero 
 
 Actualización CP-100 (16/10): la administración Expo filtra la bandeja e indicadores por fechas locales inclusivas, mantiene el período al paginar/cambiar estado y rechaza entradas inválidas sin consulta. Cliente 5/5, filtros API 3/3, typecheck y exportaciones iOS/Android pasaron; GitHub Actions completó exitosamente todas las etapas ([CI CP-100](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38964351634)). Falta recorrido táctil.
 
-Actualización CP-101 (16/10): Expo confirma el reporte y libera la carga después de recibir `_id`, sin esperar consultas secundarias. La recarga de lista/avisos ocurre en segundo plano. Fallos y respuestas incompletas no limpian campos ni rotan la clave; el reintento es explícito. Cuatro pruebas del cliente, typecheck y exportaciones iOS/Android pasaron localmente. CI y la prueba con red lenta/desconectada en teléfono siguen pendientes.
+Actualización CP-101 (16/10): Expo confirma el reporte y libera la carga después de recibir `_id`, sin esperar consultas secundarias. La recarga de lista/avisos ocurre en segundo plano. Fallos y respuestas incompletas no limpian campos ni rotan la clave; el reintento es explícito. Cuatro pruebas del cliente, typecheck y exportaciones iOS/Android pasaron localmente; GitHub Actions pasó todas las etapas ([CI CP-101](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38965939699)). La prueba con red lenta/desconectada en teléfono sigue pendiente.
 
 ## Actualización de software — 13/10/2026
 
