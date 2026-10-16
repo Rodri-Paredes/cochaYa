@@ -2,6 +2,10 @@
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
+## Avance más reciente — CP-104 (16/10/2026)
+
+El panel web administrativo ya consulta el estado de la programación local de respaldos: desactivado, en curso, reciente, atrasado o con último intento fallido. Muestra última ejecución, última copia exitosa, próxima ejecución y retención, y no expone rutas ni detalles internos. La API deniega acceso a ciudadanos y la respuesta limita sus campos. Ocho suites unitarias backend, integración API 125/125 en Mongo temporal, compilación web, comprobaciones de sintaxis y `git diff --check` pasaron. Esto aporta visibilidad local, no alertas fuera del servicio ni evidencia de copia externa o metas RPO/RTO. Criterios: [respaldo](../specs/features/respaldo.md); evidencia: [CP-104](TEST-MATRIX.md).
+
 ## Avance más reciente — CP-103 (16/10/2026)
 
 Tras el reporte de una imagen explícita aceptada, la moderación local del backend procesa cada foto en seis vistas: una general, cuatro cuadrantes y el centro; toma la puntuación máxima por clase y falla de forma cerrada si una vista no se puede validar. La suite unitaria de backend pasó (7 archivos) y moderación pasó 16/16; GitHub Actions completo pasó para CP-103 ([ejecución](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38970317929)). Un smoke del NSFWJS local con un fixture gris sintético devolvió cinco clases válidas, aceptó esa imagen neutral y tomó 7.246 ms en frío (incluye carga del modelo) y 471/421 ms en caliente. [Evidencia](evidencias/2026-10-16/moderacion-multivista/resultado.json). No acredita detección real ni precisión; la evaluación con imágenes autorizadas y la revisión en el teléfono siguen pendientes. Criterio 32 y [decisión 0003](../specs/decisions/0003-moderacion-multivista.md).

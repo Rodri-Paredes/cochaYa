@@ -24,9 +24,13 @@ test('programa una copia inmediata si no hay respaldo previo y luego cada 24 hor
   const schedule = createBackupSchedule({runBackup: async () => {runs += 1;}, now: () => now, ...clock});
   schedule.start(null);
   assert.equal([...clock.timers.values()][0].delay, 0);
+  assert.deepEqual(schedule.getStatus(), {running:false,lastAttemptAt:null,lastSuccessAt:null,lastRunStatus:'never',nextRunAt:new Date(now).toISOString()});
   await clock.fireNext();
   assert.equal(runs, 1);
   assert.equal([...clock.timers.values()][0].delay, DAY_MS);
+  assert.equal(schedule.getStatus().lastRunStatus, 'succeeded');
+  assert.equal(schedule.getStatus().lastSuccessAt, new Date(now).toISOString());
+  assert.equal(schedule.getStatus().nextRunAt, new Date(now+DAY_MS).toISOString());
   now += DAY_MS;
   await clock.fireNext();
   assert.equal(runs, 2);
@@ -50,8 +54,11 @@ test('programa la próxima copia según la última exitosa y reintenta fallos en
   await clock.fireNext();
   assert.deepEqual(errors, ['disco temporalmente lleno']);
   assert.equal([...clock.timers.values()][0].delay, HOUR_MS);
+  assert.equal(schedule.getStatus().lastRunStatus, 'failed');
+  assert.equal(schedule.getStatus().lastAttemptAt, new Date(now).toISOString());
   fail = false;
   await clock.fireNext();
+  assert.equal(schedule.getStatus().lastRunStatus, 'succeeded');
   assert.equal([...clock.timers.values()][0].delay, DAY_MS);
   await schedule.stop();
 });
@@ -64,12 +71,15 @@ test('detener el programador limpia el timer y espera una copia en curso', async
   schedule.start();
   const running = clock.fireNext();
   await new Promise(resolve => setImmediate(resolve));
+  assert.equal(schedule.getStatus().running, true);
+  assert.equal(schedule.getStatus().nextRunAt, null);
   const stopping = schedule.stop().then(() => {stopped = true;});
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(stopped, false);
   finishBackup();
   await Promise.all([running, stopping]);
   assert.equal(stopped, true);
+  assert.equal(schedule.getStatus().running, false);
   assert.equal(clock.timers.size, 0);
 });
 
@@ -103,6 +113,7 @@ test('solo activa el programador si se declara una instancia local de proceso ú
   await assert.rejects(startScheduledBackup({...base, env: {BACKUP_SCHEDULE_ENABLED: 'true'}}), /BACKUP_SINGLE_PROCESS=true/);
   await assert.rejects(startScheduledBackup({...base, env: {BACKUP_SCHEDULE_ENABLED: 'true', BACKUP_SINGLE_PROCESS: 'true', MONGODB_URI: 'mongodb+srv://remote/db'}}), /Solo se permiten bases locales/);
   const stop = await startScheduledBackup({...base, env: {BACKUP_SCHEDULE_ENABLED: 'false'}});
+  assert.equal(stop.getStatus().enabled, false);
   await stop();
 });
 

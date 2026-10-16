@@ -52,7 +52,11 @@ function createScheduledBackupTask({db, writeGate, backgroundWriter, directory, 
 }
 
 async function startScheduledBackup({db, writeGate, backgroundWriter, env = process.env, logger = console, now = Date.now, schedulerDependencies = {}}) {
-  if (env.BACKUP_SCHEDULE_ENABLED !== 'true') return async () => {};
+  if (env.BACKUP_SCHEDULE_ENABLED !== 'true') {
+    const stop = async () => {};
+    stop.getStatus = () => ({enabled: false, retentionDays: null, running: false, lastAttemptAt: null, lastSuccessAt: null, lastRunStatus: 'disabled', nextRunAt: null});
+    return stop;
+  }
   if (env.BACKUP_SINGLE_PROCESS !== 'true') throw new Error('El respaldo programado requiere declarar BACKUP_SINGLE_PROCESS=true');
   if (typeof backgroundWriter?.pause !== 'function' || typeof backgroundWriter?.resume !== 'function') throw new Error('No se pudo coordinar el trabajador interno de avisos');
   const uri = env.MONGODB_URI || 'mongodb://127.0.0.1:27017/cochacity';
@@ -77,7 +81,9 @@ async function startScheduledBackup({db, writeGate, backgroundWriter, env = proc
   const latest = await findLatestBackupAt(directory);
   schedule.start(latest);
   logger.info(`Respaldo local diario habilitado (${databaseName}, retención ${configuredRetention} días)`);
-  return () => schedule.stop();
+  const stop = () => schedule.stop();
+  stop.getStatus = () => ({enabled: true, retentionDays: configuredRetention, ...schedule.getStatus()});
+  return stop;
 }
 
 module.exports = {startScheduledBackup, createScheduledBackupTask, ensurePrivateDirectory, findLatestBackupAt, pruneBackups, DAY_MS, HOUR_MS};

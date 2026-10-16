@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Mostrar estado del respaldo al equipo administrativo (CP-104)
+
+- El panel web informa si la programación está apagada, ejecutándose, reciente, atrasada o si falló el intento más reciente; muestra último intento, última copia exitosa, próxima ejecución y retención.
+- La ruta es exclusiva de administradores y devuelve solo campos operativos permitidos, sin rutas locales, URI ni detalle interno de errores. Ocho suites unitarias backend pasaron; integración API 125/125 en Mongo temporal y build web aprobaron. Sigue pendiente la operación supervisada fuera del entorno local, copia externa y medición RPO/RTO en piloto.
+
 ## 2026-10-16 — Ampliar moderación a vistas locales múltiples (CP-103)
 
 - El servidor analiza cada imagen en una vista general, cuatro cuadrantes y el centro; combina por clase la puntuación más alta y no guarda el reporte ni la evidencia si una vista detecta contenido restringido o no se puede validar. Las imágenes no salen del backend.

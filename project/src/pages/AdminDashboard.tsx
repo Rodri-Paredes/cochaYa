@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { AlertTriangle, CheckCircle2, Clock3, History, Loader2, MapPin, RefreshCw, Users } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock3, HardDrive, History, Loader2, MapPin, RefreshCw, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import DashboardLayout from '../components/layout/DashboardLayout';
 import { api } from '../lib/api';
@@ -20,6 +20,7 @@ type Category = {code:string;name:string;active:boolean};
 type HistoryEntry = { status: string; note?: string; evidence?: string[]; changedAt: string; changedBy?: User; team?: {name:string}; previousTeam?: {name:string} };
 type Incident = { _id: string; title: string; description: string; category: string; status: string; priority: string; latitude: number; longitude: number; image?: string; images?: string[]; reportedBy: User; assignedTo?: User; assignedTeam?: Team; history?: HistoryEntry[]; createdAt: string; __v: number };
 type Metrics = { total: number; pending: number; inProgress: number; resolved: number; closed: number; technicians: number; byCategory: { _id: string; count: number }[]; averageClosureDays: number | null };
+type BackupStatus = {enabled:boolean;health:'disabled'|'running'|'failed'|'stale'|'recent';running:boolean;lastAttemptAt:string|null;lastSuccessAt:string|null;lastRunStatus:string;nextRunAt:string|null;retentionDays:number|null};
 const categoryLabels: Record<string,string> = {potholes:'Baches',street_lights:'Luminarias',green_areas:'Áreas verdes',garbage:'Basura',water:'Agua',infrastructure:'Infraestructura'};
 const labels: Record<string, string> = { pending: 'Pendiente', in_progress: 'En progreso', resolved: 'Resuelto', closed: 'Cerrado', low: 'Baja', medium: 'Media', high: 'Alta', critical: 'Crítica', rejected: 'Rechazado', duplicate: 'Duplicado' };
 const marker = L.divIcon({ className: 'custom-marker', html: '<div style="background:#0f766e;border:3px solid white;border-radius:50%;width:28px;height:28px;box-shadow:0 2px 8px #0005"></div>', iconSize: [28, 28], iconAnchor: [14, 14] });
@@ -36,6 +37,9 @@ export default function AdminDashboard() {
   const [total, setTotal] = useState(0);
   const [revision, setRevision] = useState(0);
   const [listError, setListError] = useState('');
+  const [backupStatus, setBackupStatus] = useState<BackupStatus|null>(null);
+  const [backupStatusError, setBackupStatusError] = useState('');
+  const [backupStatusLoading, setBackupStatusLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savingTitle, setSavingTitle] = useState('Guardando cambios de la incidencia');
@@ -59,6 +63,12 @@ export default function AdminDashboard() {
     finally { if (request === detailRequest.current) setDetailLoading(false); }
   }, []);
   useEffect(() => () => { detailRequest.current++; }, []);
+  useEffect(() => {
+    let active=true;
+    setBackupStatusLoading(true);setBackupStatusError('');
+    api<BackupStatus>('/admin/backups/status').then(value=>{if(active)setBackupStatus(value);}).catch(error=>{if(active){setBackupStatus(null);setBackupStatusError(error instanceof Error?error.message:'No se pudo consultar el estado del respaldo.');}}).finally(()=>{if(active)setBackupStatusLoading(false);});
+    return()=>{active=false;};
+  },[revision]);
   useEffect(() => {
     let active = true;
     Promise.all([api<User[]>('/admin/technicians'), api<Team[]>('/catalogs/teams'), api<Category[]>('/catalogs/categories')])
@@ -99,11 +109,21 @@ export default function AdminDashboard() {
   };
   const categoryName=(code:string)=>catalogCategories.find(c=>c.code===code)?.name || categoryLabels[code] || code;
   const statusClass = (value: string) => value === 'pending' ? 'bg-amber-50 text-amber-700 border-amber-200' : value === 'in_progress' ? 'bg-blue-50 text-blue-700 border-blue-200' : value === 'resolved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200';
+  const backupHealthLabel:Record<BackupStatus['health'],string>={disabled:'Desactivado',running:'En curso',failed:'Último intento fallido',stale:'Atrasado',recent:'Copia reciente'};
+  const backupHealthClass=backupStatus?.health==='recent'?'border-emerald-200 bg-emerald-50 text-emerald-700':backupStatus?.health==='running'?'border-blue-200 bg-blue-50 text-blue-700':backupStatus?.health==='disabled'?'border-slate-200 bg-slate-100 text-slate-600':'border-amber-200 bg-amber-50 text-amber-800';
+  const formatBackupTime=(value:string|null)=>value?new Intl.DateTimeFormat('es-BO',{dateStyle:'medium',timeStyle:'short',timeZone:'America/La_Paz'}).format(new Date(value)):'Sin registro';
   const cards: { name: string; value: string | number; Icon: LucideIcon }[] = [{ name: 'Total', value: metrics?.total ?? '—', Icon: AlertTriangle }, { name: 'Pendientes', value: metrics?.pending ?? '—', Icon: Clock3 }, { name: 'En progreso', value: metrics?.inProgress ?? '—', Icon: Loader2 }, { name: 'Resueltos', value: metrics?.resolved ?? '—', Icon: CheckCircle2 }, { name: 'Técnicos', value: metrics?.technicians ?? '—', Icon: Users }];
   return <DashboardLayout title="Panel administrativo" subtitle="Revisión, asignación y seguimiento de incidencias">
     <div className="space-y-6">
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}{message && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{message}</div>}
       <div className="admin-overview"><div className="admin-counts" aria-label="Resumen de incidencias">{cards.map(({ name, value, Icon }) => <div key={name} className="admin-count"><Icon size={16} /><span>{name}</span><strong>{value}</strong></div>)}</div><Button aria-label="Actualizar panel administrativo" variant="outline" onClick={load} disabled={loading || saving || detailLoading} className="gap-2"><RefreshCw className={loading ? 'animate-spin' : ''} size={16} /><span>Actualizar</span></Button></div>
+      <section aria-labelledby="backup-status-title" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id="backup-status-title" className="flex items-center gap-2 font-bold text-slate-900"><HardDrive size={18} className="text-blue-700" /> Estado del respaldo local</h2><p className="mt-1 text-sm text-slate-600">Consulta de solo lectura del programador diario de la API.</p></div>{backupStatus&&<Badge variant="outline" className={backupHealthClass}>{backupHealthLabel[backupStatus.health]}</Badge>}</div>
+        {backupStatusLoading?<p role="status" className="mt-4 text-sm text-slate-500">Consultando estado…</p>:backupStatusError?<p role="alert" className="mt-4 text-sm text-red-700">{backupStatusError}</p>:backupStatus&&<>
+          <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4"><div className="rounded-xl bg-slate-50 p-3"><span className="text-slate-500">Última copia exitosa</span><p className="mt-1 font-semibold text-slate-900">{formatBackupTime(backupStatus.lastSuccessAt)}</p></div><div className="rounded-xl bg-slate-50 p-3"><span className="text-slate-500">Último intento</span><p className="mt-1 font-semibold text-slate-900">{formatBackupTime(backupStatus.lastAttemptAt)}</p></div><div className="rounded-xl bg-slate-50 p-3"><span className="text-slate-500">Próxima ejecución</span><p className="mt-1 font-semibold text-slate-900">{formatBackupTime(backupStatus.nextRunAt)}</p></div><div className="rounded-xl bg-slate-50 p-3"><span className="text-slate-500">Retención configurada</span><p className="mt-1 font-semibold text-slate-900">{backupStatus.retentionDays?`${backupStatus.retentionDays} días`:'No configurada'}</p></div></div>
+          <p className="mt-3 text-xs leading-5 text-slate-500">{backupStatus.health==='disabled'?'La programación está desactivada en este entorno.':backupStatus.health==='failed'?'El último intento falló; la API volverá a intentarlo según su programación.':backupStatus.health==='stale'?'No se registra una copia exitosa durante las últimas 24 horas.':backupStatus.health==='running'?'La API está creando una copia en este momento.':'La última copia exitosa está dentro de las últimas 24 horas.'} Este indicador no confirma una restauración ni sustituye la supervisión externa.</p>
+        </>}
+      </section>
       <details className="admin-advanced"><summary>Indicadores y filtros por período</summary><div className="admin-advanced-content"><p>Período horario: America/La_Paz</p><div className="admin-date-filters"><label>Desde<input aria-label="Fecha desde" type="date" value={from} onChange={e=>setFrom(e.target.value)} /></label><label>Hasta<input aria-label="Fecha hasta" type="date" value={to} onChange={e=>setTo(e.target.value)} /></label><label>Categoría<select aria-label="Categoría" value={category} onChange={e=>setCategory(e.target.value)}><option value="">Todas</option>{catalogCategories.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label></div><p>Tiempo medio hasta validación: <strong>{metrics?.averageClosureDays == null ? 'Sin casos cerrados en este período' : metrics.averageClosureDays.toFixed(2)+' días'}</strong></p>{!!metrics?.byCategory.length&&<p>Por categoría: {metrics.byCategory.map(c=>`${categoryName(c._id)}: ${c.count}`).join(' · ')}</p>}</div></details>
       <div className="admin-workspace grid xl:grid-cols-[1.2fr_.8fr] gap-6">
         <section className="admin-list-column rounded-2xl border bg-white shadow-sm overflow-hidden"><div className="border-b p-4"><h2 className="font-bold text-slate-900">Incidencias</h2><div className="mt-3 grid sm:grid-cols-3 gap-2"><Input aria-label="Buscar incidencias" placeholder="Buscar título o descripción" value={search} onChange={(e) => setSearch(e.target.value)} /><select aria-label="Filtrar por estado" className="h-10 rounded-md border px-3 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">Todos los estados</option>{['pending','in_progress','resolved','closed','rejected','duplicate'].map(k=>[k,labels[k]]).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select><select aria-label="Filtrar por prioridad" className="h-10 rounded-md border px-3 text-sm" value={priority} onChange={(e) => setPriority(e.target.value)}><option value="all">Todas las prioridades</option>{['low','medium','high'].map(k=>[k,labels[k]]).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></div></div>

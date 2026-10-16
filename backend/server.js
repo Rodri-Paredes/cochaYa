@@ -25,6 +25,7 @@ async function start() {
   await require('./models/Incident').updateMany({notificationsPending:{$exists:false}},{$set:{notificationsPending:true}});
   const notificationWorker=require('./lib/notifications').startWorker();
   const stopBackup=await require('./lib/backupScheduler').startScheduledBackup({db:require('mongoose').connection.db,writeGate:backupWriteGate,backgroundWriter:notificationWorker});
+  app.locals.backupStatus=stopBackup.getStatus;
   const server = app.listen(process.env.PORT || 5000, () => console.log('API lista'));
   process.on('SIGTERM', async () => { server.close(); await stopBackup(); await notificationWorker.stop(); await require('mongoose').disconnect(); if (memory) await memory.stop(); process.exit(0); });
 }

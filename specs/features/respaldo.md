@@ -17,6 +17,9 @@ El respaldo EJSON del prototipo está restringido a bases locales `cochacity_dem
 - En una base persistente exclusiva `cochacity_test*`, una incidencia sintética, su historial y su imagen GridFS siguen disponibles por la API después de reiniciar el servidor. La fixture se inserta directamente para aislar persistencia de la disponibilidad del clasificador; la ruta de moderación se cubre por separado en integración.
 - Con MongoDB temporal aislado y el programador activado solo para una URI local `cochacity_test*`, la primera ejecución programada debe escribir una copia EJSON privada que pueda restaurarse en una segunda base de prueba vacía; la prueba comprueba también permisos de archivo/carpeta y detiene el programador antes de desconectar Mongo.
 - Cada ejecución de la prueba de recuperación guarda una evidencia JSON nueva y no reemplaza resultados anteriores.
+- El panel web administrativo consulta un estado de solo lectura del programador: habilitado/deshabilitado, última ejecución, última copia exitosa, próxima ejecución y estado de la copia. Se marca como atrasado si no hay una copia exitosa en las últimas 24 horas y como fallido si la ejecución más reciente falló después de la última copia exitosa.
+- La consulta de estado solo se permite a una sesión administrativa; no devuelve rutas, nombres de archivos, URI, mensajes internos de errores ni contenido del respaldo. La interfaz diferencia programación deshabilitada, consulta no disponible, ejecución en curso, copia reciente, copia atrasada y última ejecución fallida.
+- Este estado local es visibilidad operativa y no sustituye alertas externas, verificación independiente del archivo, copia fuera del host ni mediciones RPO/RTO en infraestructura de piloto.
 - La operación diaria programada localmente no demuestra almacenamiento fuera del host ni cumplimiento de RNF-07 (RPO ≤ 24 h, RTO ≤ 4 h); estos requieren infraestructura de piloto y comprobación por separado.
 
 ## Verificación

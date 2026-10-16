@@ -2,6 +2,7 @@ const router=require('express').Router();
 const User=require('../models/User'),Incident=require('../models/Incident');
 const {protect,authorize}=require('../middleware/auth');
 const filters=require('../lib/filters');
+const {summarizeBackupStatus}=require('../lib/backupStatus.cjs');
 router.use(protect,authorize('admin'));
 const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res)).catch(next);
 router.get('/users',wrap(async(req,res)=>res.json(await User.find().sort({name:1}))));
@@ -10,6 +11,10 @@ router.get('/dashboard',wrap(async(req,res)=>{
  let filter;try{filter=filters(req.query);}catch{return res.status(400).json({message:'Período inválido'});}
  const stats=await require('../lib/analytics').analytics(filter);
  res.json({...stats,technicians:await User.countDocuments({role:'technician',active:true}),period:{from:req.query.from||null,to:req.query.to||null}});
+}));
+router.get('/backups/status',wrap(async(req,res)=>{
+ const state=typeof req.app.locals.backupStatus==='function'?req.app.locals.backupStatus():{enabled:false,retentionDays:null,running:false,lastAttemptAt:null,lastSuccessAt:null,lastRunStatus:'disabled',nextRunAt:null};
+ res.json(summarizeBackupStatus(state));
 }));
 router.get('/export',wrap(async(req,res)=>{
  let filter;try{filter=filters(req.query);}catch{return res.status(400).json({message:'Período inválido'});}
