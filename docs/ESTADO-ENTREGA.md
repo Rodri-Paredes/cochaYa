@@ -16,6 +16,8 @@ Actualización CP-97 (16/10): se implementó un programador local opcional de co
 
 Actualización CP-98 (16/10): se probó el programador real contra Mongo temporal `cochacity_test*` y se restauró el archivo EJSON que generó. La prueba verificó permisos 0700/0600, coordinación con avisos/escrituras, 4 colecciones y 4 documentos, historial, fotografía byte por byte, credencial e índice geoespacial en 199 ms. [Evidencia](evidencias/recuperacion-20261016T201719Z.json). GitHub Actions aprobó instalación, pruebas API, build web, typecheck y exportaciones iOS/Android ([CI](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38961279909)). Sigue sin acreditar copias externas ni objetivos de recuperación en piloto.
 
+Actualización CP-99 (16/10): el lanzador inició MongoDB, API y web desde cero en carpetas/puertos temporales, validó HTTP y permisos privados, endureció el `.local` de prueba, rechazó rutas personalizadas abiertas o simbólicas sin modificar destinos, cerró solo sus hijos con SIGTERM y mantuvo intacto un servicio ajeno. Pruebas locales 5/5; no se tocó la demo activa. CI pendiente.
+
 ## Actualización de software — 13/10/2026
 
 El panel administrativo ya consulta páginas de 20 resúmenes con filtros en el servidor. Tiene navegación, totales globales, detalle independiente, búsqueda paginada de casos principales y protección contra respuestas atrasadas. La lista tiene altura limitada para acceder al detalle desde pantallas estrechas. CP-40 registra las pruebas: Firefox con API simulada y 45 casos; la integración API real más reciente aprobó 113 comprobaciones. CP-76 añade exclusión autorizada antes de contar/paginar duplicados. Los recorridos físicos, push y distribución instalable continúan pendientes.

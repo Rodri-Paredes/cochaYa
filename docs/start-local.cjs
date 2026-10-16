@@ -1,18 +1,55 @@
 const {spawn} = require('node:child_process');
-const {mkdirSync, readFileSync, writeFileSync, existsSync} = require('node:fs');
+const {mkdirSync, readFileSync, writeFileSync, existsSync, lstatSync, chmodSync} = require('node:fs');
 const {resolve} = require('node:path');
 const {MongoClient} = require('../backend/node_modules/mongodb');
 const {isExpectedMongo, isCochaYaApi, isCochaYaWeb} = require('./start-local-contract.cjs');
 
 const root = resolve(__dirname, '..');
-const dataPath = resolve(root, '.local/mongodb');
-const mongoUri = 'mongodb://127.0.0.1:27019/cochacity_demo_oct07';
+const defaultStatePath = resolve(root, '.local');
+function configuredPort(name, fallback) {
+  const value = process.env[name] === undefined ? fallback : Number(process.env[name]);
+  if (!Number.isInteger(value) || value < 1024 || value > 65535) throw Error(`${name} debe ser un puerto entero entre 1024 y 65535.`);
+  return value;
+}
+const mongoPort = configuredPort('COCHAYA_MONGO_PORT', 27019);
+const apiPort = configuredPort('COCHAYA_API_PORT', 5004);
+const webPort = configuredPort('COCHAYA_WEB_PORT', 5178);
+if (new Set([mongoPort, apiPort, webPort]).size !== 3) throw Error('MongoDB, API y web deben usar puertos diferentes.');
+const statePath = resolve(process.env.COCHAYA_LOCAL_STATE_DIR || defaultStatePath);
+const dataPath = resolve(statePath, 'mongodb');
+const mongoUri = `mongodb://127.0.0.1:${mongoPort}/cochacity_demo_oct07`;
+const apiUrl = `http://127.0.0.1:${apiPort}`;
+const webUrl = `http://127.0.0.1:${webPort}`;
 const children = [];
 
 function stopOwnedServices() {
   for (const child of children) {
     if (child.exitCode === null && !child.killed) child.kill('SIGTERM');
   }
+}
+
+function ensurePrivateDirectory(directoryPath, {tightenExisting = false} = {}) {
+  const existed = existsSync(directoryPath);
+  mkdirSync(directoryPath, {recursive: true, mode: 0o700});
+  const details = lstatSync(directoryPath);
+  if (!details.isDirectory() || details.isSymbolicLink()) {
+    throw Error(`La ruta ${directoryPath} debe ser un directorio real, no un enlace simbólico.`);
+  }
+  if ((details.mode & 0o777) !== 0o700) {
+    if (!existed || tightenExisting) chmodSync(directoryPath, 0o700);
+    else throw Error(`La carpeta ${directoryPath} ya existe y debe tener permisos privados 0700.`);
+  }
+}
+
+function ensurePrivateSecret(secretPath) {
+  if (!existsSync(secretPath)) {
+    writeFileSync(secretPath, require('node:crypto').randomBytes(32).toString('hex'), {mode: 0o600, flag: 'wx'});
+  }
+  const details = lstatSync(secretPath);
+  if (!details.isFile() || details.isSymbolicLink()) {
+    throw Error(`La clave local ${secretPath} debe ser un archivo regular, no un enlace simbólico.`);
+  }
+  if ((details.mode & 0o777) !== 0o600) chmodSync(secretPath, 0o600);
 }
 process.on('SIGINT', stopOwnedServices);
 process.on('SIGTERM', stopOwnedServices);
@@ -36,7 +73,7 @@ async function probeMongo() {
     await client.connect();
     const options = await client.db('admin').command({getCmdLineOpts: 1});
     if (!isExpectedMongo(options, dataPath)) {
-      return {state: 'conflict', message: 'El puerto 27019 pertenece a otra base o no permite comprobar su directorio. No se conectará ni detendrá ese servicio.'};
+      return {state: 'conflict', message: `El puerto ${mongoPort} pertenece a otra base o no permite comprobar su directorio. No se conectará ni detendrá ese servicio.`};
     }
     return {state: 'ready'};
   } catch (error) {
@@ -44,7 +81,7 @@ async function probeMongo() {
     if (error.name === 'MongoServerSelectionError' && /EPERM/.test(error.message)) {
       return {state: 'blocked', message: 'El entorno no permite comprobar MongoDB en localhost (EPERM). No se inició otro proceso ni se tocó la base.'};
     }
-    return {state: 'conflict', message: 'Hay un servicio en 27019 que no se pudo identificar como la base local de cochaYa!. No se modificó.'};
+    return {state: 'conflict', message: `Hay un servicio en ${mongoPort} que no se pudo identificar como la base local de cochaYa!. No se modificó.`};
   } finally {
     await client.close().catch(() => {});
   }
@@ -78,16 +115,16 @@ async function waitUntilReady(name, probe, child) {
 }
 
 async function ensureMongo() {
+  ensurePrivateDirectory(dataPath, {tightenExisting: statePath === defaultStatePath});
   const existing = await probeMongo();
   if (existing.state === 'ready') return 'reutilizada';
   if (existing.state === 'conflict' || existing.state === 'blocked') throw Error(existing.message);
 
-  mkdirSync(dataPath, {recursive: true, mode: 0o700});
   const {MongoBinary} = require('../backend/node_modules/mongodb-memory-server-core/lib/util/MongoBinary');
   const binary = await MongoBinary.getPath({version: '8.2.6'});
   const child = launch(binary, [
-    '--dbpath', dataPath, '--port', '27019', '--bind_ip', '127.0.0.1',
-    '--logpath', resolve(root, '.local/mongodb.log'), '--logappend',
+    '--dbpath', dataPath, '--port', String(mongoPort), '--bind_ip', '127.0.0.1',
+    '--logpath', resolve(statePath, 'mongodb.log'), '--logappend',
   ], {stdio: 'ignore'});
   await waitUntilReady('MongoDB', probeMongo, child);
   return 'iniciada';
@@ -106,26 +143,26 @@ async function ensureHttpService({name, url, recognizes, command, args, cwd, env
 
 (async () => {
   try {
-    mkdirSync(resolve(root, '.local'), {recursive: true, mode: 0o700});
+    ensurePrivateDirectory(statePath, {tightenExisting: statePath === defaultStatePath});
     const mongo = await ensureMongo();
-    const secretPath = resolve(root, '.local/jwt-secret');
-    if (!existsSync(secretPath)) writeFileSync(secretPath, require('node:crypto').randomBytes(32).toString('hex'), {mode: 0o600, flag: 'wx'});
+    const secretPath = resolve(statePath, 'jwt-secret');
+    ensurePrivateSecret(secretPath);
 
     const api = await ensureHttpService({
-      name: 'API', url: 'http://127.0.0.1:5004/', recognizes: isCochaYaApi,
+      name: 'API', url: `${apiUrl}/`, recognizes: isCochaYaApi,
       command: process.execPath, args: ['server.js'], cwd: resolve(root, 'backend'),
       env: {
-        ...process.env, PORT: '5004', MONGODB_URI: mongoUri, TEST_MEMORY_DB: 'false', SEED_DEMO: 'true',
+        ...process.env, PORT: String(apiPort), MONGODB_URI: mongoUri, TEST_MEMORY_DB: 'false', SEED_DEMO: 'true',
         PUSH_ENABLED: process.env.PUSH_ENABLED === 'true' ? 'true' : 'false',
         JWT_SECRET: readFileSync(secretPath, 'utf8'),
       },
     });
     const web = await ensureHttpService({
-      name: 'Web', url: 'http://127.0.0.1:5178/', recognizes: isCochaYaWeb,
-      command: process.execPath, args: ['node_modules/vite/bin/vite.js', '--host', '0.0.0.0', '--port', '5178', '--strictPort'],
-      cwd: resolve(root, 'project'), env: {...process.env, VITE_API_URL: 'http://127.0.0.1:5004/api'},
+      name: 'Web', url: `${webUrl}/`, recognizes: isCochaYaWeb,
+      command: process.execPath, args: ['node_modules/vite/bin/vite.js', '--host', '0.0.0.0', '--port', String(webPort), '--strictPort'],
+      cwd: resolve(root, 'project'), env: {...process.env, VITE_API_URL: `${apiUrl}/api`},
     });
-    console.log(`cochaYa! local listo: web ${web}, API ${api}, MongoDB ${mongo}; http://127.0.0.1:5178`);
+    console.log(`cochaYa! local listo: web ${web}, API ${api}, MongoDB ${mongo}; ${webUrl}`);
   } catch (error) {
     console.error(error.message);
     stopOwnedServices();

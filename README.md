@@ -160,6 +160,8 @@ node docs/start-local.cjs
 
 Arranca MongoDB en el puerto 27019, API en 5004 y web en 5178. Espera disponibilidad real y reutiliza servicios cochaYa! ya iniciados. Solo reconoce MongoDB si su directorio coincide con `.local/mongodb`; ante un servicio ajeno en un puerto ocupado, informa el conflicto y no lo detiene ni conecta la demo a esa base. Los servicios que el script inicia se cierran con Ctrl+C; los preexistentes permanecen activos. Datos, logs y clave local JWT permanecen en `.local/`; no borres esa carpeta para reiniciar. La pantalla web queda en `http://127.0.0.1:5178`; `PUSH_ENABLED` permanece apagado por defecto. Solo en una prueba controlada, con credenciales y teléfonos de prueba configurados, se puede iniciar con `PUSH_ENABLED=true node docs/start-local.cjs`. La API acepta la red local para que el teléfono pueda consultarla; usa esta configuración solo en un entorno de demostración confiable. Para Expo, sigue configurando la IP LAN vigente y Metro por separado.
 
+Para una ejecución aislada, el lanzador admite `COCHAYA_MONGO_PORT`, `COCHAYA_API_PORT`, `COCHAYA_WEB_PORT` y `COCHAYA_LOCAL_STATE_DIR`. Los tres puertos deben ser enteros distintos entre 1024 y 65535. Las carpetas de estado y base deben tener permisos privados 0700 y la clave JWT queda protegida con 0600. En `.local/` el lanzador corrige permisos demasiado abiertos; una carpeta personalizada ya existente con permisos abiertos se rechaza sin modificarla. Los valores normales de la demo no cambian.
+
 Para el iPhone o Android, conecta teléfono y equipo al mismo Wi‑Fi. La dirección actual de este equipo se mostró como `192.168.0.38`; verifica que siga vigente al iniciar. Ejecuta:
 
 ```bash

@@ -1,5 +1,11 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Verificar arranque local aislado (CP-99)
+
+- El lanzador admite puertos y carpeta de estado configurables para probar el arranque en frío sin tocar la demo activa; rechaza puertos no válidos o repetidos.
+- La prueba automatizada inicia MongoDB, API y web en una carpeta temporal, verifica permisos privados y HTTP 200, confirma que SIGTERM cierra solo los hijos propios y que un servicio ajeno continúa respondiendo. `.local` ajusta sus carpetas existentes a 0700 y protege la clave JWT existente con 0600; las rutas personalizadas con permisos abiertos o enlaces simbólicos se rechazan sin alterar el destino. Las 5 pruebas locales pasaron; CI queda pendiente.
+- Se agregó el criterio a la especificación, la prueba al workflow y las instrucciones para ejecución aislada.
+
 ## 2026-10-16 — Probar el respaldo programado contra Mongo temporal real (CP-98)
 
 - La prueba de recuperación ya ejecuta el programador con MongoDB temporal, deja que produzca el EJSON y restaura ese mismo archivo en una base aislada. Comprueba pausa/reanudación del trabajador, permisos 0700/0600, historial, foto GridFS byte por byte, contraseña e índice geoespacial.
