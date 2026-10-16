@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Probar el respaldo programado contra Mongo temporal real (CP-98)
+
+- La prueba de recuperación ya ejecuta el programador con MongoDB temporal, deja que produzca el EJSON y restaura ese mismo archivo en una base aislada. Comprueba pausa/reanudación del trabajador, permisos 0700/0600, historial, foto GridFS byte por byte, contraseña e índice geoespacial.
+- La recuperación completó 4 colecciones y 4 documentos en 199 ms. Evidencia: [CP-98](evidencias/recuperacion-20261016T201719Z.json). GitHub Actions había aprobado CP-97 en todas sus etapas; esta ampliación de recuperación se ejecutará también en el siguiente CI.
+
 ## 2026-10-16 — Programar respaldos locales con pausa coordinada (CP-97)
 
 - La API de instancia única puede generar una copia EJSON local cada 24 horas, reintentar una hora después del fallo y conservar 30 días por defecto. La función está desactivada por defecto y solo acepta Mongo local `cochacity_demo`/`cochacity_test*`.

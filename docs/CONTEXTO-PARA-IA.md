@@ -2,7 +2,11 @@
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
-## Avance más reciente — CP-97 (16/10/2026)
+## Avance más reciente — CP-98 (16/10/2026)
+
+La prueba de recuperación ahora activa `startScheduledBackup` contra MongoDB temporal real en una base `cochacity_test*`, toma el EJSON producido por el programador y restaura ese mismo archivo en otra base aislada. Verificó carpeta modo 0700, archivo 0600, pausa/reanudación coordinada, 4 colecciones/4 documentos, historial, foto GridFS byte por byte, credencial e índice geoespacial; recuperación en 199 ms. Evidencia: [CP-98](evidencias/recuperacion-20261016T201719Z.json). No tocó la base ni la carpeta de respaldos del usuario. El siguiente CI debe repetir esta ampliación; el flujo previo CP-97 ya pasó íntegro [en GitHub Actions](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38960662537). Mantener pendientes copia fuera del host, supervisión y cumplimiento RPO/RTO en piloto.
+
+## Avance previo — CP-97 (16/10/2026)
 
 RNF-07 ya tiene programación local opcional: con `BACKUP_SCHEDULE_ENABLED=true` y `BACKUP_SINGLE_PROCESS=true`, la API respalda cada 24 horas una base Mongo local permitida; si falla, reintenta en una hora. Guarda EJSON validado de forma atómica con modo privado, retención configurable (30 días por defecto) y pausa coordinada del trabajador de avisos y de las escrituras HTTP, drenando las que ya estaban en curso. La función está apagada por defecto y no admite Mongo remoto, réplicas ni escritores externos. Pasaron 18 pruebas específicas, siete suites backend, integración 115/115, cierre 29/29, GridFS, recuperación y persistencia tras reinicio. Evidencia: [recuperación CP-97](evidencias/recuperacion-20261016T201041Z.json). No se activó contra la base local del usuario; falta copia fuera del host, supervisión y demostrar RPO ≤24 h/RTO ≤4 h en piloto. Criterios: [respaldo](../specs/features/respaldo.md), [CP-97](TEST-MATRIX.md).
 
