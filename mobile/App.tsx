@@ -8,7 +8,7 @@ import {encodePhotosForApi} from './imageUploads';
 import Constants from 'expo-constants';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {
-  ArrowLeft, ArrowRight, Bell, Building2, Camera, Check, ChevronRight, CircleAlert, Clock3,
+  ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, Camera, Check, ChevronRight, CircleAlert, Clock3,
   ClipboardCheck, Crosshair, Droplets, FileText, ImagePlus, Layers3, Lightbulb, LogOut, MapPin,
   Plus, RefreshCw, Search, ShieldCheck, Sparkles, Trash2, Trees, UserRound, Wrench, CircleCheck,
 } from 'lucide-react-native';
@@ -25,12 +25,18 @@ type Report = {_id: string; title: string; description: string; status: string; 
 type Technician = {_id: string; name: string; email?: string};
 type AdminTeam = {_id: string; name: string; active: boolean; members: Technician[]};
 type AdminMetrics = {total: number; pending: number; inProgress: number; resolved: number; closed: number; rejected: number; duplicate: number; technicians: number};
+type AdminPeriod = {from: string; to: string};
 type Notice = {_id: string; title: string; body: string; incident: string; readAt: string | null; createdAt: string};
 type PushResponseData = {notificationId?: string; incidentId?: string};
 type Category = {code: string; name: string; active: boolean};
 type Screen = 'home' | 'report' | 'notices' | 'detail' | 'profile';
 type AuthMode = 'landing' | 'login' | 'register';
 type ListFilter = 'all' | 'pending' | 'in_progress' | 'done' | 'resolved' | 'closed' | 'rejected' | 'duplicate';
+const {buildAdminPeriodBounds, buildAdminQueries, formatAdminPeriodLabel} = require('./adminPeriod.cjs') as {
+  buildAdminPeriodBounds: (from: string, to: string) => {from?: string; to?: string};
+  buildAdminQueries: (value: {page: number; filter: ListFilter; search: string; from: string; to: string}) => {list: string; metrics: string};
+  formatAdminPeriodLabel: (from: string, to: string) => string;
+};
 const {buildAdminChanges, reconcileAdminDraft, snapshotAdminBaseline} = require('./adminChangeSet.cjs') as {
   snapshotAdminBaseline: (report: Report) => {assignee: string; team: string; priority: string};
   buildAdminChanges: (baseline: {assignee: string; team: string; priority: string}, draft: {assignee: string; team: string; priority: string}) => {assignmentChanged: boolean; priorityChanged: boolean; hasChanges: boolean; changes: {assignedTo?: string; assignedTeam?: string | null; priority?: string}};
@@ -89,7 +95,7 @@ function Landing({open, markers, mapError, signedIn = false, isTech = false}: {o
 
 function FormInput({label, value, onChangeText, placeholder, secure = false, multiline = false, keyboardType, autoCapitalize, maxLength}: {
   label: string; value: string; onChangeText: (value: string) => void; placeholder?: string; secure?: boolean; multiline?: boolean;
-  keyboardType?: 'email-address' | 'default'; autoCapitalize?: 'none' | 'sentences'; maxLength?: number;
+  keyboardType?: 'email-address' | 'default' | 'numbers-and-punctuation'; autoCapitalize?: 'none' | 'sentences'; maxLength?: number;
 }) {
   return <View style={s.inputGroup}><Text style={s.inputLabel}>{label}</Text><TextInput
     accessibilityLabel={label} style={[s.input, multiline && s.inputMultiline]} value={value} onChangeText={onChangeText}
@@ -112,6 +118,7 @@ export default function App() {
   const [publicMarkers, setPublicMarkers] = useState<MapIncident[]>([]); const [publicMapError, setPublicMapError] = useState(false);
   const [items, setItems] = useState<Report[]>([]); const [selected, setSelected] = useState<Report>();
   const [adminPage, setAdminPage] = useState(1); const [adminTotal, setAdminTotal] = useState(0); const [adminMetrics, setAdminMetrics] = useState<AdminMetrics>(); const [technicians, setTechnicians] = useState<Technician[]>([]);
+  const [adminPeriodOpen, setAdminPeriodOpen] = useState(false); const [adminFromDraft, setAdminFromDraft] = useState(''); const [adminToDraft, setAdminToDraft] = useState(''); const [adminPeriod, setAdminPeriod] = useState<AdminPeriod>({from: '', to: ''}); const [adminPeriodError, setAdminPeriodError] = useState('');
   const [adminTeams, setAdminTeams] = useState<AdminTeam[]>([]); const [adminAssignee, setAdminAssignee] = useState(''); const [adminTeamChoice, setAdminTeamChoice] = useState(''); const [adminPriority, setAdminPriority] = useState('medium'); const [adminReason, setAdminReason] = useState('');
   const adminBaseline = useRef({assignee: '', team: '', priority: 'medium'});
   const [duplicateTarget, setDuplicateTarget] = useState('');
@@ -149,13 +156,13 @@ export default function App() {
       throw e;
     }
   }
-  async function load(session = user, page = adminPage, filter = taskFilter, search = taskSearch) {
+  async function load(session = user, page = adminPage, filter = taskFilter, search = taskSearch, period = adminPeriod, refreshNoticeFeed = true) {
     if (session?.role === 'admin') {
       const requestId = ++adminListRequest.current;
-      const query = new URLSearchParams({view: 'summary', page: String(page), limit: '20', ...(filter !== 'all' ? {status: filter} : {}), ...(search.trim() ? {search: search.trim()} : {})});
+      const query = buildAdminQueries({page, filter, search, from: period.from, to: period.to});
       const [feed, metrics, activeTechnicians, activeTeams] = await Promise.all([
-        request<{items: Report[]; total: number}>(`/incidents?${query}`),
-        request<AdminMetrics>('/admin/dashboard'), request<Technician[]>('/admin/technicians'), request<AdminTeam[]>('/catalogs/teams'),
+        request<{items: Report[]; total: number}>(`/incidents?${query.list}`),
+        request<AdminMetrics>(`/admin/dashboard${query.metrics ? `?${query.metrics}` : ''}`), request<Technician[]>('/admin/technicians'), request<AdminTeam[]>('/catalogs/teams'),
       ]);
       if (requestId !== adminListRequest.current) return;
       setItems(feed.items); setAdminTotal(feed.total); setAdminPage(page); setAdminMetrics(metrics); setTechnicians(activeTechnicians); setAdminTeams(activeTeams.filter(team => team.active));
@@ -165,7 +172,24 @@ export default function App() {
       ]);
       setCategories(catalog.filter(c => c.active)); setItems(reports);
     }
-    await loadNotices();
+    if (refreshNoticeFeed) await loadNotices();
+  }
+  async function commitAdminPeriod(from: string, to: string) {
+    const nextPeriod = {from, to};
+    const requestId = adminListRequest.current + 1;
+    await load(user, 1, taskFilter, taskSearch, nextPeriod, false);
+    if (adminListRequest.current !== requestId) return;
+    setAdminPeriod(nextPeriod); setAdminPage(1); setAdminPeriodOpen(false); setAdminPeriodError('');
+  }
+  function applyAdminPeriod() {
+    try {buildAdminPeriodBounds(adminFromDraft, adminToDraft);}
+    catch (value) {setAdminPeriodError(value instanceof Error ? value.message : 'Revisa las fechas del período.'); return;}
+    setAdminPeriodError('');
+    run(() => commitAdminPeriod(adminFromDraft, adminToDraft), 'Aplicando período');
+  }
+  function clearAdminPeriod() {
+    setAdminFromDraft(''); setAdminToDraft(''); setAdminPeriodError('');
+    run(() => commitAdminPeriod('', ''), 'Mostrando todos los períodos');
   }
   useEffect(() => {request<{items: MapIncident[]}>('/incidents/public-map').then(data => {setPublicMarkers(data.items); setPublicMapError(false);}).catch(() => setPublicMapError(true));}, []);
   useEffect(() => {
@@ -233,7 +257,7 @@ export default function App() {
   const login = () => run(async () => {
     const value = await request<Session>(authMode === 'register' ? '/auth/register' : '/auth/login', {email, password, ...(authMode === 'register' ? {name} : {})});
     validateSession(value);
-    await SecureStore.setItemAsync('session', JSON.stringify(value)); setUser(value); setPassword(''); setTaskFilter('all'); setTaskSearch(''); setScreen('home'); setAdminPage(1); await load(value, 1, 'all', '');
+    await SecureStore.setItemAsync('session', JSON.stringify(value)); setUser(value); setPassword(''); setTaskFilter('all'); setTaskSearch(''); setScreen('home'); setAdminPage(1); setAdminPeriod({from: '', to: ''}); setAdminFromDraft(''); setAdminToDraft(''); await load(value, 1, 'all', '', {from: '', to: ''});
   });
   const taskDraft = selected ? drafts[selected._id] || {note: '', evidence: []} : {note: '', evidence: []};
   const adminDraftChanges = buildAdminChanges(adminBaseline.current, {assignee: adminAssignee, team: adminTeamChoice, priority: adminPriority});
@@ -249,7 +273,7 @@ export default function App() {
     try {await disablePush();} catch {pushRevocationFailed = true; await SecureStore.deleteItemAsync('pushToken').catch(() => {});}
     try {await request('/auth/logout', {refreshToken});} catch {sessionRevocationFailed = true;}
     try {await SecureStore.deleteItemAsync('session');} catch {localClearFailed = true;}
-    setUser(null); setItems([]); setNotices([]); setSelected(undefined); setPhotos([]); setDrafts({}); setTaskFilter('all'); setTaskSearch(''); setPassword(''); setAuthMode('landing'); setScreen('home');
+    setUser(null); setItems([]); setNotices([]); setSelected(undefined); setPhotos([]); setDrafts({}); setTaskFilter('all'); setTaskSearch(''); setAdminPeriod({from: '', to: ''}); setAdminFromDraft(''); setAdminToDraft(''); setAdminPeriodOpen(false); setAdminPeriodError(''); setPassword(''); setAuthMode('landing'); setScreen('home');
     if (localClearFailed) setError('Se cerró la pantalla, pero no se pudo borrar la sesión guardada. Vuelve a intentarlo.');
     else if (pushRevocationFailed || sessionRevocationFailed) setError('Sesión cerrada en este dispositivo. No se pudo confirmar la desactivación remota; inténtalo cuando vuelva la conexión.');
     else setMessage('Sesión cerrada.');
@@ -412,7 +436,20 @@ export default function App() {
             </>}
             <Pressable accessibilityRole="button" accessibilityLabel={`Avisos nuevos: ${unread}. Abrir avisos`} onPress={() => go('notices')} style={({pressed}) => [s.overviewCard, pressed && {opacity: 0.75}]}><Bell size={19} color={C.teal}/><Text style={s.overviewNumber}>{unread}</Text><Text style={s.overviewLabel}>Avisos nuevos</Text></Pressable>
           </View>
-          {isAdmin && <Surface><View style={s.mapTitleRow}><Text style={s.sectionTitle}>Resumen general</Text><Text style={s.reportMeta}>{adminMetrics?.technicians ?? 0} técnicos activos</Text></View><View style={s.adminSummaryRow}><Text style={s.adminSummaryLabel}>En proceso</Text><Text style={s.adminSummaryValue}>{adminMetrics?.inProgress ?? 0}</Text><Text style={s.adminSummaryLabel}>Cierre por validar</Text><Text style={s.adminSummaryValue}>{adminMetrics?.resolved ?? 0}</Text><Text style={s.adminSummaryLabel}>Cerradas</Text><Text style={s.adminSummaryValue}>{adminMetrics?.closed ?? 0}</Text></View></Surface>}
+          {isAdmin && <>
+            <Surface><View style={s.mapTitleRow}><Text style={s.sectionTitle}>{adminPeriod.from || adminPeriod.to ? 'Resumen del período' : 'Resumen general'}</Text><Text style={s.reportMeta}>{adminMetrics?.technicians ?? 0} técnicos activos</Text></View><Text style={s.reportMeta}>{formatAdminPeriodLabel(adminPeriod.from, adminPeriod.to)}</Text><View style={s.adminSummaryRow}><Text style={s.adminSummaryLabel}>En proceso</Text><Text style={s.adminSummaryValue}>{adminMetrics?.inProgress ?? 0}</Text><Text style={s.adminSummaryLabel}>Cierre por validar</Text><Text style={s.adminSummaryValue}>{adminMetrics?.resolved ?? 0}</Text><Text style={s.adminSummaryLabel}>Cerradas</Text><Text style={s.adminSummaryValue}>{adminMetrics?.closed ?? 0}</Text></View></Surface>
+            <Surface style={s.adminPeriodCard}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Filtrar por fechas. ${formatAdminPeriodLabel(adminPeriod.from, adminPeriod.to)}`} accessibilityHint="Muestra filtros de fecha para la bandeja y sus indicadores" accessibilityState={{expanded: adminPeriodOpen}} onPress={() => setAdminPeriodOpen(value => !value)} style={s.adminPeriodToggle}>
+                <CalendarDays size={19} color={C.blue}/><View style={s.adminPeriodCopy}><Text style={s.stepTitle}>Filtrar por fechas</Text><Text style={s.stepHint}>{formatAdminPeriodLabel(adminPeriod.from, adminPeriod.to)}</Text></View><ChevronRight size={18} color={C.muted} style={adminPeriodOpen ? {transform: [{rotate: '90deg'}]} : undefined}/>
+              </Pressable>
+              {adminPeriodOpen && <>
+                <View style={s.adminPeriodFields}><View style={s.adminPeriodField}><FormInput label="Desde" value={adminFromDraft} onChangeText={value => {setAdminFromDraft(value); setAdminPeriodError('');}} placeholder="AAAA-MM-DD" keyboardType="numbers-and-punctuation"/></View><View style={s.adminPeriodField}><FormInput label="Hasta" value={adminToDraft} onChangeText={value => {setAdminToDraft(value); setAdminPeriodError('');}} placeholder="AAAA-MM-DD" keyboardType="numbers-and-punctuation"/></View></View>
+                <Text style={s.adminPeriodHint}>Las fechas se interpretan en la hora local de Cochabamba.</Text>
+                {!!adminPeriodError && <Text accessibilityRole="alert" style={s.adminPeriodError}>{adminPeriodError}</Text>}
+                <View style={s.adminPeriodActions}><View style={s.buttonFlex}><Action label="Aplicar período" icon={Check} disabled={busy} onPress={applyAdminPeriod}/></View><View style={s.buttonFlex}><Action label="Limpiar" icon={RefreshCw} variant="outline" disabled={busy || (!adminPeriod.from && !adminPeriod.to && !adminFromDraft && !adminToDraft)} onPress={clearAdminPeriod}/></View></View>
+              </>}
+            </Surface>
+          </>}
           {user && <Surface style={s.taskControls}><View style={s.taskSearch}><Search size={17} color={C.muted}/><TextInput accessibilityLabel={isTech ? 'Buscar tareas por título o categoría' : 'Buscar reportes por título'} value={taskSearch} onChangeText={setTaskSearch} onSubmitEditing={() => {if (isAdmin) run(() => load(user, 1, taskFilter, taskSearch));}} placeholder={isTech ? 'Buscar tarea o categoría' : 'Buscar reporte'} placeholderTextColor="#8794A7" style={s.taskSearchInput} returnKeyType="search"/><Pressable accessibilityRole="button" accessibilityLabel="Limpiar búsqueda" onPress={() => {setTaskSearch(''); if (isAdmin) run(() => load(user, 1, taskFilter, ''));}} disabled={!taskSearch}><Text style={[s.taskClear, !taskSearch && {opacity: 0.35}]}>Limpiar</Text></Pressable></View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.taskFilters} accessibilityLabel={isTech ? 'Filtrar tareas por estado' : 'Filtrar reportes por estado'}>
             {filterOptions.map(option => <Pressable key={option.key} accessibilityRole="button" accessibilityState={{selected: taskFilter === option.key}} onPress={() => {setTaskFilter(option.key); if (isAdmin) run(() => load(user, 1, option.key, taskSearch));}} style={[s.taskFilter, taskFilter === option.key && s.taskFilterActive]}><Text style={[s.taskFilterText, taskFilter === option.key && s.taskFilterTextActive]}>{option.label}</Text><Text style={[s.taskFilterCount, taskFilter === option.key && s.taskFilterTextActive]}>{option.count}</Text></Pressable>)}
           </ScrollView></Surface>}
@@ -483,7 +520,7 @@ const s = StyleSheet.create({
   authPage: {paddingTop: 19, gap: 20}, back: {flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 35, alignSelf: 'flex-start'}, backText: {fontSize: 13, fontWeight: '700', color: C.ink}, authIntro: {gap: 9, marginTop: 17, marginBottom: 7}, pageTitle: {fontSize: 31, lineHeight: 36, fontWeight: '900', letterSpacing: -0.9, color: C.navy}, bodyText: {fontSize: 13, lineHeight: 20, color: C.muted}, authSwitch: {alignSelf: 'center', padding: 9}, authSwitchLink: {color: C.blue, fontWeight: '800'},
   inputGroup: {gap: 7}, inputLabel: {fontSize: 12, fontWeight: '800', color: C.ink}, input: {minHeight: 49, borderWidth: 1, borderColor: '#D9E2EF', borderRadius: 13, backgroundColor: C.white, paddingHorizontal: 13, fontSize: 14, color: C.ink}, inputMultiline: {minHeight: 110, paddingTop: 12, paddingBottom: 12},
   signedPage: {paddingTop: 12, gap: 16}, topRow: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}, iconButton: {width: 39, height: 39, borderRadius: 12, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center'}, dashboardIntro: {gap: 8, marginTop: 8}, presentationLink: {alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, paddingVertical: 6}, presentationText: {fontSize: 12, fontWeight: '800', color: C.blue}, dashboardHero: {borderRadius: 24, padding: 21, backgroundColor: C.darkBlue, gap: 10, overflow: 'hidden'}, dashboardHeroIcon: {width: 43, height: 43, borderRadius: 14, backgroundColor: '#FFFFFF25', alignItems: 'center', justifyContent: 'center'}, dashboardHeroTitle: {fontSize: 22, fontWeight: '900', letterSpacing: -0.5, color: C.white}, dashboardHeroCopy: {fontSize: 12, lineHeight: 19, color: '#E3ECFF', marginBottom: 4}, overviewRow: {flexDirection: 'row', gap: 8}, overviewCard: {flex: 1, minHeight: 111, borderRadius: 18, borderWidth: 1, borderColor: C.line, backgroundColor: C.white, padding: 12, gap: 6}, overviewCardActive: {borderColor: C.blue, backgroundColor: '#F3F7FF'}, overviewNumber: {fontSize: 22, fontWeight: '900', color: C.ink}, overviewLabel: {fontSize: 10, color: C.muted}, sectionHead: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 9}, sectionTitle: {fontSize: 19, fontWeight: '800', color: C.ink}, refreshButton: {width: 37, height: 37, borderRadius: 10, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center'}, filterReset: {flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', minHeight: 44, paddingVertical: 8},
-  taskControls: {padding: 12, gap: 9}, adminSummaryRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5}, adminSummaryLabel: {flex: 1, fontSize: 10, color: C.muted}, adminSummaryValue: {fontSize: 15, fontWeight: '900', color: C.ink, marginRight: 8}, adminPagination: {gap: 8, paddingHorizontal: 2}, adminChoiceRow: {flexDirection: 'row', flexWrap: 'wrap', gap: 8}, taskSearch: {minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, borderWidth: 1, borderColor: C.line, borderRadius: 12, backgroundColor: '#F8FAFD'}, taskSearchInput: {flex: 1, minWidth: 0, height: 44, fontSize: 13, color: C.ink}, taskClear: {fontSize: 11, color: C.blue, fontWeight: '800', paddingVertical: 10}, taskFilters: {gap: 7, paddingRight: 4}, taskFilter: {minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.white}, taskFilterActive: {borderColor: C.blue, backgroundColor: C.blue}, taskFilterText: {fontSize: 11, color: C.ink, fontWeight: '700'}, taskFilterTextActive: {color: C.white}, taskFilterCount: {fontSize: 10, color: C.muted, fontWeight: '800'}, priorityRow: {flexDirection: 'row', alignItems: 'center', gap: 6}, priorityLabel: {fontSize: 11, color: C.muted}, priorityValue: {fontSize: 11, color: C.ink, fontWeight: '800'}, priorityHigh: {color: C.danger}, priorityLow: {color: C.green}, profileIdentity: {flexDirection: 'row', alignItems: 'center'}, profileAvatar: {width: 54, height: 54, alignItems: 'center', justifyContent: 'center', borderRadius: 18, backgroundColor: '#EAF2FF'}, profileIdentityCopy: {flex: 1, gap: 3}, profileRole: {fontSize: 11, fontWeight: '800', color: C.blue}, readonlyField: {gap: 7}, readonlyValue: {minHeight: 49, textAlignVertical: 'center', paddingHorizontal: 13, paddingVertical: 14, borderRadius: 13, borderWidth: 1, borderColor: C.line, backgroundColor: '#F4F7FC', color: C.muted, fontSize: 14}, evidenceList: {gap: 10, paddingVertical: 3}, evidenceItem: {width: 115, height: 110, position: 'relative'}, evidencePhoto: {width: 115, height: 110, borderRadius: 13, backgroundColor: C.pale}, evidencePlaceholder: {width: 115, height: 110, borderRadius: 13, backgroundColor: '#EEF4FF', borderWidth: 1, borderColor: '#DCE7FA', alignItems: 'center', justifyContent: 'center', gap: 8}, evidencePlaceholderText: {fontSize: 11, fontWeight: '700', color: C.muted}, evidenceRemove: {position: 'absolute', top: 5, right: 5, width: 30, height: 30, borderRadius: 10, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line},
+  taskControls: {padding: 12, gap: 9}, adminSummaryRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5}, adminSummaryLabel: {flex: 1, fontSize: 10, color: C.muted}, adminSummaryValue: {fontSize: 15, fontWeight: '900', color: C.ink, marginRight: 8}, adminPeriodCard: {gap: 11}, adminPeriodToggle: {minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 11}, adminPeriodCopy: {flex: 1, gap: 3}, adminPeriodFields: {flexDirection: 'row', gap: 10}, adminPeriodField: {flex: 1, minWidth: 0}, adminPeriodHint: {fontSize: 11, lineHeight: 16, color: C.muted}, adminPeriodError: {fontSize: 12, lineHeight: 17, color: C.danger, fontWeight: '700'}, adminPeriodActions: {flexDirection: 'row', gap: 8}, adminPagination: {gap: 8, paddingHorizontal: 2}, adminChoiceRow: {flexDirection: 'row', flexWrap: 'wrap', gap: 8}, taskSearch: {minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, borderWidth: 1, borderColor: C.line, borderRadius: 12, backgroundColor: '#F8FAFD'}, taskSearchInput: {flex: 1, minWidth: 0, height: 44, fontSize: 13, color: C.ink}, taskClear: {fontSize: 11, color: C.blue, fontWeight: '800', paddingVertical: 10}, taskFilters: {gap: 7, paddingRight: 4}, taskFilter: {minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.white}, taskFilterActive: {borderColor: C.blue, backgroundColor: C.blue}, taskFilterText: {fontSize: 11, color: C.ink, fontWeight: '700'}, taskFilterTextActive: {color: C.white}, taskFilterCount: {fontSize: 10, color: C.muted, fontWeight: '800'}, priorityRow: {flexDirection: 'row', alignItems: 'center', gap: 6}, priorityLabel: {fontSize: 11, color: C.muted}, priorityValue: {fontSize: 11, color: C.ink, fontWeight: '800'}, priorityHigh: {color: C.danger}, priorityLow: {color: C.green}, profileIdentity: {flexDirection: 'row', alignItems: 'center'}, profileAvatar: {width: 54, height: 54, alignItems: 'center', justifyContent: 'center', borderRadius: 18, backgroundColor: '#EAF2FF'}, profileIdentityCopy: {flex: 1, gap: 3}, profileRole: {fontSize: 11, fontWeight: '800', color: C.blue}, readonlyField: {gap: 7}, readonlyValue: {minHeight: 49, textAlignVertical: 'center', paddingHorizontal: 13, paddingVertical: 14, borderRadius: 13, borderWidth: 1, borderColor: C.line, backgroundColor: '#F4F7FC', color: C.muted, fontSize: 14}, evidenceList: {gap: 10, paddingVertical: 3}, evidenceItem: {width: 115, height: 110, position: 'relative'}, evidencePhoto: {width: 115, height: 110, borderRadius: 13, backgroundColor: C.pale}, evidencePlaceholder: {width: 115, height: 110, borderRadius: 13, backgroundColor: '#EEF4FF', borderWidth: 1, borderColor: '#DCE7FA', alignItems: 'center', justifyContent: 'center', gap: 8}, evidencePlaceholderText: {fontSize: 11, fontWeight: '700', color: C.muted}, evidenceRemove: {position: 'absolute', top: 5, right: 5, width: 30, height: 30, borderRadius: 10, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line},
   reportCard: {borderRadius: 20, padding: 17, gap: 11, backgroundColor: C.white, borderWidth: 1, borderColor: C.line}, reportCardTop: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}, reportIcon: {width: 36, height: 36, borderRadius: 12, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center'}, reportTitle: {fontSize: 16, lineHeight: 22, fontWeight: '800', color: C.ink}, reportMeta: {fontSize: 12, color: C.muted}, reportBottom: {borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}, reportCode: {fontSize: 11, fontWeight: '700', letterSpacing: 0.4, color: C.muted}, reportOpen: {flexDirection: 'row', alignItems: 'center', gap: 3}, reportOpenText: {fontSize: 12, fontWeight: '800', color: C.blue}, emptyIcon: {width: 48, height: 48, borderRadius: 16, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center'}, emptyTitle: {fontSize: 17, fontWeight: '800', color: C.ink},
   screenIntro: {gap: 9, marginTop: 7}, stepHeader: {flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 3}, stepNumber: {width: 37, height: 37, borderRadius: 12, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center'}, stepNumberText: {fontSize: 12, fontWeight: '900', color: C.blue}, stepTitle: {fontSize: 16, fontWeight: '800', color: C.ink}, stepHint: {fontSize: 11, color: C.muted}, categoryHint: {flexDirection: 'row', alignItems: 'center', gap: 3}, categoryCarousel: {flexDirection: 'row', gap: 8, paddingRight: 12}, categoryChip: {maxWidth: 250, minHeight: 40, justifyContent: 'center', paddingHorizontal: 13, paddingVertical: 9, borderWidth: 1, borderColor: C.line, borderRadius: 12, backgroundColor: C.white}, categoryChipActive: {borderColor: C.blue, backgroundColor: C.blue}, categoryChipText: {fontSize: 12, fontWeight: '700', color: C.ink}, photoPlaceholder: {height: 135, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: '#BFD1E9', backgroundColor: '#F6F9FE', alignItems: 'center', justifyContent: 'center', gap: 8}, photoPlaceholderText: {fontSize: 12, color: C.muted}, photo: {height: 208, width: '100%', borderRadius: 14, backgroundColor: '#E9EEF5', resizeMode: 'cover'}, photoReady: {flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 7}, photoReadyText: {fontSize: 12, fontWeight: '700', color: C.green}, buttonRow: {flexDirection: 'row', gap: 8}, buttonFlex: {flex: 1}, mapFrame: {borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: C.line}, coordRow: {flexDirection: 'row', gap: 8}, coordField: {flex: 1}, nearbyBox: {backgroundColor: '#FFF8E8', borderRadius: 12, padding: 12, gap: 4}, nearbyTitle: {fontSize: 12, fontWeight: '800', color: C.amber}, nearbyItem: {fontSize: 12, color: C.ink},
   infoBox: {backgroundColor: '#EAF2FF', padding: 14, borderRadius: 15, flexDirection: 'row', alignItems: 'center', gap: 10}, infoText: {flex: 1, fontSize: 12, lineHeight: 18, color: C.darkBlue}, noticeHeader: {flexDirection: 'row', alignItems: 'center', gap: 8}, noticeIcon: {width: 33, height: 33, borderRadius: 10, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center'}, unreadDot: {width: 8, height: 8, backgroundColor: C.blue, borderRadius: 4}, noticeDate: {marginLeft: 'auto', fontSize: 11, color: C.muted}, noticeActions: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 7}, linkText: {fontSize: 12, fontWeight: '800', color: C.blue}, linkMuted: {fontSize: 12, fontWeight: '700', color: C.muted},

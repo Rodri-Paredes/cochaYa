@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Filtros de período para administración Expo (CP-100)
+
+- La bandeja y sus indicadores aplican el mismo rango inclusivo en la hora de Cochabamba. El período queda visible y se conserva entre estados y páginas; fechas inválidas no consultan ni sustituyen resultados.
+- La interfaz ubica los campos en una sección plegable; cinco pruebas de rango/consulta móvil, tres de fechas en API, typecheck y exportaciones Expo iOS/Android pasaron localmente. Prueba táctil en teléfono y CI pendientes.
+
 ## 2026-10-16 — Verificar arranque local aislado (CP-99)
 
 - El lanzador admite puertos y carpeta de estado configurables para probar el arranque en frío sin tocar la demo activa; rechaza puertos no válidos o repetidos.
