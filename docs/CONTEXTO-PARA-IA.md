@@ -2,6 +2,10 @@
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
+## Baja lógica segura de técnicos — CP-113 (16/10/2026)
+
+La API ya no permite desactivar a un técnico vinculado a una cuadrilla activa o con incidencias pendientes/en atención: devuelve 409 con pasos de resolución y deja `active` intacto. Después de retirar al técnico de las cuadrillas activas y reasignar sus tareas, se permite desactivarlo y sus tokens dejan de autorizar. Integración completa **134/134** en MongoDB temporal; incluye cuadrilla activa sin tareas, tarea abierta, estado conservado tras bloqueo y baja válida. [Criterio](../specs/features/panel-administrativo.md); [matriz CP-113](TEST-MATRIX.md). Próximo: seguir cerrando brechas funcionales locales; mantener selección/envío de fotos en iPhone y Android, push real, HTTPS/infraestructura piloto, participantes y respaldo supervisado externo como pendientes de verificación externa.
+
 ## Demo LAN disponible para la prueba iPhone — CP-112 (16/10/2026)
 
 El lanzador confirmó y reutilizó web, API y MongoDB; no inició ni sustituyó servicios. Web `http://192.168.0.38:5178` y API `http://192.168.0.38:5004/` respondieron HTTP 200; Metro `http://192.168.0.38:8081/status` informa `packager-status:running`. El proceso Expo usa `http://192.168.0.38:5004/api` y sirvió el bundle iOS actual (9.275.340 bytes) con el timeout de selector CP-110 y su mensaje recuperable. El usuario ya había confirmado que Expo Go abre en iPhone. Selección/envío físico de foto sigue sin comprobarse y Android no está confirmado. [Evidencia CP-112](evidencias/2026-10-16/runtime/photo-test-ready.json). Próximo: en el iPhone elegir una foto local desde “Nuevo reporte”, revisar respuesta de la app, luego enviar y confirmar persistencia.
