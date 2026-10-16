@@ -7,32 +7,19 @@ import { Incident } from '../../types';
 import SafeImage from '../common/SafeImage';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { MapPin, Navigation, Layers } from 'lucide-react';
+import { MapPin, Navigation, Layers, ThumbsUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useLanguage } from '../../context/LanguageContext';
 import {COCHABAMBA_BOUNDS, isInCochabamba} from '../../lib/cochabambaBounds';
 
 // Custom DivIcon marker generator to avoid asset path resolution issues in Vite
-const createCustomMarkerIcon = (status: string, category: string, isSelected: boolean) => {
+const createCustomMarkerIcon = (status: string, isSelected: boolean) => {
   const bgColor =
     status === 'resolved'
       ? '#059669' // emerald-600
       : status === 'in_progress'
       ? '#2563eb' // blue-600
       : '#d97706'; // amber-600
-
-  const iconEmoji =
-    category === 'potholes'
-      ? '🛣️'
-      : category === 'street_lights'
-      ? '💡'
-      : category === 'green_areas'
-      ? '🌳'
-      : category === 'garbage'
-      ? '🗑️'
-      : category === 'water'
-      ? '💧'
-      : '🏗️';
 
   const size = isSelected ? 44 : 36;
 
@@ -49,12 +36,11 @@ const createCustomMarkerIcon = (status: string, category: string, isSelected: bo
         justify-content: center;
         border: 3px solid white;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-        font-size: ${isSelected ? '22px' : '18px'};
         cursor: pointer;
         transform: ${isSelected ? 'scale(1.15)' : 'scale(1)'};
         transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       ">
-        ${iconEmoji}
+        <svg aria-hidden="true" width="${isSelected ? 22 : 18}" height="${isSelected ? 22 : 18}" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
       </div>
     `,
     iconSize: [size, size],
@@ -161,7 +147,7 @@ export default function CityLeafletMap({
           </Button>
 
           <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
-            📍 Cochabamba, Bolivia
+            <MapPin className="inline-block w-3.5 h-3.5 mr-1" aria-hidden="true" />Cochabamba, Bolivia
           </span>
         </div>
       </div>
@@ -203,7 +189,7 @@ export default function CityLeafletMap({
               <Marker
                 key={incident.id}
                 position={[incident.location.lat, incident.location.lng]}
-                icon={createCustomMarkerIcon(incident.status, incident.category, isSelected)}
+                icon={createCustomMarkerIcon(incident.status, isSelected)}
                 eventHandlers={{
                   click: () => handleSelectIncident(incident),
                 }}
@@ -280,7 +266,7 @@ export default function CityLeafletMap({
                     <span className="truncate">{selectedIncident.location.address}</span>
                   </div>
                   <span className="text-xs font-bold text-emerald-700">
-                    👍 {selectedIncident.votes} votos
+                    <span className="inline-flex items-center gap-1"><ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />{selectedIncident.votes} votos</span>
                   </span>
                 </div>
               </div>

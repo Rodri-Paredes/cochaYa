@@ -10,6 +10,7 @@ const color: Record<string,string> = {pending:'#E6A211',in_progress:'#2563EB',re
 export default function PublicDemoMap() {
   const [items,setItems] = useState<Marker[]>([]);
   const [error,setError] = useState('');
+  const visibleItems = items.filter(item => isInCochabamba(item.latitude,item.longitude));
   useEffect(() => {
     const controller = new AbortController();
     fetch((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/incidents/public-map', {signal:controller.signal})
@@ -18,17 +19,21 @@ export default function PublicDemoMap() {
       .catch(e => {if (e.name !== 'AbortError') setError('El mapa de demostración no está disponible.');});
     return () => controller.abort();
   }, []);
-  return <div id="mapa" className="relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-100 shadow-2xl">
-    <div className="relative h-[340px] md:h-[440px]">
+  return <div id="mapa" className="landing-map" role="region" aria-label="Mapa público de demostración de Cochabamba">
+    <div className="landing-map-view">
       <MapContainer center={COCHABAMBA_CENTER} zoom={14} minZoom={14} maxBounds={COCHABAMBA_BOUNDS} maxBoundsViscosity={1} scrollWheelZoom={false} className="h-full w-full">
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'/>
-        {items.filter(item => isInCochabamba(item.latitude,item.longitude)).map(item => <CircleMarker key={item.id} center={[item.latitude,item.longitude]} radius={10} pathOptions={{color:'#fff',weight:3,fillColor:color[item.status] || '#2563EB',fillOpacity:1}}><Popup><strong>{item.title}</strong><br/>{item.categoryName} · {status[item.status] || item.status}</Popup></CircleMarker>)}
+        {visibleItems.map(item => <CircleMarker key={item.id} center={[item.latitude,item.longitude]} radius={10} pathOptions={{color:'#fff',weight:3,fillColor:color[item.status] || '#2563EB',fillOpacity:1}}><Popup><strong>{item.title}</strong><br/>{item.categoryName} · {status[item.status] || item.status}</Popup></CircleMarker>)}
       </MapContainer>
-      <div className="pointer-events-none absolute right-3 top-3 z-[500] max-w-[70%] rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-md">
-        <p className="text-xs font-bold text-slate-900">Cochabamba · área urbana de demostración</p>
-        <p className="text-[11px] text-slate-600">{error || `${items.length} incidencias sintéticas · toca un marcador`}</p>
+      <div className="landing-map-note" role={error ? 'status' : undefined}>
+        <p>{error ? 'Mapa temporalmente no disponible' : `${visibleItems.length} incidencias de demostración`}</p>
+        <p>{error || 'Selecciona un punto para ver sus datos'}</p>
       </div>
     </div>
-    <div className="flex flex-wrap gap-x-4 gap-y-1 bg-white px-4 py-3 text-xs text-slate-600"><span><b className="text-amber-600">●</b> Recibido</span><span><b className="text-blue-600">●</b> En proceso</span><span><b className="text-emerald-600">●</b> Finalizado</span></div>
+    <div className="landing-map-legend" aria-label="Estados de las incidencias">
+      <span><i className="landing-map-dot is-pending" /> Recibido</span>
+      <span><i className="landing-map-dot is-progress" /> En proceso</span>
+      <span><i className="landing-map-dot is-finished" /> Finalizado</span>
+    </div>
   </div>;
 }

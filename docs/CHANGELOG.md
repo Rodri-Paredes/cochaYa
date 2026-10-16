@@ -1,5 +1,76 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Exportar Expo en el pipeline de integración (CP-90)
+
+- El workflow de GitHub Actions ahora ejecuta ESLint web y exporta bundles Expo para iOS y Android después de las pruebas móviles y el typecheck. Un error de lint o una incompatibilidad con cualquiera de las plataformas hará fallar el job.
+- Se documentaron criterios para el pipeline en `specs/features/verificacion-continua.md` antes de modificar el workflow.
+- Se repitieron localmente todos los comandos de prueba/build del job con dependencias instaladas: unitarias backend/web/Expo, integración 113/113, cierre 29/29, GridFS, restauración, persistencia aislada, ESLint (0 errores y 6 avisos Fast Refresh), build web, typecheck y exportación Expo iOS/Android. Todo pasó. No se repitió `npm ci` desde cero. El proveedor push fue simulado; no se enviaron notificaciones.
+- Queda pendiente verificar instalación limpia desde lockfiles y observar la ejecución remota después del push. Esto no equivale a build instalable ni a prueba física.
+
+## 2026-10-16 — Cierre HTTP de avisos y reintentos de recibos (CP-89)
+
+- Se ejecutó la suite de cierre completa con MongoMemoryServer temporal: **29/29 comprobaciones aprobadas**. Incluye páginas de avisos fuera de rango, bandeja vacía, rechazo de parámetros inválidos y el flujo integrado de reintento/aceptación de recibos (CP-83/86).
+- Se corrigió el fixture del ticket de recibo para poner `nextAttempt` dentro de la ventana de consulta antes de provocar el fallo del proveedor. La prueba ahora verifica el backoff persistido y el recibo positivo. El proveedor fue simulado; no se enviaron push reales.
+- La suite unitaria del backend aprobó. Se registró la evidencia en `docs/TEST-MATRIX.md`, `specs/features/avisos.md`, `specs/backlog.md` y `specs/correspondencia-requisitos.md`. Las verificaciones en teléfono, sincronización visible y APNs/FCM siguen pendientes.
+
+## 2026-10-14 — Evitar bloqueos al adjuntar fotos en Expo
+
+- El usuario seguía reportando que toda la app se congelaba después de elegir una foto, pese a retirar la conversión Base64 del selector. La vista previa montaba directamente el archivo original, que puede tener muchos megapíxeles; además, la galería solicitaba descargar contenido de iCloud.
+- Los adjuntos ahora se representan con fichas ligeras que permiten quitarlos sin decodificar la foto original en la pantalla. La galería ya no inicia descargas de red automáticamente; se mantiene el URI para convertir el archivo al enviar. La lectura local de cada archivo tiene un límite de 30 segundos y un mensaje que indica cómo resolver una foto que siga en iCloud.
+- Se añadieron los criterios CP-68 y a la especificación de reportes. Typecheck, compilación Expo y prueba física quedan pendientes para la ronda final acordada; no se afirma que el congelamiento esté resuelto hasta probarlo en el teléfono.
+
+## 2026-10-14 — Auditoría móvil local
+
+- `npm audit --offline --prefix mobile` informó cero vulnerabilidades con la base de avisos npm disponible localmente. Se conserva Expo SDK 57 y no se modificaron dependencias. Una auditoría offline no ve avisos publicados después de la base local.
+
+## 2026-10-14 — Flujo administrativo móvil
+
+- Expo ya permite iniciar sesión como administrador. La pantalla carga indicadores reales, una bandeja de 20 casos por página y consulta por texto/estado desde los endpoints protegidos existentes.
+- El detalle móvil muestra autor, fotos, ubicación e historial. La gestión permite asignar individualmente o por cuadrilla activa, cambiar prioridad, rechazar un caso pendiente, validar el cierre de un caso resuelto y buscar un caso principal paginado para declarar duplicados; las decisiones requieren motivo y usan la versión del caso.
+- Se documentaron criterios antes del cambio en `specs/features/panel-administrativo.md`. La búsqueda avanzada por fechas y estadísticas por período siguen en el panel web.
+- CP-67 queda pendiente: por solicitud del usuario, typecheck, exportación y recorrido se dejan para la ronda final de pruebas. No declarar esta función probada todavía.
+
+## 2026-10-13 — Revisión ampliada de flujos
+
+- Repetidas las 110 comprobaciones de API, 18 de cierre, suites unitarias, almacenamiento GridFS, vistas de 17 rutas/roles web a escritorio/móvil, bandejas técnico/administrativo y bundles de Expo para iOS/Android; aprobadas.
+- La suite de cierre ahora activa el bypass de imágenes únicamente en su base temporal con variables de test requeridas; no cambia la moderación en entornos persistentes.
+- CI ejecutará unitarias, cierre, GridFS e integración API junto a compilación web y tipos Expo. El cambio del workflow está listo localmente; falta observar el resultado remoto al hacer push.
+- `npm audit` móvil quedó sin actualizar: esta sesión no resolvió `registry.npmjs.org`. No se aplicaron cambios de versiones sin auditoría.
+
+## 2026-10-13 — Carrusel y recorrido web de reportes
+
+- Se detectó que la regla responsive compartida hacía envolver las categorías del formulario en móvil; se forzó una fila desplazable de categorías sin overflow de pantalla.
+- Se añadió `docs/verify-report-flow.mjs`: build de producción más API sintética prueban carga, validación, foto, ubicación, espera, envío duplicado, éxito sin ID, rechazo y reintento. Siete comprobaciones pasaron; evaluación física Expo continúa pendiente.
+
+## 2026-10-13 — Regla de regresión para desnudez probable
+
+- El reporte del usuario evidenció que el filtro anterior aceptó una imagen que debía bloquear. La causa era que solo se consideraban `Porn` y `Hentai`; la clase `Sexy` se dejaba pasar.
+- La API ahora rechaza `Sexy` desde 0,35, configurable con `IMAGE_MODERATION_SEXY_THRESHOLD`, tanto para reportes como para evidencia técnica. Se añadieron pruebas de umbral y de rechazo antes de persistir.
+- No se abrió ni guardó la imagen reportada. Las pruebas nuevas usan predicciones e imágenes sintéticas; queda pendiente probar esta versión en la instancia Expo/API activa y evaluar falsos positivos/negativos con un conjunto autorizado.
+
+## 2026-10-13 — Moderación local de fotografías
+
+- La API ejecuta NSFWJS en el servidor antes de guardar fotos de reportes o evidencia técnica. Clases Porn/Hentai con puntuación desde 0,70 se rechazan; resultados inciertos desde 0,45 también se rechazan para evitar aprobar casos dudosos. No se envían imágenes a un proveedor externo.
+- Si el analizador falla, la API responde con un error recuperable 503; el contenido rechazado responde 422. Ambos casos ocurren antes de GridFS y antes de modificar un reporte.
+- Sharp decodifica PNG/JPEG/WebP y TensorFlow.js ejecuta el modelo local. Se añadieron pruebas sintéticas y CP-66. Se actualizaron dependencias transitivas de extracción/parsing; `npm audit` queda en cero vulnerabilidades. La clasificación automática puede fallar; falta evaluación con un conjunto de fotos autorizadas y prueba física en Expo.
+
+## 2026-10-13 — Selección de fotos Expo sin Base64 inmediato
+
+- La selección ya no solicita ni crea la cadena Base64 del archivo. El formulario guarda el URI local y presenta esa imagen como miniatura; convierte una foto por vez solo al enviar reporte/evidencia y valida el tamaño antes de llamar a la API.
+- Typecheck y exportación Expo para iOS/Android aprobados; falta que el usuario repita cámara, galería y envío en iPhone. La corrección previa no se considera confirmada en dispositivo.
+
+## 2026-10-12
+
+- Se preparó el Word integrado como avance hasta el capítulo IV para la entrega de las 13:00. Se incorporó evidencia técnica real, se revisaron resumen y conclusiones y se alinearon límites de formulario y mapa.
+- Se mantuvo el método pragmático y se verificaron 209 entradas de índices en 103 páginas, conservando estilos, figuras, tablas y ecuaciones. [Revisión](documentos/REVISION-ENTREGA-2026-10-12.md).
+- El usuario fijó el 9 de noviembre de 2026 como fecha objetivo para terminar el software; las pruebas externas pendientes permanecen abiertas.
+
+## 2026-10-11
+
+- Se actualizó el documento principal con la marca cochaYA! y el vocabulario indicado por el docente, incluyendo índices y cinco imágenes.
+- Se revisó el capítulo IV por método pragmático y se verificaron fórmulas, presupuesto y sensibilidad.
+- El render mantiene 101 páginas; las 209 entradas de índices coinciden con sus destinos. Ver [revisión documental](documentos/REVISION-ENTREGA-2026-10-11.md).
+
 ## 2026-10-09
 
 - Se limitó Leaflet y el registro de incidencias a la cobertura urbana de demostración de Cochabamba en web, Expo y API.
@@ -17,3 +88,351 @@
 - Se rediseñó la interfaz móvil y se actualizó Expo a SDK 57.
 
 Las evidencias y pendientes detallados viven en [TEST-MATRIX.md](TEST-MATRIX.md) y [ESTADO-ENTREGA.md](ESTADO-ENTREGA.md).
+
+## 2026-10-12 — Panel administrativo paginado
+
+- Consulta de 20 resúmenes por página; búsqueda con espera de 300 ms, filtros en servidor y métricas globales coherentes. Errores y resultados vacíos diferenciados.
+- Detalle independiente del listado y enlaces desde avisos; respuestas atrasadas no reemplazan la selección reciente. Guardado bloquea envíos simultáneos y actualiza la consulta.
+- Búsqueda paginada de casos principales, independiente del listado. Lista desplazable y filtros más altos; casos finalizados sin formulario de gestión.
+- Nueva especificación y prueba Firefox reproducible con API sintética; integración API ampliada de 93 a 103 comprobaciones. Pruebas físicas siguen pendientes.
+
+### Carga de pantallas web
+
+- Rutas con importación diferida y estado de carga accesible; recuperación por recarga ante fallos de pantalla.
+- Entrada JavaScript de ~637 KB a ~255 KB sin gzip; fragmentos de pantallas separados. No se atribuye una mejora de tiempo sin medirla en red.
+- Smoke de producción en Firefox: landing sin paneles restringidos, login, protección de administración, bloqueo de fragmento y recuperación. CP-40 repetido tras el cambio.
+
+## 2026-10-12 — Rediseño del panel técnico
+
+- Skill frontend-design instalada desde anthropics/skills; dirección de diseño documentada en la especificación.
+- Bandeja de tareas con navegación azul, filtros de pendientes/en curso/terminadas, búsqueda, prioridad y selección visible. Ficha con ubicación, fotos, intervención e historial.
+- Borradores por tarea durante la sesión del panel, eliminación de evidencia antes de envío, bloqueo durante guardado/lectura de archivos y protección de respuestas atrasadas. Formulario oculto tras resolver.
+- Prueba Firefox con API simulada y capturas escritorio/móvil; no se modificó Expo. Ver CP-43.
+
+## 2026-10-12 — Tema web compartido
+
+- AppShell único para ciudadano, técnico y administrador: marca, navegación por rol, enlaces activos y menú móvil. Se retiraron las estructuras de navegación duplicadas.
+- Tema común para superficies, campos, botones, foco y tipografía; acciones azules y colores semánticos para estados. Avisos, perfil y registro rediseñados; controles y enlaces alineados en el resto de rutas.
+- Mapa ciudadano con altura explícita y alerta condicional; revisión de escritorio y móvil en todas las rutas.
+- Especificación y prueba `verify-shared-theme.mjs` con API sintética. Este cambio no modifica el cliente Expo.
+
+## 2026-10-12 — Iconografía sobria
+
+- Se reemplazaron emojis visibles en acceso, formulario de reportes, mapas y textos de demostración por iconos Lucide o marcadores SVG lineales.
+- La auditoría de fuentes móviles no encontró emojis; el alcance implementado es la web.
+
+## 2026-10-12 — Reporte web alineado con Expo
+
+- El formulario web adopta el flujo visual móvil: introducción breve, pasos numerados y tarjetas apiladas en una sola columna. Se conservan todos los campos, el mapa, las fotos, la vista previa y las validaciones.
+
+## 2026-10-12 — Lenguaje visual común web/Expo
+
+- Se alinearon los tokens globales de la web con la paleta Expo: azul, marino, fondo claro, texto, secundarios y bordes. La navegación web ahora usa superficies claras y estados activos azules suaves.
+- Expo ya utiliza esos tokens y Lucide Native; se mantiene como referencia visual y no requirió cambios funcionales.
+
+## 2026-10-12 — Dashboard ciudadano
+
+- El resumen repetido de seis estados se cambió por tres indicadores (reportes, en atención y finalizados), una acción principal, accesos recientes de seguimiento y una entrada visual al mapa.
+- Se añadieron estados de carga/error con reintento y diseño responsive; las consultas y enlaces existentes se conservan.
+
+## 2026-10-12 — Carrusel de categorías móvil
+
+- En “Nuevo reporte”, las categorías ahora se deslizan horizontalmente en web móvil y Expo, con una tarjeta siguiente visible en web y estado de selección accesible. En pantallas web mayores permanecen como cuadrícula.
+
+## 2026-10-12 — Conexión Expo Go
+
+- Se corrigió la URL de la API usada por Metro después de que la IP Wi-Fi del equipo cambiara. Metro se reinició en modo Expo Go para mostrar un QR nuevo; queda pendiente volver a abrirlo desde el iPhone.
+
+## 2026-10-12 — Modales de carga y confirmación de reporte
+
+- Web muestra carga modal al consultar categorías y enviar una incidencia; el envío queda bloqueado mientras responde el servidor.
+- Web y Expo presentan una confirmación breve con acciones para consultar reportes o crear otro. Se quitaron el identificador largo y las coordenadas del éxito.
+- Expo usa un modal de espera común para las operaciones bloqueantes. Build y validación manual están registrados en CP-51.
+- Se reactivaron MongoDB, API y Vite, y se reinició Expo Go con la API por IP LAN `192.168.1.16`; el QR queda visible en la terminal para probarlo en iPhone.
+
+## 2026-10-13 — Estados de espera en paneles web
+
+- Se añadió un modal común, accesible y bloqueante para acciones iniciadas por el usuario en acceso, registro, reporte, técnico, administración, catálogos, perfil y avisos. Las búsquedas y consultas de fondo conservan sus estados dentro de la pantalla.
+- Se registran acciones concretas como “Iniciando atención”, “Resolviendo tarea”, “Actualizando catálogos” y “Marcando aviso como leído”.
+- Firefox con una API sintética verificó una respuesta demorada, resistencia a Escape, cierre al resolver y navegación en 17 rutas a dos anchos: 21 comprobaciones aprobadas. Se corrigió el control de tema, que aún esperaba una barra lateral oscura. Build web aprobado; pruebas visuales finales del usuario y del teléfono pendientes.
+
+## 2026-10-13 — Vistas técnica y administrativa más claras
+
+- Panel técnico: filtros y resumen más compactos; ubicación y acción de intervención al frente; descripción, fotos y actividad se consultan bajo demanda.
+- Panel administrativo: resumen de cinco estados más compacto, filtros avanzados, mapa, descripción/fotos e historial plegables. En la gestión del caso, motivo y decisión siguen visibles; asignación/prioridad y búsqueda de duplicados se despliegan al necesitarlos y resumen los valores actuales.
+- En 390 px las cinco métricas se acomodan en dos filas sin recorte; la ficha del caso, la bandeja y sus filtros conservan el acceso. No se retiraron acciones ni reglas de negocio.
+- Firefox con API sintética aprobó 17 comprobaciones técnicas y 21 administrativas; build web y revisión de whitespace aprobados. La evaluación con el usuario y la prueba nativa del teléfono siguen pendientes.
+
+## 2026-10-13 — Renovación de la landing pública
+
+- Se reemplazó la portada genérica de degradados, tarjetas y cifras de relleno por una presentación editorial de cochaYa!: navegación corta, mensaje directo, mapa Leaflet público como pieza central, categorías vigentes y tres pasos reales.
+- Se retiraron conteos de incidencias ficticios y afirmaciones institucionales no comprobadas. Se conservan las rutas de acceso/registro, el aviso académico y los límites/datos sintéticos del mapa.
+- Firefox con API sintética aprobó ocho comprobaciones a 1366/390 px, incluyendo foco visible y mensaje ante fallo de mapa; sin desbordamiento ni errores JS. Build y ESLint dirigido aprobados; revisión visual de usuario/dispositivo pendiente.
+
+## 2026-10-13 — Acceso con la paleta compartida
+
+- Se rediseñaron inicio de sesión y registro para que compartan marca, colores globales, tipografía, navegación y campos con la portada. El inicio conserva la selección/autorrelleno de perfiles de demostración, el control de contraseña y los mensajes de error; registro mantiene sus validaciones.
+- El tema global ahora es la fuente de tokens web y landing los consume directamente, en línea con los valores centrales de Expo. Build y ESLint dirigidos aprobaron. La repetición de Firefox en CP-44 verificó login y registro a 1366/390 px y confirmó sus controles y navegación.
+
+## 2026-10-13 — Auditoría integral de flujos
+
+- Se repitieron las suites de API (103 integración, 18 cierre, 1 unitaria y GridFS), las rutas web (23 tema/rutas, 17 técnico, 21 administración, 8 landing y 5 carga/recuperación) y las compilaciones web/Expo. Todas aprobaron.
+- El lint completo quedó con cero errores; quedan advertencias Fast Refresh en componentes existentes. No se declara cobertura del 100%: siguen pendientes dispositivos físicos, push real, instaladores, evaluación con participantes, respaldo programado y operación piloto. Ver CP-56.
+
+## 2026-10-13 — Protección de respuestas en Mis reportes
+
+- La lista y los detalles ahora ignoran respuestas antiguas, detienen el sondeo cuando la pestaña está oculta y validan los enlaces directos contra la lista autorizada antes de consultar el detalle.
+- Los errores conservan la última lista válida y permiten reintentar; un detalle previo no se presenta como si fuera el recién seleccionado. Se retiraron las dependencias omitidas de los efectos y se movieron tipos y etiquetas a un módulo compartido.
+- Firefox verificó carreras de detalle, enlace fuera de lista, fallos y reintentos de lista/detalle, 29 comprobaciones totales y cero errores JS. Build y lint web aprobaron; quedan seis advertencias Fast Refresh no relacionadas.
+
+## 2026-10-13 — Contenido de landing alineado en Expo
+
+- La portada nativa comparte con la web el titular, explicación, categorías, pasos reales y aviso académico, con composición y controles propios de móvil. El mapa Leaflet y la cobertura de Cochabamba se mantienen.
+- Se verificó typecheck, exportación Android/iOS y contenido del bundle servido por Metro. Los reportes privados siguen disponibles al iniciar sesión; falta revisar visualmente el cambio y completar un reporte en el iPhone.
+
+## 2026-10-13 — Tarjetas de tareas técnicas en Expo
+
+- “Asignadas” y “En atención” ahora responden al toque y muestran su selección. “En atención” filtra a tareas en curso; “Asignadas” restablece la lista completa.
+- El mapa y el listado usan el mismo filtro. Si todavía no hay tareas en curso, aparece un estado vacío con acceso directo para volver a todas las tareas.
+- Se añadieron los criterios móviles a la especificación del panel técnico. Typecheck y exportaciones iOS/Android aprobados; Metro/API/web responden para probarlo. Queda la comprobación tocando las tarjetas en iPhone/Android.
+
+## 2026-10-13 — Paridad de tareas y perfil en Expo
+
+- El técnico ahora tiene búsqueda por título/categoría, filtros de pendientes/en curso/terminadas/todas, prioridades por tarea y borradores de intervención aislados por incidencia. Las evidencias de intervención admiten hasta tres fotos, se pueden quitar y sobreviven al cambio de tarea o a fallos del guardado.
+- Mis reportes en Expo ahora permite buscar y filtrar todos los estados disponibles; el mapa y las tarjetas se actualizan con la misma consulta local.
+- Se añadió Perfil para ciudadano y técnico: editar nombre, consultar correo/rol y cambiar contraseña con la actual. El correo/rol no se editan y la contraseña nunca se copia a la sesión guardada.
+- “Avisos nuevos” abre Avisos. Los controles de búsqueda/estado aparecen antes del mapa para llegar pronto a la bandeja.
+- Typecheck y exportaciones iOS/Android aprobados. Probar en teléfonos cámara/galería, filtros, guardado/reintento, sesión de perfil y cambios de cuenta sigue pendiente.
+
+## 2026-10-13 — Varias fotos en reportes Expo
+
+- El reporte móvil ahora permite adjuntar hasta tres fotos desde galería en una selección, o sumar imágenes una por una desde cámara. Cada imagen se optimiza y conserva el máximo de 5 MB.
+- Se muestran miniaturas horizontales con control para retirar cada imagen; el envío transmite todas en `images` y el límite se refleja en el formulario. Un fallo deja los datos seleccionados para reintentar.
+- Typecheck y exportaciones Android/iOS aprobados; falta probar la interacción de cámara/galería y el envío en un teléfono.
+
+## 2026-10-13 — Recuperación al preparar fotos en Expo
+
+- Cámara y galería se abren sin un modal de React Native por encima, que podía impedir la presentación del selector nativo. Al volver, aparece el modal de preparación con progreso por foto.
+- La galería puede descargar fotos que no estén guardadas localmente en iCloud.
+- Las imágenes se preparan de una en una con la API contextual vigente de ImageManipulator. Si una operación de compresión se detiene, el modal se cierra con error recuperable en 60 segundos y conserva el formulario.
+- Typecheck y exportación Android/iOS aprobaron. Metro sirve este cambio; la reproducción en el iPhone sigue pendiente.
+
+## 2026-10-13 — Ruta de fotos sin compresión nativa en Expo
+
+- La prueba del usuario confirmó que el flujo anterior todavía bloqueaba la app al volver de cámara o galería. Se retiró la segunda decodificación/compresión nativa con ImageManipulator, que era común a ambos caminos.
+- Cada apertura devuelve una imagen Base64 de calidad reducida desde Expo ImagePicker; se valida el tope de 5 MB y la galería se puede abrir varias veces para adjuntar hasta tres imágenes en total.
+- Typecheck y exportación Android/iOS aprobaron. Falta verificar que cámara y galería respondan sin congelar la app en iPhone.
+
+## 2026-10-15 — Lectura masiva de avisos
+
+- Se añadió una acción protegida para marcar como leídos todos los avisos pendientes de la cuenta autenticada, junto con un control visible en Expo cuando hay avisos nuevos.
+- Las respuestas atrasadas de recargas ya no reemplazan una página de avisos solicitada después.
+- Criterios en `specs/features/avisos.md`; CP-70 queda pendiente para la ronda final de API/Expo. No se ejecutaron pruebas ni compilaciones.
+
+## 2026-10-15 — Recepción y apertura desde push
+
+- Expo presenta avisos push en primer plano, refresca la bandeja al recibir uno y procesa el toque al iniciar o volver a la app. Tras cargar el detalle autorizado, marca leído el aviso relacionado.
+- El lanzador local acepta `PUSH_ENABLED=true` explícito y mantiene el envío apagado por defecto. Se documentaron EAS/APNs/FCM en `docs/PUSH-SETUP.md`.
+- No se generó build ni se ejecutaron pruebas. El ID EAS, la firma APNs/FCM y la instalación física requieren configuración en las cuentas del usuario; CP-71 sigue pendiente de verificación real.
+
+## 2026-10-16 — Filtros y lectura masiva de avisos en web
+
+- Web y Expo permiten alternar entre todos los avisos y los no leídos; web incorpora además la acción de lectura masiva que ya ofrecían API y Expo.
+- El contador sigue reflejando avisos sin leer globales aunque se aplique el filtro. Las recargas web descartan respuestas anteriores.
+- CP-70/72 quedan pendientes de verificación final. No se ejecutaron pruebas ni compilaciones, según el orden acordado.
+- Push real queda explícitamente pendiente de configuración externa APNs/FCM; el proyecto EAS ya está enlazado.
+
+## 2026-10-16 — Apertura autorizada desde avisos web
+
+- Al abrir una incidencia desde la bandeja, web consulta primero el detalle con los permisos del usuario. Solo después intenta marcar el aviso como leído y navega al caso.
+- Si la consulta del detalle falla, mantiene la bandeja abierta y deja el aviso sin leer. CP-73 queda para la verificación final; no se ejecutaron pruebas ni compilaciones.
+
+## 2026-10-16 — Proyecto EAS enlazado
+
+- Se inició sesión con la cuenta Expo `rodriparedes`, se creó `@rodriparedes/cochacity-demo` y se verificó con `eas project:info`.
+- Se guardó el ID público `c41242a1-1d48-4bef-a07c-19f5d61f5011` y el propietario en `mobile/app.config.js`; no se guardaron tokens ni claves.
+- La CLI no escribe automáticamente proyectos en `app.config.js` dinámicos; el vínculo se terminó manualmente. APNs/FCM, builds e instalación siguen pendientes.
+
+## 2026-10-16 — Revisión de requisitos de la tesis
+
+- Se extrajeron del documento integrado los ocho RF y siete RNF del capítulo II y se creó una matriz requisito-código-evidencia con estados honestos de cierre.
+- Se corrigió en el estado de entrega la referencia histórica a RN-01–RN-10; la tabla de la tesis define RNF-01–RNF-07.
+- La matriz identifica faltantes de evidencia para foto Expo, medición sostenida, dispositivos, HTTPS de piloto, participantes y respaldos operativos. No se ejecutaron pruebas ni compilaciones.
+- La documentación oficial de Expo SDK 57 confirma que `shouldDownloadFromNetwork` solo aplica a iOS y tiene valor predeterminado falso; el selector móvil ahora lo fija explícitamente en falso para mantener el criterio estable. [Expo ImagePicker SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/imagepicker/). La corrección continúa pendiente de verificación en iPhone.
+
+## 2026-10-16 — No confirmar reportes sin respuesta válida
+
+- Web y Expo rechazan respuestas API 2xx vacías/ilegibles y los formularios de reporte requieren el código de incidencia antes de mostrar éxito.
+- Ante falta de confirmación, se conservan el borrador y la clave idempotente para consultar/reintentar; se añadió el criterio 20 y CP-74.
+- No se ejecutaron pruebas ni compilaciones, según el orden acordado. La simulación de respuesta truncada/vacía y la reconexión quedan pendientes para la ronda final.
+
+## 2026-10-16 — Validar sesiones recibidas por web y Expo
+
+- Antes de persistir login/registro, ambos clientes exigen una respuesta con identidad, nombre, correo, token y rol válido. Una renovación exitosa sin token se toma como sesión vencida.
+- Se añadió el criterio al documento de cuenta y CP-75 para simular payloads incompletos/rol inválido. Pruebas y compilaciones quedan pendientes para la ronda final.
+
+## 2026-10-16 — Corregir candidatos de duplicidad en Expo
+
+- Los filtros “Recibidos” y “En proceso” consultan al cambiar; la API excluye el caso actual antes de paginar/calcular el total y limita esta opción a administración.
+- Paginar conserva el candidato elegido; cambiar estado o ejecutar una búsqueda nueva lo limpia. Se agregaron casos de integración CP-76, aprobados en la ejecución posterior de 113 comprobaciones.
+
+## 2026-10-16 — Revisión estática del acceso a fotografías
+
+- Se confirmó en rutas/controladores que no existe descarga pública o independiente de archivos; la API verifica acceso a la incidencia antes de devolver fotos e historial desde GridFS.
+- La prueba negativa por cuenta/rol y HTTPS de piloto permanecen pendientes (CP-77). No se ejecutaron pruebas.
+
+## 2026-10-16 — Preparar medición sostenida RNF-01
+
+- Se reemplazó el benchmark de 300 solicitudes por un ejecutor configurable que aplica 2 minutos de calentamiento y 10 minutos de medición por escenario, con 30 usuarios y 10.000 registros sintéticos.
+- Registra errores, p95, máximo, entorno y cumplimiento del protocolo; escribe un JSON único y conserva la evidencia del 7/10. La corrida completa pasó el 16/10: listado p95 314 ms, proximidad HTTP 82 ms, consulta geoespacial directa 29 ms; 0 errores con 30 usuarios/10.000 registros. Evidencia: `docs/evidencias/rendimiento-20261016T165809Z.json`.
+
+## 2026-10-16 — Recuperar edición móvil tras conflicto
+
+- El detalle Expo ahora tiene una acción visible “Actualizar caso”. Si otro usuario cambió la incidencia, se puede cargar la versión vigente sin salir de la vista; los borradores técnicos por caso se mantienen.
+- Criterio añadido para los paneles técnico/administrativo y CP-78 pendiente de probar conflicto, conservación del borrador y reintento. No se ejecutaron compilaciones ni pruebas.
+
+## 2026-10-16 — Mostrar fallos de sincronización de avisos Expo
+
+- Si falla el sondeo automático mientras Avisos está abierto, se conserva la última bandeja/contador y aparece un mensaje con acción de reintento; una respuesta correcta limpia el aviso.
+- Criterio actualizado en `specs/features/avisos.md`; CP-79 pendiente de simular caída/recuperación. No se ejecutaron compilaciones ni pruebas.
+
+## 2026-10-16 — Integración API tras corrección de duplicados
+
+- `npm run test:integration --prefix backend` aprobó 113 comprobaciones en MongoDB temporal aislado. Incluye tres casos nuevos de CP-76: exclusión antes del conteo, denegación a ciudadano e identificador inválido.
+- Las pruebas unitarias también aprobaron (filtros y moderación). La interacción Expo, web/build y las demás suites siguen pendientes; la ronda final continúa.
+
+## 2026-10-16 — Conservar evidencia previa de recuperación
+
+- La suite de restauración ahora genera un nombre único por ejecución y falla si el artefacto ya existe, en vez de reemplazar `recuperacion-2026-10-07.json`.
+- Se documentaron límites del runner local y la diferencia entre restauración temporal y el requisito operativo diario de RNF-07. La suite aún está pendiente de repetirse en esta ronda.
+
+## 2026-10-16 — Validar sesión restaurada y permitir cerrar cuenta sin red
+
+- Web y Expo validan la sesión guardada antes de abrir las vistas autenticadas y eliminan los datos incompletos o corruptos.
+- Web y Expo limpian las credenciales locales al cerrar sesión aunque falle la API; Expo informa si no se confirmó la revocación remota o la desactivación de push.
+- Se añadió el criterio CP-80 y una regresión web con API simulada. Pruebas y builds están pendientes de ejecutarse.
+
+## 2026-10-16 — Aprobar medición sostenida RNF-01 en entorno local
+
+- CP-33 completó 2 minutos de calentamiento y 10 minutos de medición para cada uno de tres escenarios, con 30 usuarios y 10.000 registros sin fotos.
+- p95: listado 314 ms, proximidad HTTP 82 ms, consulta geoespacial directa 29 ms; cero errores. Cumple los umbrales en el equipo local medido; repetir si la infraestructura piloto cambia.
+- Evidencia completa: `docs/evidencias/rendimiento-20261016T165809Z.json`.
+
+## 2026-10-16 — Regresión final de autenticación, avisos y permisos de archivos
+
+- API aprobó 113 comprobaciones (incluye denegación de adjuntos e historial para sesión ausente, otra cuenta y técnico no asignado); cierre aprobó 22; unitarias y GridFS aprobaron.
+- Firefox aprobó 41 comprobaciones y 34 capturas en la repetición aislada, con cero errores JS. Incluye sesiones incompletas, registro inválido y salida local ante API 503. Una ejecución concurrente previa tuvo dos fallos transitorios al cargar Lucide; la repetición aislada pasó.
+- También pasaron de nuevo las regresiones Firefox de formulario/reintento (8), administración (21), técnico (17), landing (8) y carga/recuperación de rutas (5).
+- La suite del contrato de sesión móvil, typecheck Expo, exportación Android/iOS y build web aprobaron. Recorridos físicos y servicios externos permanecen pendientes.
+- CI ahora incluye integración API, cierre, GridFS, recuperación y persistencia aislada, además de contrato de sesión y build/tipos de clientes; falta confirmar la ejecución remota en GitHub.
+
+## 2026-10-16 — Conciliar pendientes con la evidencia final
+
+- Se actualizó `specs/backlog.md` para distinguir lo ya probado en API/web/automatización de lo que necesita dispositivo o infraestructura. CP-70/72, CP-74/75/77 y CP-80 tienen evidencia automatizada; CP-79 y administración/reporte Expo aún esperan recorrido físico.
+- Se corrigieron las notas de avisos y cuenta para reflejar el estado real de Expo: sondeo con retención de datos y reintento implementados, y validación de sesión aprobada en pruebas automatizadas.
+- Al intentar recuperar el entorno local, MongoDB fue bloqueado por `set_option: Operation not permitted` al abrir el servicio. Se detuvo el arranque antes de iniciar API/web; no se tocó ni sustituyó la base persistente. La causa apunta a restricción del runner, no a una prueba de la aplicación.
+
+## 2026-10-16 — Reducir memoria al preparar adjuntos Expo
+
+- La app ya no codifica fotos originales completas al preparar el envío. Obtiene dimensiones, reduce imágenes de más de 1600/1200 px de lado en dos intentos de compresión JPEG, procesa cada archivo por turno, comprueba el límite de 5 MB y limpia los resultados temporales.
+- Si la lectura o preparación falla o supera el tiempo límite, el error indica reintentar/quitar el adjunto y mantiene los URI del borrador. La especificación y CP-68 detallan las pruebas físicas pendientes.
+- `npm run typecheck --prefix mobile` aprobó. `npm run build --prefix mobile` exportó bundles iOS y Android de 4,1 MB cada uno. No equivale a prueba con fotos en teléfono; el entorno local web/API no se pudo iniciar porque MongoDB recibió `Operation not permitted` al abrir su socket.
+- La selección de perfil de compresión se aisló en `mobile/imageUploadPipeline.cjs`; seis pruebas Node cubren proporción, no ampliación, perfil alternativo, orden de limpieza, errores y protección de la URI original. La CI incluye esta suite junto al contrato de sesión y el typecheck Expo.
+- Los comandos móviles ejecutan directamente los archivos de prueba: `node --test` contabilizaba cada archivo como un solo caso y ocultaba sus subpruebas en el resumen. Ahora el registro muestra seis casos del pipeline y once del contrato de sesión.
+
+## 2026-10-16 — Verificar apertura de incidencia desde aviso web
+
+- Firefox/API sintética probó respuestas 403 y 503 al consultar el detalle desde un aviso: no se envía lectura, el aviso permanece sin leer y se puede reintentar. Al responder el detalle, el caso abre y recién después se marca leído.
+- CP-73 quedó verificado dentro de la regresión CP-44, que ahora registra 43 comprobaciones, 34 capturas y cero errores JavaScript. El ejecutor conserva las evidencias previas y escribe esta corrida en `docs/evidencias/2026-10-16T172255758Z/tema/`.
+- No se alteró la API real ni se usaron cuentas o incidencias de personas.
+
+## 2026-10-16 — Reintento de apertura de avisos push en Expo
+
+- Una falla al cargar el detalle o marcar leído ya no deja la respuesta push bloqueada como procesada. Se puede tocar nuevamente para reintentar; una selección que quedó obsoleta tampoco marca el aviso.
+- Cuatro pruebas aisladas confirmaron orden detalle→lectura, deduplicación tras éxito y reintento ante fallos. Pasaron además las pruebas móviles existentes, el typecheck y la exportación Expo Android/iOS; CP-71 mantiene pendiente la entrega push real por credenciales y dispositivo.
+- La regresión web CP-44 no se pudo repetir en este entorno: la apertura del servidor local quedó bloqueada por la restricción de red, por lo que no se registró un nuevo resultado Firefox.
+- En el selector Expo de duplicados, cambiar de caso o categoría ahora reinicia el componente y descarta los candidatos que pertenecían a la consulta anterior (CP-76).
+
+## 2026-10-16 — Mantener la paginación de avisos dentro del rango
+
+- Si una lectura individual o masiva reduce el total de avisos y la página solicitada deja de existir, Expo vuelve a consultar la última página válida; si ya no quedan elementos, regresa a la primera.
+- Tres pruebas de la regla de paginación, cuatro de apertura/reintento push, 11 de sesión y seis de fotos pasaron. Typecheck y exportaciones Expo para iOS/Android también pasaron. El recorrido físico de lectura y sincronización continúa pendiente.
+
+## 2026-10-16 — Evitar asignaciones repetidas en administración Expo
+
+- La edición administrativa ahora envía solo la prioridad o asignación que realmente cambió, evitando que una prioridad sola cree un evento duplicado de asignación en el historial.
+- Al actualizar un caso tras un conflicto, Expo adopta la versión del servidor, conserva la intención de los campos modificados y refresca los que no cambiaron. Seis pruebas aisladas pasaron; typecheck y exportaciones iOS/Android aprobaron. El conflicto concurrente real aún requiere dos sesiones/dispositivo.
+
+## 2026-10-16 — Mantener páginas válidas en avisos web
+
+- Tras marcar avisos como leídos, la web detecta si la página actual desapareció y consulta la última página válida antes de mostrar los resultados actualizados.
+- Tres pruebas del helper de paginación, ESLint dirigido y `npm run build --prefix project` aprobaron. La ejecución Firefox/API sintética del caso visual tras reducir la bandeja sigue pendiente porque el entorno no pudo abrir el servidor local.
+
+## 2026-10-16 — Reintentar lectura fallida al abrir un aviso web
+
+- La web consulta primero el detalle autorizado, luego intenta marcar leído y navega al caso solo si ambos pasos concluyen. Si falla la lectura, permanece en Avisos, deja el aviso sin leer y muestra el error para volver a intentar.
+- Tres pruebas aisladas confirmaron el orden y que fallar detalle o lectura no navega. ESLint dirigido y build web aprobaron; queda repetir el 503 de lectura con Firefox/API sintética.
+
+
+## 2026-10-16 — Evitar lecturas desde detalles obsoletos en Expo
+
+- La bandeja Expo y las notificaciones push comparten ahora el control que carga el detalle autorizado antes de marcar el aviso como leído. Si el usuario abre otro caso y la primera consulta queda obsoleta, el aviso no se marca.
+- Cinco pruebas de apertura cubrieron deduplicación, reintentos por fallos y detalle obsoleto. Pasaron las suites móviles, el typecheck y la exportación Android/iOS. Las pruebas en teléfono y la entrega push real siguen pendientes.
+
+
+## 2026-10-16 — Rechazar respuestas incompletas del clasificador de imágenes
+
+- La API ahora requiere las cinco clases esperadas de NSFWJS una vez cada una y probabilidades numéricas dentro de 0–1. Una respuesta incompleta, duplicada, desconocida o fuera de rango falla de forma segura y no aprueba la foto.
+- Se añadieron casos sintéticos para estas respuestas; los nueve casos unitarios de moderación y la suite unitaria del backend aprobaron. Se intentó repetir la integración API después de este cambio, pero el entorno bloqueó la apertura de sockets (EPERM) antes del arranque; no se ejecutaron sus aserciones. La precisión visual y la validación en teléfono siguen pendientes.
+
+
+## 2026-10-16 — Rechazar detalle vacío al abrir un aviso web
+
+- La web ahora exige que el detalle del caso incluya un identificador antes de marcar el aviso como leído o navegar. Una respuesta vacía o incompleta deja el aviso disponible y muestra un error para reintentar.
+- Cuatro pruebas aisladas cubren orden de operaciones, errores del detalle/lectura y respuesta sin `_id`; los tres casos del helper de paginación también aprobaron. El build web pasó. La respuesta incompleta aún no se recorrió con Firefox/API sintética; el escenario 503 al marcar leído también sigue pendiente allí.
+
+
+## 2026-10-16 — Confirmar identidad del caso al abrir avisos
+
+- Web y Expo comparan el `_id` del detalle autorizado con el caso asociado al aviso antes de cambiar su lectura. Respuestas vacías, incompletas o correspondientes a otro caso no marcan el aviso ni abren una incidencia distinta.
+- Las cuatro pruebas web y las seis pruebas Expo de apertura pasaron; también aprobaron el build web, el typecheck móvil y la exportación Android/iOS. El recorrido Firefox/API sintética con respuesta falsa y el recorrido físico siguen pendientes.
+
+## 2026-10-16 — Validar respuestas de la bandeja Expo
+
+- Expo valida la estructura de la bandeja y los campos de cada aviso antes de reemplazar el estado visible. Una respuesta 2xx vacía o incompleta conserva los avisos anteriores y presenta un error con reintento.
+- Cinco pruebas de avisos y 29 de las otras suites móviles pasaron; typecheck y exportaciones Expo iOS/Android aprobaron. La comprobación del estado visible sigue pendiente en teléfono.
+
+## 2026-10-16 — Aclarar escrituras con respuesta tardía
+
+- Web y Expo ya limitaban las solicitudes; ahora distinguen el tiempo agotado de una escritura del fallo de conexión. El mensaje explica que el servidor pudo recibir el cambio y pide consultar el estado antes de repetir. Las consultas agotadas permiten reintentar.
+- Tres pruebas por cliente, build web, typecheck móvil y exportaciones Expo Android/iOS aprobaron. Falta probar una petición realmente demorada/perdida en navegador y teléfono.
+
+## 2026-10-16 — Aplicar backoff a la consulta de recibos push
+
+- Si falla la consulta de recibos, la entrega permanece como ticket pendiente y el worker espera progresivamente entre 30 segundos y una hora; una falla de red ya no provoca una consulta cada 15 segundos.
+- Los tickets con más de 23 horas sin recibo se cierran como no confirmados aunque el proveedor siga indisponible; un recibo `DeviceNotRegistered` desactiva el dispositivo. Cinco pruebas aisladas pasaron. Se agregó una aserción a la suite de cierre; no se ejecutó porque MongoMemoryServer recibió EPERM al abrir socket en este entorno. Credenciales y recepción real siguen pendientes.
+
+## 2026-10-16 — Validar respaldo completo antes de restaurar
+
+- La restauración ahora valida todo el manifiesto antes de crear colecciones, incluidos nombres duplicados, documentos, índices y coincidencia de base de datos. Un error estructural no deja una restauración parcial.
+- Dos pruebas aisladas y la suite unitaria del backend aprobaron. Esto no acredita restauración persistente ni los respaldos diarios supervisados requeridos por RNF-07.
+
+## 2026-10-16 — Limpiar temporales de fotos tras un timeout
+
+- Si la conversión nativa termina después del límite de espera, Expo elimina su JPEG temporal al recibir el resultado tardío y conserva intacta la URI original.
+- Ocho pruebas del pipeline, typecheck y exportaciones iOS/Android aprobaron. La operación real de cámara/galería y envío sigue pendiente en teléfonos.
+
+## 2026-10-16 — Mantener válida la página de avisos en API
+
+- La API rechaza páginas mal formadas, corrige solicitudes que superan la última página y devuelve la página 1 cuando no quedan avisos.
+- Cinco pruebas del handler real con consultas Mongo simuladas y toda la suite unitaria del backend aprobaron. Se añadieron seis aserciones HTTP a la suite de cierre, que no se pudo iniciar por EPERM al abrir un socket local. El sondeo visual en teléfono y push real siguen pendientes.
+
+## 2026-10-16 — Validar el contrato de avisos en web y Expo
+
+- Ambos clientes verifican conteos, metadatos de página, títulos/cuerpos no vacíos y campos obligatorios de cada aviso antes de reemplazar la bandeja. Respuestas 2xx incompletas o incoherentes conservan los datos previos y dejan disponible el reintento.
+- Pasaron 2 pruebas del parser web, 5 de Expo, build web, typecheck móvil y exportación para iOS/Android. El comportamiento visual ante error y la sincronización del teléfono siguen pendientes.
+
+## 2026-10-16 — Llevar a la bandeja las métricas del panel técnico Expo
+
+- “Asignadas” y “En atención” aplican el filtro, quitan la búsqueda previa y desplazan la vista hasta la lista correspondiente; si queda vacía, se muestra la opción de volver a todas. Las tarjetas anuncian su función accesible.
+- Typecheck y exportación Expo Android/iOS aprobaron. Falta comprobar el toque y los estados vacíos con una cuenta técnica en teléfono.

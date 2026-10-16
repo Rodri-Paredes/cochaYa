@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-13T05:00:02.389Z",
+  "environment": "Firefox sobre dist de producción; fallo HTTP 503 intencional de un fragmento; API no validada",
+  "browser": "149.0",
+  "checks": [
+    "Landing de producción sin descargar paneles restringidos",
+    "Estado accesible de carga y acceso disponibles",
+    "Ruta administrativa sin sesión redirige antes de descargar panel",
+    "Fallo de fragmento presenta recuperación",
+    "Recargar recupera la pantalla tras restablecer el fragmento"
+  ],
+  "entryBytes": 256063,
+  "previousEntryApproxBytes": 637380
+}

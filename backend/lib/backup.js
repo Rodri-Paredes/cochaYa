@@ -1,6 +1,22 @@
 const {EJSON}=require('bson');
 const fs=require('node:fs/promises');
 function assertLocal(uri){const match=/^mongodb:\/\/(127\.0\.0\.1|localhost):\d+\/(cochacity_(?:demo|test)[A-Za-z0-9_]*)$/.exec(uri||'');if(!match)throw Error('Solo se permiten bases locales cochacity_demo o cochacity_test');return match[2];}
+function validateBackup(data,targetDatabase){
+ if(!data||typeof data!=='object'||Array.isArray(data)||Number(data.version)!==1||typeof data.database!=='string'||!data.database.trim()||!Array.isArray(data.collections)||!data.createdAt||!Number.isFinite(new Date(data.createdAt).getTime()))throw Error('Respaldo no válido');
+ if(targetDatabase===data.database)throw Error('Usa una base diferente para la restauración');
+ const collectionNames=new Set();
+ for(const collection of data.collections){
+  if(!collection||typeof collection!=='object'||Array.isArray(collection)||typeof collection.name!=='string'||!collection.name.trim()||collection.name.startsWith('system.')||collectionNames.has(collection.name)||!Array.isArray(collection.documents)||!Array.isArray(collection.indexes))throw Error('Colección inválida');
+  collectionNames.add(collection.name);
+  for(const document of collection.documents)if(!document||typeof document!=='object'||Array.isArray(document))throw Error('Documento inválido');
+  const indexNames=new Set();
+  for(const index of collection.indexes){
+   if(!index||typeof index!=='object'||Array.isArray(index)||typeof index.name!=='string'||!index.name.trim()||indexNames.has(index.name)||!index.key||typeof index.key!=='object'||Array.isArray(index.key)||!Object.keys(index.key).length)throw Error('Índice inválido');
+   indexNames.add(index.name);
+  }
+ }
+ return data;
+}
 async function backup(db,path){
  const collections=[];
  for(const c of await db.listCollections({type:'collection'}).toArray()){
@@ -13,14 +29,12 @@ async function backup(db,path){
 async function restore(db,path){
  if((await db.listCollections().toArray()).length)throw Error('La base destino debe estar vacía; no se sobrescribe información');
  const data=EJSON.parse(await fs.readFile(path,'utf8'),{relaxed:false});
- if(Number(data.version)!==1||!Array.isArray(data.collections)||!data.createdAt)throw Error('Respaldo no válido');
- if(db.databaseName===data.database)throw Error('Usa una base diferente para la restauración');
+ validateBackup(data,db.databaseName);
  for(const c of data.collections){
-  if(typeof c.name!=='string'||c.name.startsWith('system.')||!Array.isArray(c.documents)||!Array.isArray(c.indexes))throw Error('Colección inválida');
   const collection=await db.createCollection(c.name);
   if(c.documents.length)await collection.insertMany(c.documents);
   for(const index of c.indexes){if(index.name==='_id_')continue;const {key,name,unique,sparse,expireAfterSeconds,partialFilterExpression}=index;const options={name,...unique!==undefined&&{unique},...sparse!==undefined&&{sparse},...expireAfterSeconds!==undefined&&{expireAfterSeconds},...partialFilterExpression&&{partialFilterExpression}};await collection.createIndex(key,options);}
  }
  return{backupCreatedAt:data.createdAt,collections:data.collections.length,documents:data.collections.reduce((n,c)=>n+c.documents.length,0)};
 }
-module.exports={assertLocal,backup,restore};
+module.exports={assertLocal,backup,restore,validateBackup};

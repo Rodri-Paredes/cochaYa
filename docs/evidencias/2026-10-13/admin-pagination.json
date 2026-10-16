@@ -1,0 +1,29 @@
+{
+  "at": "2026-10-13T22:46:58.823Z",
+  "environment": "Firefox real; API simulada; 45 registros sintéticos; no toca base local",
+  "browser": "149.0",
+  "checks": [
+    "Vista inicial prioriza bandeja y caso; controles de consulta, gestión avanzada e historial plegados",
+    "Orden móvil prioriza caso activo y no desborda con gestión avanzada plegada",
+    "Indicadores avanzados y mapa se despliegan y conservan dimensiones",
+    "El mapa vuelve a plegarse después de consultarlo",
+    "Enlace abre detalle fuera de primera página",
+    "Página 2 conserva detalle",
+    "Última página parcial",
+    "Filtro de prioridad reinicia página y cuenta global",
+    "Respuesta atrasada no reemplaza búsqueda reciente",
+    "Estado vacío",
+    "Error y recuperación",
+    "Período invertido explicado",
+    "Detalle atrasado no reemplaza selección reciente",
+    "Búsqueda de duplicado se despliega y encuentra casos fuera de la página visible",
+    "Decisión guardada y detalle actualizado",
+    "Todas las consultas de listado son resúmenes paginados",
+    "Última página eliminada vuelve a la última disponible",
+    "Vista de 390 px prioriza el caso activo y no desborda",
+    "Lista desplazable con altura limitada",
+    "Caso finalizado muestra detalle sin acciones inhabilitadas",
+    "Sin excepciones JavaScript"
+  ],
+  "errors": []
+}

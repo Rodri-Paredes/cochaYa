@@ -20,11 +20,9 @@ const pickerIcon = L.divIcon({
       justify-content: center;
       border: 3px solid white;
       box-shadow: 0 6px 16px rgba(0,0,0,0.3);
-      color: white;
-      font-size: 24px;
       cursor: pointer;
     ">
-      📍
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
     </div>
   `,
   iconSize: [44, 44],

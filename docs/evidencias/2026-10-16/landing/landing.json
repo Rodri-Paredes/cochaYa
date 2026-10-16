@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-16T17:06:52.700Z",
+  "environment": "Firefox headless; Vite; API pública simulada con cuatro marcadores sintéticos",
+  "browser": "149.0",
+  "checks": [
+    "Navegación, acciones y mapa público están presentes",
+    "Enlace para saltar al contenido aparece al recibir foco",
+    "Categorías actuales y recorrido real sustituyen contadores/promesas de relleno",
+    "Escritorio 1366 px sin desbordamiento; mapa ocupa su columna",
+    "Móvil 390 px prioriza titular/acciones y no desborda",
+    "Texto visible sin emojis",
+    "Fallo del mapa da una explicación y conserva la acción principal",
+    "Sin excepciones JavaScript"
+  ],
+  "errors": []
+}

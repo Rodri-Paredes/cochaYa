@@ -6,6 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "test:notice-feed": "node --experimental-strip-types test/notice-feed.test.mjs",
+    "test:notice-pagination": "node --experimental-strip-types test/notice-pagination.test.mjs",
+    "test:notice-opening": "node --experimental-strip-types test/notice-opening.test.mjs",
+    "test:request-failure": "node test/request-failure.test.cjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"

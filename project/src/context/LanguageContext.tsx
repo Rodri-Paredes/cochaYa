@@ -66,7 +66,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Search & Placeholders
     'search.placeholder': 'Buscar incidentes, ubicaciones, categorías...',
     'search.reports': 'Buscar en mis reportes...',
-    'demo.access': '💡 Acceso a Demostración',
+    'demo.access': 'Acceso a Demostración',
     'demo.access.sub': 'Selecciona un rol o inicia sesión para presentar en vivo.',
 
     // Common Buttons
@@ -222,7 +222,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Search & Placeholders
     'search.placeholder': 'Search incidents, locations, categories...',
     'search.reports': 'Search my reports...',
-    'demo.access': '💡 Demo Presentation Access',
+    'demo.access': 'Demo Presentation Access',
     'demo.access.sub': 'Select any role above or sign in to present live.',
 
     // Common Buttons

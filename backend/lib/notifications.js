@@ -1,5 +1,15 @@
 const Incident=require('../models/Incident'),Notice=require('../models/Notification'),Device=require('../models/PushDevice'),Delivery=require('../models/PushDelivery'),User=require('../models/User');
 const labels={pending:'Recibido',in_progress:'En proceso',resolved:'Finalizado por técnico',closed:'Cierre validado',rejected:'Rechazado',duplicate:'Duplicado'};
+const RECEIPT_MAX_AGE_MS=23*60*60*1000;
+const RECEIPT_RETRY_INTERVAL_MS=15*60*1000;
+function receiptRetryDelayMs(attempt){const retry=Math.max(1,Math.floor(Number(attempt)||1));return Math.min(3600000,30000*2**Math.min(retry-1,7));}
+function receiptExpired(job,now=Date.now()){const created=job.ticketAt||job.createdAt;const timestamp=created instanceof Date?created.getTime():Date.parse(created);return Number.isFinite(timestamp)&&now-timestamp>=RECEIPT_MAX_AGE_MS;}
+function failExpiredReceipt(job,now=Date.now()){job.state='failed';job.receiptError='Recibo no disponible';job.nextAttempt=new Date(now+RECEIPT_RETRY_INTERVAL_MS);return job;}
+function scheduleReceiptRetry(job,error,now=Date.now()){
+ const previous=Number.isInteger(job.receiptAttempts)&&job.receiptAttempts>0?job.receiptAttempts:0;
+ job.receiptAttempts=previous+1;job.receiptError=String(error?.message||error||'No se pudo consultar el recibo').slice(0,120);
+ job.nextAttempt=new Date(now+receiptRetryDelayMs(job.receiptAttempts));return job;
+}
 // The incident history is the durable outbox. A crash before clearing this flag is safe to replay.
 async function syncIncident(id){
  const i=await Incident.findById(id).select('title reportedBy history __v');if(!i)return;
@@ -34,8 +44,29 @@ async function deliver(send=transport){
 }
 async function receipts(send=transport){
  const jobs=await Delivery.find({state:'ticket',nextAttempt:{$lte:new Date()}}).limit(100);if(!jobs.length)return;
- const result=await send('getReceipts',{ids:jobs.map(j=>j.ticket)});
- for(const j of jobs){const r=result.data?.[j.ticket];if(r?.status==='ok')j.state='provider_accepted';else if(r?.status==='error'){j.state='failed';j.error=r.details?.error||'Error del proveedor';if(j.error==='DeviceNotRegistered')await Device.updateOne({_id:j.device},{$set:{active:false}});}else if(Date.now()-(j.ticketAt||j.createdAt).getTime()>23*3600000){j.state='failed';j.error='Recibo no disponible';}j.nextAttempt=new Date(Date.now()+15*60000);await j.save();}
+ const now=Date.now(),active=[];
+ for(const job of jobs){if(receiptExpired(job,now)){failExpiredReceipt(job,now);await job.save();}else active.push(job);}
+ if(!active.length)return;
+ let result;
+ try{
+  result=await send('getReceipts',{ids:active.map(job=>job.ticket)});
+  if(!result||!result.data||typeof result.data!=='object'||Array.isArray(result.data))throw Error('Respuesta de recibos inválida');
+ }catch(error){
+  const failedAt=Date.now();
+  for(const job of active){if(receiptExpired(job,failedAt))failExpiredReceipt(job,failedAt);else scheduleReceiptRetry(job,error,failedAt);await job.save();}
+  return;
+ }
+ const checkedAt=Date.now();
+ for(const job of active){
+  const receipt=result.data[job.ticket];
+  if(receipt?.status==='ok'){job.state='provider_accepted';job.receiptAttempts=0;job.receiptError=undefined;job.nextAttempt=new Date(checkedAt+RECEIPT_RETRY_INTERVAL_MS);}
+  else if(receipt?.status==='error'){
+   job.state='failed';job.receiptError=String(receipt.details?.error||'Error del proveedor').slice(0,120);job.nextAttempt=new Date(checkedAt+RECEIPT_RETRY_INTERVAL_MS);
+   if(job.receiptError==='DeviceNotRegistered')await Device.updateOne({_id:job.device},{$set:{active:false}});
+  }else if(receiptExpired(job,checkedAt))failExpiredReceipt(job,checkedAt);
+  else{job.receiptAttempts=0;job.receiptError=undefined;job.nextAttempt=new Date(checkedAt+RECEIPT_RETRY_INTERVAL_MS);}
+  await job.save();
+ }
 }
 function startWorker(){let busy=false;const tick=async()=>{if(busy)return;busy=true;try{await reconcile();if(process.env.PUSH_ENABLED==='true'){for(let n=0;n<20&&await deliver();n++);await receipts();}}catch{console.error('Avisos: operación pendiente, se reintentará');}finally{busy=false;}};const timer=setInterval(tick,15000);timer.unref();tick();return()=>clearInterval(timer);}
-module.exports={syncIncident,reconcile,deliver,receipts,startWorker};
+module.exports={syncIncident,reconcile,deliver,receipts,startWorker,receiptRetryDelayMs,receiptExpired,failExpiredReceipt,scheduleReceiptRetry};

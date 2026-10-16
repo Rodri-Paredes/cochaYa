@@ -5,6 +5,12 @@
   "main": "index.js",
   "scripts": {
     "start": "expo start",
+    "test:session": "node test/session-validation.test.cjs",
+    "test:request-failure": "node test/request-failure.test.cjs",
+    "test:image-pipeline": "node test/image-upload-pipeline.test.cjs",
+    "test:notification-open": "node test/notification-open.test.cjs",
+    "test:notice-feed": "node test/notice-feed.test.cjs",
+    "test:admin-change-set": "node test/admin-change-set.test.cjs",
     "typecheck": "tsc --noEmit",
     "build": "expo export --platform all"
   },
@@ -12,6 +18,7 @@
     "expo": "^57.0.27",
     "expo-constants": "~57.0.21",
     "expo-dev-client": "~57.0.19",
+    "expo-file-system": "~57.0.7",
     "expo-image-manipulator": "~57.0.21",
     "expo-image-picker": "~57.0.20",
     "expo-location": "~57.0.20",

@@ -2,6 +2,10 @@ const assert=require('node:assert/strict');
 const {MongoMemoryServer}=require('mongodb-memory-server');
 const mongoose=require('mongoose');
 const {once}=require('node:events');
+// This suite uses MongoMemoryServer and only synthetic image payloads.
+process.env.NODE_ENV='test';
+process.env.TEST_MEMORY_DB='true';
+process.env.IMAGE_MODERATION_TEST_ALLOW='true';
 process.env.JWT_SECRET='closure-test-local-secret';
 let count=0;const check=(name,fn)=>{fn();console.log('PASS '+(++count)+': '+name);};
 (async()=>{let db,server;try{
@@ -30,11 +34,20 @@ let count=0;const check=(name,fn)=>{fn();console.log('PASS '+(++count)+': '+name
  await Incident.updateOne({_id:id},{$set:{demoPublic:true}});
  const demoMap=await req('/incidents/public-map');check('Mapa público solo expone campos sintéticos seguros',()=>{assert.equal(demoMap.body.items.length,1);assert.deepEqual(Object.keys(demoMap.body.items[0]),['id','title','category','categoryName','status','latitude','longitude']);assert.equal(demoMap.body.items[0].id,id);});
  const worker=require('../lib/notifications');await worker.syncIncident(id);await worker.syncIncident(id);
- const notes=(await req('/notifications',ct)).body;check('Aviso persistido y sin duplicados tras reintentos',()=>{assert.equal(notes.total,1);assert.equal(notes.unread,1);});
+ await Notice.insertMany(Array.from({length:30},(_,n)=>({user:c._id,incident:id,event:new mongoose.Types.ObjectId(),title:`Aviso de paginación ${n+1}`,body:'Aviso sintético para comprobar página y filtro.',status:'pending',readAt:null,createdAt:new Date(Date.now()+n+1)})));
+ const notes=(await req('/notifications',ct)).body;check('Avisos paginados conservan contador global',()=>{assert.equal(notes.total,31);assert.equal(notes.unread,31);assert.equal(notes.items.length,30);});
+ const unreadPage=(await req('/notifications?unread=true',ct)).body;check('Filtro de no leídos conserva total y contador',()=>{assert.equal(unreadPage.total,31);assert.equal(unreadPage.unread,31);assert.equal(unreadPage.items.length,30);});
+ const lastPage=(await req('/notifications?page=2',ct)).body;check('Avisos posteriores a la primera página se consultan',()=>{assert.equal(lastPage.total,31);assert.equal(lastPage.items.length,1);assert.equal(lastPage.page,2);assert.notEqual(lastPage.items[0]._id,notes.items[0]._id);});
+ const clampedPage=(await req('/notifications?page=999',ct)).body;check('Página de avisos fuera de rango se ajusta a la última disponible',()=>{assert.equal(clampedPage.page,2);assert.equal(clampedPage.total,31);assert.equal(clampedPage.items.length,1);assert.equal(String(clampedPage.items[0]._id),String(lastPage.items[0]._id));});
+ for(const page of ['0','1.5','-1','9'.repeat(309)]){const invalidPage=await req('/notifications?page='+encodeURIComponent(page),ct);check('Rechaza página inválida '+page.slice(0,12),()=>assert.equal(invalidPage.status,400));}
  assert.equal((await req('/notifications/'+notes.items[0]._id+'/read',at,{},'PUT')).status,404);check('No permite leer avisos ajenos',()=>{});
- await req('/notifications/'+notes.items[0]._id+'/read',ct,{},'PUT');assert.equal((await req('/notifications',ct)).body.unread,0);check('Lectura persistida',()=>{});
- await worker.deliver(async()=>{throw Error('Proveedor no disponible');});let job=await Delivery.findOne();check('Fallo push conserva aviso y programa reintento',()=>{assert.equal(job.state,'retry');assert.equal(job.attempts,1);});assert.equal(await Notice.countDocuments(),1);
+ const adminBulk=await req('/notifications/read-all',at,{},'POST');assert.equal(adminBulk.status,200);assert.equal((await req('/notifications',ct)).body.unread,31);check('Lectura masiva de otra cuenta no altera el contador ajeno',()=>{});
+ const citizenBulk=await req('/notifications/read-all',ct,{},'POST');const readFeed=(await req('/notifications',ct)).body;const unreadAfterBulk=(await req('/notifications?unread=true',ct)).body;check('Lectura masiva actualiza la lista y deja filtro sin resultados',()=>{assert.equal(citizenBulk.body.updated,31);assert.equal(readFeed.unread,0);assert.equal(unreadAfterBulk.total,0);assert.equal(unreadAfterBulk.unread,0);});
+ const emptyClampedFeed=(await req('/notifications?unread=true&page=4',ct)).body;check('Bandeja vacía ajusta la página a uno',()=>{assert.equal(emptyClampedFeed.page,1);assert.equal(emptyClampedFeed.total,0);assert.deepEqual(emptyClampedFeed.items,[]);});
+ await req('/notifications/'+notes.items[0]._id+'/read',ct,{},'PUT');assert.equal((await req('/notifications',ct)).body.unread,0);check('Lectura individual idempotente conserva el total leído',()=>{});
+ await worker.deliver(async()=>{throw Error('Proveedor no disponible');});let job=await Delivery.findOne();check('Fallo push conserva aviso y programa reintento',()=>{assert.equal(job.state,'retry');assert.equal(job.attempts,1);});assert.equal(await Notice.countDocuments(),31);
  await Delivery.updateOne({_id:job._id},{$set:{nextAttempt:new Date(0)}});await worker.deliver(async()=>({data:{status:'ok',id:'ticket-test'}}));job=await Delivery.findById(job._id);check('Ticket no se confunde con entrega',()=>assert.equal(job.state,'ticket'));
+ await Delivery.updateOne({_id:job._id},{$set:{nextAttempt:new Date(0)}});const receiptFailureAt=Date.now();await worker.receipts(async()=>{throw Error('Recibos temporalmente no disponibles');});job=await Delivery.findById(job._id);check('Fallo al consultar recibo aplica espera y conserva ticket pendiente',()=>{assert.equal(job.state,'ticket');assert.equal(job.receiptAttempts,1);assert.match(job.receiptError,/Recibos temporalmente no disponibles/);assert.ok(job.nextAttempt.getTime()>=receiptFailureAt+30000);});
  await Delivery.updateOne({_id:job._id},{$set:{nextAttempt:new Date(0)}});await worker.receipts(async()=>({data:{'ticket-test':{status:'ok'}}}));job=await Delivery.findById(job._id);check('Recibo del proveedor registrado',()=>assert.equal(job.state,'provider_accepted'));
  await worker.syncIncident(id);assert.equal(await Delivery.countDocuments(),1);check('Reconciliación no duplica envío',()=>{});
  const metrics=(await req('/admin/dashboard',at)).body;check('Indicadores y celdas coinciden',()=>{assert.equal(metrics.total,1);assert.equal(metrics.spatial.reduce((n,p)=>n+p.count,0),1);assert.equal(metrics.averageClosureDays,null);});

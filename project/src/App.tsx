@@ -1,19 +1,21 @@
+import { lazy, Suspense } from 'react';
+import ScreenBoundary from './components/common/ScreenBoundary';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { getSession } from './lib/api';
 import { AnimatePresence } from 'framer-motion';
-import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/LoginPage';
-import CatalogsPage from './pages/CatalogsPage';
-import RegisterPage from './pages/RegisterPage';
-import CitizenDashboard from './pages/CitizenDashboard';
-import ReportIncidentPage from './pages/ReportIncidentPage';
-import CityMapPage from './pages/CityMapPage';
-import AdminDashboard from './pages/AdminDashboard';
-import TechnicianPanel from './pages/TechnicianPanel';
-import ManagementAnalytics from './pages/ManagementAnalytics';
-import ProfilePage from './pages/ProfilePage';
-import NotificationsPage from './pages/NotificationsPage';
-import MyReportsPage from './pages/MyReportsPage';
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const CatalogsPage = lazy(() => import('./pages/CatalogsPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const CitizenDashboard = lazy(() => import('./pages/CitizenDashboard'));
+const ReportIncidentPage = lazy(() => import('./pages/ReportIncidentPage'));
+const CityMapPage = lazy(() => import('./pages/CityMapPage'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const TechnicianPanel = lazy(() => import('./pages/TechnicianPanel'));
+const ManagementAnalytics = lazy(() => import('./pages/ManagementAnalytics'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const MyReportsPage = lazy(() => import('./pages/MyReportsPage'));
 import { Toaster } from './components/ui/toaster';
 
 function AnimatedRoutes() {
@@ -60,7 +62,11 @@ function App() {
   return (
     <LanguageProvider>
       <Router>
-        <AnimatedRoutes />
+        <ScreenBoundary>
+          <Suspense fallback={<div role="status" aria-live="polite" className="min-h-screen flex items-center justify-center bg-slate-50 p-6 text-slate-600">Cargando cochaYa!…</div>}>
+            <AnimatedRoutes />
+          </Suspense>
+        </ScreenBoundary>
         <Toaster />
       </Router>
     </LanguageProvider>

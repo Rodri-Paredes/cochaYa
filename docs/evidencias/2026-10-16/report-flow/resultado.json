@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-16T17:05:48.023Z",
+  "environment": "Build web de producción servido por Vite Preview con API sintética; no prueba teléfono ni clasificador real.",
+  "browser": "149.0",
+  "checks": [
+    "Carga de categorías muestra modal de espera",
+    "Validación detiene el envío si faltan título, descripción o foto",
+    "Carrusel de categorías funciona a 390 px sin overflow de pantalla",
+    "Envío muestra modal y bloquea doble envío",
+    "Confirmación oculta el ID y la API recibe categoría y foto",
+    "Respuesta 2xx sin código no confirma y conserva formulario, foto y clave",
+    "Rechazo cierra la carga y conserva texto/foto para reintentar",
+    "Reintento exitoso sin excepciones JavaScript"
+  ],
+  "submissions": 4,
+  "errors": []
+}
