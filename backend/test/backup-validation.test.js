@@ -38,3 +38,70 @@ test('un manifiesto inválido en una colección posterior no crea ninguna colecc
     await rm(directory, {recursive: true, force: true});
   }
 });
+
+test('un fallo de inserción o índice elimina solo las colecciones creadas en ese intento', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cochaya-backup-rollback-'));
+  const file = join(directory, 'valid.ejson');
+  const withIndex = {...validCollection('incidents'), indexes: [{name: '_id_', key: {_id: 1}}, {name: 'location_2dsphere', key: {location: '2dsphere'}}]};
+
+  try {
+    await writeFile(file, EJSON.stringify(manifest([validCollection('users'), withIndex]), {relaxed: false}));
+    for (const stage of ['insert', 'index']) {
+      const collections = new Map();
+      const db = {
+        databaseName: 'cochacity_test_target',
+        listCollections: () => ({toArray: async () => [...collections.keys()].map(name => ({name}))}),
+        async createCollection(name) {
+          const documents = [];
+          collections.set(name, documents);
+          return {
+            collectionName: name,
+            insertMany: async values => {
+              if (stage === 'insert' && name === 'incidents') throw Error('fallo sintético de inserción');
+              documents.push(...values);
+            },
+            createIndex: async () => {
+              if (stage === 'index' && name === 'incidents') throw Error('fallo sintético de índice');
+            },
+            drop: async () => {collections.delete(name);},
+          };
+        },
+      };
+
+      await assert.rejects(restore(db, file), new RegExp(`fallo sintético de ${stage === 'insert' ? 'inserción' : 'índice'}`));
+      assert.deepEqual([...collections.keys()], []);
+    }
+  } finally {
+    await rm(directory, {recursive: true, force: true});
+  }
+});
+
+test('si MongoDB impide la limpieza, informa que el destino requiere revisión manual', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cochaya-backup-cleanup-failure-'));
+  const file = join(directory, 'valid.ejson');
+  const db = {
+    databaseName: 'cochacity_test_target',
+    listCollections: () => ({toArray: async () => []}),
+    async createCollection(name) {
+      return {
+        collectionName: name,
+        insertMany: async () => {},
+        createIndex: async () => {throw Error('fallo sintético al crear índice');},
+        drop: async () => {throw Error('fallo sintético de limpieza');},
+      };
+    },
+  };
+  const withIndex = {...validCollection('incidents'), indexes: [{name: '_id_', key: {_id: 1}}, {name: 'location_2dsphere', key: {location: '2dsphere'}}]};
+
+  try {
+    await writeFile(file, EJSON.stringify(manifest([withIndex]), {relaxed: false}));
+    await assert.rejects(restore(db, file), error => {
+      assert.match(error.message, /incidents/);
+      assert.match(error.message, /revisión manual/);
+      assert.match(error.cause.message, /fallo sintético al crear índice/);
+      return true;
+    });
+  } finally {
+    await rm(directory, {recursive: true, force: true});
+  }
+});

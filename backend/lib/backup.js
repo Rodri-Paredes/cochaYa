@@ -30,10 +30,25 @@ async function restore(db,path){
  if((await db.listCollections().toArray()).length)throw Error('La base destino debe estar vacía; no se sobrescribe información');
  const data=EJSON.parse(await fs.readFile(path,'utf8'),{relaxed:false});
  validateBackup(data,db.databaseName);
- for(const c of data.collections){
-  const collection=await db.createCollection(c.name);
-  if(c.documents.length)await collection.insertMany(c.documents);
-  for(const index of c.indexes){if(index.name==='_id_')continue;const {key,name,unique,sparse,expireAfterSeconds,partialFilterExpression}=index;const options={name,...unique!==undefined&&{unique},...sparse!==undefined&&{sparse},...expireAfterSeconds!==undefined&&{expireAfterSeconds},...partialFilterExpression&&{partialFilterExpression}};await collection.createIndex(key,options);}
+ const createdCollections=[];
+ try {
+  for(const c of data.collections){
+   const collection=await db.createCollection(c.name);
+   createdCollections.push(collection);
+   if(c.documents.length)await collection.insertMany(c.documents);
+   for(const index of c.indexes){if(index.name==='_id_')continue;const {key,name,unique,sparse,expireAfterSeconds,partialFilterExpression}=index;const options={name,...unique!==undefined&&{unique},...sparse!==undefined&&{sparse},...expireAfterSeconds!==undefined&&{expireAfterSeconds},...partialFilterExpression&&{partialFilterExpression}};await collection.createIndex(key,options);}
+  }
+ } catch(error) {
+  const cleanupFailures=[];
+  for(const collection of createdCollections.reverse()) {
+   try {await collection.drop();}
+   catch(cleanupError) {cleanupFailures.push({name:collection.collectionName,message:cleanupError.message});}
+  }
+  if(cleanupFailures.length) {
+   const names=cleanupFailures.map(item=>item.name||'desconocida').join(', ');
+   throw new Error(`Falló la restauración y no se pudieron limpiar estas colecciones: ${names}. El destino requiere revisión manual antes de reintentar.`,{cause:error});
+  }
+  throw error;
  }
  return{backupCreatedAt:data.createdAt,collections:data.collections.length,documents:data.collections.reduce((n,c)=>n+c.documents.length,0)};
 }

@@ -2,7 +2,11 @@
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
-## Avance más reciente — CP-92 (16/10/2026)
+## Avance más reciente — CP-93 (16/10/2026)
+
+La restauración de respaldos ahora revierte las colecciones creadas por el intento si falla una inserción o un índice. Si MongoDB también impide la limpieza, el error enumera las colecciones y exige revisión manual antes de reintentar. Dos pruebas sintéticas cubren reversión exitosa y fallo de limpieza; toda la suite unitaria backend pasó. Además, la recuperación con Mongo temporal restauró 4 colecciones y 4 documentos, verificó historial, foto GridFS byte por byte, credencial cifrada e índice geoespacial; evidencia en [CP-93](evidencias/recuperacion-20261016T192823Z.json). Esto no demuestra tareas diarias, retención, almacenamiento fuera del host ni RPO/RTO en infraestructura representativa, que siguen pendientes. La regla está en [respaldo](../specs/features/respaldo.md). Próximo: cerrar las brechas locales automatizables de RF/RNF y mantener los requisitos de piloto, usuarios y teléfonos en la lista final.
+
+## Avance anterior — CP-92 (16/10/2026)
 
 La API rechaza archivos animados y fotos cuya decodificación excedería 100 megapíxeles antes de guardar fotos o actualizar el historial. Sharp inspecciona `pages` y decodifica con un límite explícito; los casos no admitidos devuelven 422 recuperable. Pasaron 13 pruebas de moderación, toda la suite unitaria backend e integración 115/115 con Mongo temporal. GitHub Actions aprobó instalación limpia, pruebas, build web, typecheck y exportaciones Expo en iOS/Android para el commit CP-92 ([ejecución](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38954066082)). Los casos sintéticos verificaron que no queda reporte ni avance parcial. No se usó la imagen privada del usuario ni se evaluó la precisión real. El próximo trabajo funcional es continuar cerrando criterios RF/RNF implementables; la precisión visual, el recorrido físico y las dependencias externas siguen pendientes para su fase final.
 

@@ -1,5 +1,11 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Reversión de restauración interrumpida (CP-93)
+
+- La restauración elimina las colecciones creadas por su intento si una inserción o creación de índice falla. Si la propia limpieza falla, identifica las colecciones y exige revisión manual antes de reintentar.
+- Añadidas dos pruebas de error para reversión completa y fallo de limpieza. Pasaron las suites unitarias backend y la recuperación aislada restauró 4 colecciones/4 documentos, incluidos historial, fotografía byte por byte, credencial cifrada e índice geoespacial.
+- Evidencia: [recuperación CP-93](evidencias/recuperacion-20261016T192823Z.json). No acredita ejecución diaria ni metas RPO/RTO del piloto.
+
 ## 2026-10-16 — Rechazar imágenes animadas y dimensiones extremas (CP-92)
 
 - La API inspecciona los metadatos antes de cargar el clasificador, rechaza archivos animados o mayores de 100 megapíxeles y aplica el mismo límite al decodificador. Una imagen no admitida recibe un error recuperable 422 antes de GridFS o del historial; las fotos válidas siguen pasando por moderación.
