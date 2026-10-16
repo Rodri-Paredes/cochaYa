@@ -4,7 +4,7 @@
 
 ## Avance más reciente — CP-98 (16/10/2026)
 
-La prueba de recuperación ahora activa `startScheduledBackup` contra MongoDB temporal real en una base `cochacity_test*`, toma el EJSON producido por el programador y restaura ese mismo archivo en otra base aislada. Verificó carpeta modo 0700, archivo 0600, pausa/reanudación coordinada, 4 colecciones/4 documentos, historial, foto GridFS byte por byte, credencial e índice geoespacial; recuperación en 199 ms. Evidencia: [CP-98](evidencias/recuperacion-20261016T201719Z.json). No tocó la base ni la carpeta de respaldos del usuario. El siguiente CI debe repetir esta ampliación; el flujo previo CP-97 ya pasó íntegro [en GitHub Actions](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38960662537). Mantener pendientes copia fuera del host, supervisión y cumplimiento RPO/RTO en piloto.
+La prueba de recuperación ahora activa `startScheduledBackup` contra MongoDB temporal real en una base `cochacity_test*`, toma el EJSON producido por el programador y restaura ese mismo archivo en otra base aislada. Verificó carpeta modo 0700, archivo 0600, pausa/reanudación coordinada, 4 colecciones/4 documentos, historial, foto GridFS byte por byte, credencial e índice geoespacial; recuperación en 199 ms. Evidencia: [CP-98](evidencias/recuperacion-20261016T201719Z.json). No tocó la base ni la carpeta de respaldos del usuario. GitHub Actions pasó todas las etapas para CP-98 ([ejecución](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38961279909)). Mantener pendientes copia fuera del host, supervisión y cumplimiento RPO/RTO en piloto.
 
 ## Avance previo — CP-97 (16/10/2026)
 
