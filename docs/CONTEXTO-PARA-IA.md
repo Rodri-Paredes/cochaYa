@@ -4,7 +4,7 @@
 
 ## Avance más reciente — CP-95 (16/10/2026)
 
-Se identificó por qué cámara/galería procesaban fotos antes de volver a la app: Expo Image Picker con calidad menor que 1 evita la ruta iOS que copia la representación original y decodifica/transcodifica durante la selección. El selector ahora usa calidad 1, modo `current`, sin Base64 ni copia desde red; el cliente acepta HEIC/HEIF como entrada y convierte a JPEG en el paso de envío. Ocho suites móviles (43 casos), typecheck y exportaciones iOS/Android pasaron. Esto corrige el trabajo redundante observado en el código, pero el congelamiento reportado aún requiere verificación en iPhone/Android. Especificación: [reporte rápido](../specs/features/reporte-rapido.md), criterio 29; matriz CP-95.
+Se identificó por qué cámara/galería procesaban fotos antes de volver a la app: Expo Image Picker con calidad menor que 1 evita la ruta iOS que copia la representación original y decodifica/transcodifica durante la selección. El selector ahora usa calidad 1, modo `current`, sin Base64 ni copia desde red; el cliente acepta HEIC/HEIF como entrada y convierte a JPEG en el paso de envío. Ocho suites móviles (43 casos), typecheck y exportaciones iOS/Android pasaron. GitHub Actions aprobó todas las etapas para CP-95 ([ejecución](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38957497604)). Esto corrige el trabajo redundante observado en el código, pero el congelamiento reportado aún requiere verificación en iPhone/Android. Especificación: [reporte rápido](../specs/features/reporte-rapido.md), criterio 29; matriz CP-95.
 
 ## Avance anterior — CP-94 (16/10/2026)
 
