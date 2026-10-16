@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-16T21:55:02.402Z",
+  "at": "2026-10-16T21:58:27.247Z",
   "environment": "Firefox real; API simulada; 45 registros sintéticos; no toca base local",
   "browser": "149.0",
   "checks": [
@@ -32,6 +32,7 @@
     "Vista de 390 px prioriza el caso activo y no desborda",
     "Lista desplazable con altura limitada",
     "Caso finalizado muestra detalle sin acciones inhabilitadas",
+    "La pantalla ciudadana de reporte carga sus importaciones ESM en Vite y termina la carga de categorías",
     "Sin excepciones JavaScript"
   ],
   "errors": []

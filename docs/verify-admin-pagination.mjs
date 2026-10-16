@@ -97,6 +97,8 @@ try {
  assert.ok(await evaluate(`(()=>{const list=document.querySelector('[aria-label="Resultados de incidencias"]');return list.clientHeight<=512 && list.scrollHeight>list.clientHeight;})()`));check('Lista desplazable con altura limitada');
  assert.ok(await evaluate(`!document.querySelector('fieldset')`));check('Caso finalizado muestra detalle sin acciones inhabilitadas');
  const mobileShot=await bidi('browsingContext.captureScreenshot',{context,origin:'document',format:{type:'image/png'}});await writeFile(output+'/CP-40-admin-390.png',Buffer.from(mobileShot.data,'base64'));
+ await evaluate(`localStorage.setItem('cochacity_user',JSON.stringify({_id:'citizen',name:'Ciudadano DEMO',email:'citizen@example.test',role:'citizen',token:'synthetic-citizen',refreshToken:'b'.repeat(64)}));localStorage.setItem('cochacity_token','synthetic-citizen');`);
+ await bidi('browsingContext.navigate',{context,url:web+'/report',wait:'complete'});await until(`document.querySelector('h1')?.textContent==='Reportar Incidente'`);await until(textHas('Baches'));await until(`!document.querySelector('[role="dialog"]')`);await captureScreen('CP-106-reporte-vite-movil');check('La pantalla ciudadana de reporte carga sus importaciones ESM en Vite y termina la carga de categorías');
  assert.deepEqual(errors,[]);check('Sin excepciones JavaScript');
  await writeFile(output+'/admin-pagination.json',JSON.stringify({at:new Date().toISOString(),environment:'Firefox real; API simulada; 45 registros sintéticos; no toca base local',browser:session.capabilities.browserVersion,checks,errors},null,2));
  await bidi('session.end');
