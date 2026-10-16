@@ -2,7 +2,11 @@
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
-## Avance más reciente — CP-104 (16/10/2026)
+## Avance más reciente — CP-105 (16/10/2026)
+
+Firefox real encontró y permitió corregir un fallo del servidor Vite de desarrollo: módulos CommonJS se importaban con exportaciones nombradas como si fueran ESM. La web ahora usa su helper TypeScript/ESM; Expo mantiene su implementación CommonJS separada. El recorrido del panel administrativo y paginación pasó **30/30**, incluyendo los seis estados del respaldo, respuesta API no disponible, escritorio 1366 px, móvil 390 px sin overflow y cero errores JavaScript. Se guardaron capturas y JSON en [CP-105](evidencias/2026-10-16/backup-status-ui/admin-pagination.json). Helper 4/4, typecheck y build web pasaron. Pendiente: reiniciar/verificar la demo local del usuario si usa otro proceso Vite, completar brechas funcionales restantes y después la ronda de teléfonos/servicios externos descrita en [estado de entrega](ESTADO-ENTREGA.md). Criterios: [carga web](../specs/features/carga-web.md) y [respaldo](../specs/features/respaldo.md); matriz: [CP-105](TEST-MATRIX.md).
+
+## Avance previo — CP-104 (16/10/2026)
 
 El panel web administrativo ya consulta el estado de la programación local de respaldos: desactivado, en curso, reciente, atrasado o con último intento fallido. Muestra última ejecución, última copia exitosa, próxima ejecución y retención; si la programación está apagada, conserva la fecha de una copia previa localizada en una carpeta real y privada. No expone rutas ni detalles internos. La API deniega acceso a ciudadanos y la respuesta limita sus campos. Ocho suites unitarias backend, integración API 125/125 en Mongo temporal, compilación web, comprobaciones de sintaxis y `git diff --check` pasaron. GitHub Actions completo también pasó para CP-104 ([ejecución](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38971653942)). Esto aporta visibilidad local, no alertas fuera del servicio ni evidencia de copia externa o metas RPO/RTO. Criterios: [respaldo](../specs/features/respaldo.md); evidencia: [CP-104](TEST-MATRIX.md).
 

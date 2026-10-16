@@ -1,4 +1,4 @@
-import {markOutcomeUnknown, timeoutFailureMessage} from './requestFailure.cjs';
+import {markOutcomeUnknown, timeoutFailureMessage} from './requestFailure.ts';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 export type SessionUser = { _id: string; name: string; email: string; role: 'citizen' | 'technician' | 'admin'; token: string; refreshToken: string };

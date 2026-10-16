@@ -1,6 +1,6 @@
-const assert = require('node:assert/strict');
-const test = require('node:test');
-const {timeoutFailureMessage, markOutcomeUnknown, isOutcomeUnknown} = require('../src/lib/requestFailure.cjs');
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {timeoutFailureMessage, markOutcomeUnknown, isOutcomeUnknown} from '../src/lib/requestFailure.ts';
 
 test('el tiempo agotado de una escritura informa que el resultado puede ser incierto', () => {
   const error = Object.assign(new Error('deadline'), {name: 'TimeoutError'});

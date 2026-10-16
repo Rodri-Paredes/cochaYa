@@ -9,6 +9,7 @@ Las operaciones que el usuario inicia y que guardan datos o esperan una confirma
 - Landing, acceso y paneles se publican como fragmentos separados; no descargar todos los paneles al entrar en la landing.
 - Mostrar un estado de carga accesible mientras llega una pantalla.
 - Ante fallo de descarga o render, mostrar recuperación por recarga; nunca una pantalla vacía sin explicación.
+- El servidor de desarrollo Vite debe resolver las importaciones ESM de las pantallas y módulos compartidos que se usan durante los recorridos web, igual que la compilación de producción; la comprobación en Firefox no debe registrar errores de carga de módulos.
 - Mantener protección de rutas por rol antes de montar pantallas restringidas.
 - En inicio de sesión, registro, envío de reportes, intervención técnica, administración de incidencias/catálogos, perfil y acciones de avisos se presenta un modal con texto que identifica la operación mientras está pendiente.
 - El modal bloquea envíos repetidos y no se cierra por Escape o por tocar fuera. Al resolver la solicitud se cierra; el error o confirmación conserva su presentación propia y los formularios conservan datos cuando la solicitud falla.
@@ -21,3 +22,5 @@ Las operaciones que el usuario inicia y que guardan datos o esperan una confirma
 La carga por rutas quedó implementada y verificada el 12/10/2026: cinco comprobaciones de producción en Firefox (CP-42), CP-40 repetido con 17 comprobaciones y build aprobados. Entrada: 254.766 bytes; recursos compartidos y pantalla activa se descargan por separado. No hay medición de velocidad en red móvil.
 
 El modal compartido para operaciones está implementado en acceso, registro, reporte, técnico, administración, catálogos, perfil y avisos. El 13/10 se verificó con una respuesta sintética demorada: modal visible y resistente a Escape; se cierra al concluir la operación. El recorrido de rutas/tema detectó una expectativa visual anticuada (barra lateral oscura) y se actualizó al tema blanco vigente. Ver CP-52 y CP-44 en `docs/TEST-MATRIX.md`. Falta comprobar en navegador real y dispositivo el envío del reporte y las acciones restantes.
+
+El 16/10, Firefox 149 detectó que Vite no exponía exportaciones nombradas de un módulo CommonJS usado por las pantallas web, aunque la compilación de producción sí lo resolvía. El módulo web se migró a TypeScript/ESM y se repitió el recorrido de CP-40/CP-53: 30 comprobaciones, sin excepciones JavaScript. Evidencia de capturas de escritorio/móvil y respuestas de API sintéticas: [CP-105](../../docs/evidencias/2026-10-16/backup-status-ui/admin-pagination.json). Build y typecheck pasaron; los recorridos de cada pantalla en servidor real y teléfono siguen pendientes.

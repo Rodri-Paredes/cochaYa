@@ -23,7 +23,7 @@ import { useLanguage } from '../context/LanguageContext';
 import SafeImage from '../components/common/SafeImage';
 import LocationPickerMap from '../components/common/LocationPickerMap';
 import { api } from '../lib/api';
-import { isOutcomeUnknown, markOutcomeUnknown } from '../lib/requestFailure.cjs';
+import { isOutcomeUnknown, markOutcomeUnknown } from '../lib/requestFailure.ts';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import OperationDialog from '../components/common/OperationDialog';
 

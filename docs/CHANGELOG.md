@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Corregir carga de módulos en Vite y verificar respaldo en Firefox (CP-105)
+
+- El servidor web de desarrollo no podía resolver importaciones nombradas desde un módulo CommonJS. El helper web ahora es TypeScript/ESM y su suite conserva las cuatro pruebas de timeout y resultado incierto; Expo mantiene su helper aparte.
+- Firefox 149 pasó 30/30 comprobaciones del recorrido administrativo y validó los estados recientes/atrasados/fallidos/en curso/desactivados/no disponibles, fechas, retención y vista móvil a 390 px. Build y typecheck web pasaron. Capturas y resultado: [CP-105](evidencias/2026-10-16/backup-status-ui/admin-pagination.json). API sintética, no equivale a revisión en piloto.
+
 ## 2026-10-16 — Mostrar estado del respaldo al equipo administrativo (CP-104)
 
 - El panel web informa si la programación está apagada, ejecutándose, reciente, atrasada o si falló el intento más reciente; muestra último intento, última copia exitosa, próxima ejecución y retención. Cuando está apagada, conserva la fecha de una copia anterior si la carpeta local es real y privada.
