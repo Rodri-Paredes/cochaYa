@@ -3,7 +3,7 @@
 ## 2026-10-16 — Proteger la baja lógica de técnicos con trabajo activo (CP-113)
 
 - La API bloquea desactivar a un técnico que pertenece a una cuadrilla activa o tiene incidencias pendientes/en atención. Devuelve instrucciones para resolver esas dependencias y conserva su estado; tras retirarlo de cuadrillas y reasignar tareas abiertas, permite la baja y revoca sus sesiones.
-- Integración API **134/134** en MongoDB temporal, con casos separados para cuadrilla activa sin tareas, tarea abierta y baja sin dependencias. La baja rechazada conserva `active: true`; la baja permitida invalida el token. [Matriz CP-113](TEST-MATRIX.md).
+- Integración API **138/138** en MongoDB temporal, con casos separados para cuadrilla activa sin tareas, tarea abierta, reasignación previa y baja sin dependencias. La baja rechazada conserva `active: true`; la baja permitida invalida el token. [Matriz CP-113](TEST-MATRIX.md).
 
 ## 2026-10-16 — Dejar lista la demo LAN para probar fotos en iPhone (CP-112)
 

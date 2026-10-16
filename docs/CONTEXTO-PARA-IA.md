@@ -4,7 +4,7 @@
 
 ## Baja lógica segura de técnicos — CP-113 (16/10/2026)
 
-La API ya no permite desactivar a un técnico vinculado a una cuadrilla activa o con incidencias pendientes/en atención: devuelve 409 con pasos de resolución y deja `active` intacto. Después de retirar al técnico de las cuadrillas activas y reasignar sus tareas, se permite desactivarlo y sus tokens dejan de autorizar. Integración completa **134/134** en MongoDB temporal; incluye cuadrilla activa sin tareas, tarea abierta, estado conservado tras bloqueo y baja válida. [Criterio](../specs/features/panel-administrativo.md); [matriz CP-113](TEST-MATRIX.md). Próximo: seguir cerrando brechas funcionales locales; mantener selección/envío de fotos en iPhone y Android, push real, HTTPS/infraestructura piloto, participantes y respaldo supervisado externo como pendientes de verificación externa.
+La API ya no permite desactivar a un técnico vinculado a una cuadrilla activa o con incidencias pendientes/en atención: devuelve 409 con pasos de resolución y deja `active` intacto. Después de retirar al técnico de las cuadrillas activas y reasignar sus tareas, se permite desactivarlo y sus tokens dejan de autorizar. Integración completa **138/138** en MongoDB temporal; incluye cuadrilla activa sin tareas, tarea abierta, estado conservado tras bloqueo, reasignación y baja válida. [Criterio](../specs/features/panel-administrativo.md); [matriz CP-113](TEST-MATRIX.md). Próximo: seguir cerrando brechas funcionales locales; mantener selección/envío de fotos en iPhone y Android, push real, HTTPS/infraestructura piloto, participantes y respaldo supervisado externo como pendientes de verificación externa.
 
 ## Demo LAN disponible para la prueba iPhone — CP-112 (16/10/2026)
 
