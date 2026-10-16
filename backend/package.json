@@ -10,7 +10,7 @@
     "test:integration": "node test/integration.test.js",
     "test:persistence": "node test/persistence.test.js",
     "test:persistence:isolated": "node test/persistence-isolated.test.js",
-    "test:unit": "node --test test/filters.test.js test/imageModeration.test.js test/notifications-receipt.test.js test/backup-validation.test.js test/notice-pagination.test.js",
+    "test:unit": "node --test test/filters.test.js test/imageModeration.test.js test/notifications-receipt.test.js test/backup-validation.test.js test/backup-scheduler.test.js test/backup-write-gate.test.js test/notice-pagination.test.js",
     "test:storage": "node test/storage.test.js",
     "test:closure": "node test/closure.test.js",
     "test:performance": "node test/performance.test.js",

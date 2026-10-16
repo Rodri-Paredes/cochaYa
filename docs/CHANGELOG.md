@@ -1,5 +1,11 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Programar respaldos locales con pausa coordinada (CP-97)
+
+- La API de instancia única puede generar una copia EJSON local cada 24 horas, reintentar una hora después del fallo y conservar 30 días por defecto. La función está desactivada por defecto y solo acepta Mongo local `cochacity_demo`/`cochacity_test*`.
+- Mientras copia, pausa el trabajador de avisos, rechaza nuevas escrituras HTTP con 503 reintentable y espera que terminen las ya iniciadas. El archivo se valida, publica atómicamente y conserva permisos privados; las copias vencidas propias se eliminan tras una copia nueva exitosa.
+- Pasaron 18 pruebas específicas de respaldo/pausa, siete suites unitarias, integración API 115/115, cierre 29/29, GridFS, recuperación y persistencia tras reinicio. Evidencia reciente: [recuperación CP-97](evidencias/recuperacion-20261016T201041Z.json). No demuestra respaldo fuera del host, supervisión ni RPO/RTO del piloto.
+
 ## 2026-10-16 — Sincronizar permisos push al volver a la app (CP-96)
 
 - Expo verifica el permiso del sistema al iniciar y cada vez que vuelve a primer plano. Si fue revocado, desactiva el token en el servidor y lo elimina del almacenamiento seguro tras confirmar; si la API falla, conserva el token para reintentar.

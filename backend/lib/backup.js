@@ -1,5 +1,6 @@
 const {EJSON}=require('bson');
 const fs=require('node:fs/promises');
+const {randomUUID}=require('node:crypto');
 function assertLocal(uri){const match=/^mongodb:\/\/(127\.0\.0\.1|localhost):\d+\/(cochacity_(?:demo|test)[A-Za-z0-9_]*)$/.exec(uri||'');if(!match)throw Error('Solo se permiten bases locales cochacity_demo o cochacity_test');return match[2];}
 function validateBackup(data,targetDatabase){
  if(!data||typeof data!=='object'||Array.isArray(data)||Number(data.version)!==1||typeof data.database!=='string'||!data.database.trim()||!Array.isArray(data.collections)||!data.createdAt||!Number.isFinite(new Date(data.createdAt).getTime()))throw Error('Respaldo no válido');
@@ -23,8 +24,16 @@ async function backup(db,path){
   if(c.name.startsWith('system.'))continue;
   const collection=db.collection(c.name);collections.push({name:c.name,documents:await collection.find().toArray(),indexes:await collection.indexes()});
  }
- const payload=EJSON.stringify({version:1,database:db.databaseName,createdAt:new Date(),collections},{relaxed:false});
- await fs.writeFile(path,payload,{mode:0o600,flag:'wx'});return{collections:collections.length,documents:collections.reduce((n,c)=>n+c.documents.length,0)};
+ const manifest={version:1,database:db.databaseName,createdAt:new Date(),collections};
+ validateBackup(EJSON.parse(EJSON.stringify(manifest,{relaxed:false}),{relaxed:false}),`${db.databaseName}__validation`);
+ const payload=EJSON.stringify(manifest,{relaxed:false});
+ const temporaryPath=`${path}.tmp-${process.pid}-${randomUUID()}`;
+ try {
+  await fs.writeFile(temporaryPath,payload,{mode:0o600,flag:'wx'});
+  await fs.link(temporaryPath,path);
+ }
+ finally {await fs.rm(temporaryPath,{force:true}).catch(()=>{});}
+ return{collections:collections.length,documents:collections.reduce((n,c)=>n+c.documents.length,0)};
 }
 async function restore(db,path){
  if((await db.listCollections().toArray()).length)throw Error('La base destino debe estar vacía; no se sobrescribe información');

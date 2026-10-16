@@ -1,10 +1,10 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const {EJSON} = require('bson');
-const {mkdtemp, rm, writeFile} = require('node:fs/promises');
+const {mkdtemp, readdir, readFile, rm, stat, writeFile} = require('node:fs/promises');
 const {join} = require('node:path');
 const {tmpdir} = require('node:os');
-const {restore, validateBackup} = require('../lib/backup');
+const {backup, restore, validateBackup} = require('../lib/backup');
 
 const validCollection = name => ({
   name,
@@ -12,6 +12,30 @@ const validCollection = name => ({
   indexes: [{name: '_id_', key: {_id: 1}}],
 });
 const manifest = collections => ({version: 1, database: 'cochacity_test_source', createdAt: new Date(), collections});
+
+test('publica respaldos EJSON privados sin sobrescribir y limpia temporales', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cochaya-atomic-backup-'));
+  const file = join(directory, 'snapshot.ejson');
+  const db = {
+    databaseName: 'cochacity_test_source',
+    listCollections: () => ({toArray: async () => [{name: 'reports'}]}),
+    collection: () => ({
+      find: () => ({toArray: async () => [{_id: 'synthetic', value: 1}]}),
+      indexes: async () => [{name: '_id_', key: {_id: 1}}],
+    }),
+  };
+  try {
+    assert.deepEqual(await backup(db, file), {collections: 1, documents: 1});
+    const original = await readFile(file, 'utf8');
+    assert.equal(Number(EJSON.parse(original, {relaxed: false}).collections[0].documents[0].value), 1);
+    assert.equal((await stat(file)).mode & 0o777, 0o600);
+    await assert.rejects(backup(db, file), {code: 'EEXIST'});
+    assert.equal(await readFile(file, 'utf8'), original);
+    assert.deepEqual(await readdir(directory), ['snapshot.ejson']);
+  } finally {
+    await rm(directory, {recursive: true, force: true});
+  }
+});
 
 test('valida el manifiesto completo, nombres, documentos e índices antes de restaurar', () => {
   assert.equal(validateBackup(manifest([validCollection('incidents')]), 'cochacity_test_target').collections.length, 1);

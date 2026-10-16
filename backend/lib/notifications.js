@@ -68,5 +68,20 @@ async function receipts(send=transport){
   await job.save();
  }
 }
-function startWorker(){let busy=false;const tick=async()=>{if(busy)return;busy=true;try{await reconcile();if(process.env.PUSH_ENABLED==='true'){for(let n=0;n<20&&await deliver();n++);await receipts();}}catch{console.error('Avisos: operación pendiente, se reintentará');}finally{busy=false;}};const timer=setInterval(tick,15000);timer.unref();tick();return()=>clearInterval(timer);}
+function startWorker(){
+ let busy=false,paused=false,stopped=false,currentTick,timer;
+ const tick=async()=>{
+  if(busy||paused||stopped)return;
+  busy=true;
+  const current=(async()=>{try{await reconcile();if(process.env.PUSH_ENABLED==='true'){for(let n=0;n<20&&await deliver();n++);await receipts();}}catch{console.error('Avisos: operación pendiente, se reintentará');}})();
+  currentTick=current;
+  try{await current;}finally{busy=false;if(currentTick===current)currentTick=undefined;}
+ };
+ timer=setInterval(tick,15000);timer.unref();tick();
+ return {
+  async pause(){paused=true;if(currentTick)await currentTick;},
+  resume(){if(stopped)return;paused=false;tick();},
+  async stop(){stopped=true;paused=true;clearInterval(timer);if(currentTick)await currentTick;},
+ };
+}
 module.exports={syncIncident,reconcile,deliver,receipts,startWorker,receiptRetryDelayMs,receiptExpired,failExpiredReceipt,scheduleReceiptRetry};

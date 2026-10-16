@@ -2,8 +2,11 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
+const {createBackupWriteGate} = require('./lib/backupWriteGate.cjs');
 const app = express();
+const backupWriteGate = createBackupWriteGate();
 app.use(cors());
+app.use(backupWriteGate.middleware);
 app.use(express.json({ limit: '22mb' }));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/auth', require('./routes/auth'));
@@ -20,9 +23,10 @@ async function start() {
   if (process.env.SEED_DEMO === 'true') await require('./config/seed')();
   await Promise.all(['Notification','PushDevice','PushDelivery','Session'].map(m=>require('./models/'+m).init()));
   await require('./models/Incident').updateMany({notificationsPending:{$exists:false}},{$set:{notificationsPending:true}});
-  const stopWorker=require('./lib/notifications').startWorker();
+  const notificationWorker=require('./lib/notifications').startWorker();
+  const stopBackup=await require('./lib/backupScheduler').startScheduledBackup({db:require('mongoose').connection.db,writeGate:backupWriteGate,backgroundWriter:notificationWorker});
   const server = app.listen(process.env.PORT || 5000, () => console.log('API lista'));
-  process.on('SIGTERM', async () => { stopWorker(); server.close(); await require('mongoose').disconnect(); if (memory) await memory.stop(); process.exit(0); });
+  process.on('SIGTERM', async () => { server.close(); await stopBackup(); await notificationWorker.stop(); await require('mongoose').disconnect(); if (memory) await memory.stop(); process.exit(0); });
 }
 if (require.main === module) start().catch(() => { console.error('No se pudo iniciar: verifica MongoDB y las variables de entorno. No se usará una base temporal automáticamente.'); process.exit(1); });
 module.exports = app;
