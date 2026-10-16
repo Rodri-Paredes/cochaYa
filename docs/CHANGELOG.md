@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Comprobar reportes con resultado incierto (CP-102)
+
+- Web y Expo ofrecen comprobar si un reporte quedó guardado antes de reintentar. La API busca por la misma clave idempotente, solo en los reportes del ciudadano autenticado, y devuelve un recibo mínimo sin fotos ni clave.
+- Si no hay coincidencia o falla la consulta, el formulario y la clave se conservan. API 123/123, recorrido Firefox 10/10, helper Expo 4/4, builds web y Expo iOS/Android y typecheck aprobaron. Revisión en iPhone/Android sigue pendiente.
+
 ## 2026-10-16 — Confirmar reportes Expo sin esperar recargas (CP-101)
 
 - Expo muestra la confirmación inmediatamente después de recibir un identificador persistido; refrescar la bandeja y los avisos ocurre en segundo plano. Un error o timeout conserva el borrador y su clave idempotente, y no repite la escritura automáticamente.

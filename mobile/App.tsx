@@ -4,6 +4,7 @@ import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
 import * as Notifications from 'expo-notifications';
+import {isOutcomeUnknown} from './requestFailure.cjs';
 import {encodePhotosForApi} from './imageUploads';
 import Constants from 'expo-constants';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
@@ -26,6 +27,9 @@ const {submitConfirmedReport} = require('./reportSubmission.cjs') as {
     onConfirmed: (report: Report) => void;
     refresh?: (report: Report) => Promise<unknown>;
   }) => Promise<Report>;
+};
+const {checkSubmissionStatus} = require('./submissionStatus.cjs') as {
+  checkSubmissionStatus: (options: {operationKey: string; lookup: (key: string) => Promise<unknown>; onConfirmed: (receipt: { _id: string; title: string; status: string; createdAt: string }) => void}) => Promise<{ _id: string; title: string; status: string; createdAt: string }>;
 };
 
 type HistoryEntry = {note: string; status: string; changedAt: string; evidence?: string[]; changedBy?: {name: string}};
@@ -123,6 +127,7 @@ export default function App() {
   const runPhotoPicker = useRef(createPhotoPickerGate()).current;
   const [pushEnabled, setPushEnabled] = useState(false);
   const [busyTitle, setBusyTitle] = useState('Procesando solicitud'); const [reportSent, setReportSent] = useState(false);
+  const [reportOutcomeUnknown, setReportOutcomeUnknown] = useState(false);
   const [publicMarkers, setPublicMarkers] = useState<MapIncident[]>([]); const [publicMapError, setPublicMapError] = useState(false);
   const [items, setItems] = useState<Report[]>([]); const [selected, setSelected] = useState<Report>();
   const [adminPage, setAdminPage] = useState(1); const [adminTotal, setAdminTotal] = useState(0); const [adminMetrics, setAdminMetrics] = useState<AdminMetrics>(); const [technicians, setTechnicians] = useState<Technician[]>([]);
@@ -339,18 +344,30 @@ export default function App() {
     if (!confirmed || !photos.length || !validPoint() || title.trim().length < 10 || description.trim().length < 10) throw Error('Escribe un título y una descripción de al menos 10 caracteres cada uno, añade al menos una foto y confirma la ubicación.');
     const images = await encodePhotosForApi(photos);
     const payload = {title, description, category, latitude: Number(lat), longitude: Number(lng), images, operationKey};
-    await submitConfirmedReport({
+    try { await submitConfirmedReport({
       payload,
       create: body => request<Report>('/incidents', body),
       onConfirmed: created => {
+        setReportOutcomeUnknown(false);
         setTitle(''); setDescription(''); setPhotos([]); setConfirmed(false); setOperationKey(`${Date.now()}-${Math.random()}`);
         setSelected(created); setItems(current => [created, ...current.filter(item => item._id !== created._id)]); setReportSent(true);
       },
       refresh: () => load(),
-    });
+    }); } catch (e) {
+      if (isOutcomeUnknown(e)) setReportOutcomeUnknown(true);
+      throw e;
+    }
   }, 'Enviando tu reporte');
+  const checkReportSubmission = () => run(async () => {
+    await checkSubmissionStatus({
+      operationKey,
+      lookup: key => request<unknown>(`/incidents/submission-status?key=${encodeURIComponent(key)}`),
+      onConfirmed: () => {setReportOutcomeUnknown(false); setTitle(''); setDescription(''); setPhotos([]); setConfirmed(false); setSelected(undefined); setOperationKey(`${Date.now()}-${Math.random()}`); setReportSent(true);},
+    });
+    void load().catch(() => {});
+  }, 'Comprobando tu reporte');
   const resetReport = () => {
-    setReportSent(false); setTitle(''); setDescription(''); setPhotos([]); setConfirmed(false);
+    setReportSent(false); setTitle(''); setDescription(''); setPhotos([]); setConfirmed(false); setReportOutcomeUnknown(false);
     setOperationKey(`${Date.now()}-${Math.random()}`); setError(''); setMessage(''); setScreen('report');
   };
   async function detail(id: string, preserveAdminDraft = false): Promise<Report | undefined> {
@@ -477,6 +494,7 @@ export default function App() {
           <Surface><View style={s.stepHeader}><View style={s.stepNumber}><Text style={s.stepNumberText}>02</Text></View><View><Text style={s.stepTitle}>Añade fotos</Text><Text style={s.stepHint}>Hasta 3 fotos, máximo 5 MB cada una · {photos.length}/3</Text></View></View>{photos.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.evidenceList}>{photos.map((_, index) => <View key={`report-photo-${index}`} style={s.evidenceItem}><View style={s.evidencePlaceholder}><ImagePlus size={25} color={C.blue}/><Text style={s.evidencePlaceholderText}>Foto {index + 1}</Text></View><Pressable accessibilityRole="button" accessibilityLabel={`Quitar fotografía ${index + 1}`} disabled={busy} onPress={() => setPhotos(current => current.filter((_, i) => i !== index))} style={s.evidenceRemove}><Trash2 size={15} color={C.danger}/></Pressable></View>)}</ScrollView> : <View style={s.photoPlaceholder}><ImagePlus size={34} color={C.blue}/><Text style={s.photoPlaceholderText}>Tus fotos aparecerán aquí</Text></View>}<View style={s.buttonRow}><View style={s.buttonFlex}><Action label="Cámara" icon={Camera} variant="outline" compact disabled={busy || photoPickerOpen || photos.length >= 3} onPress={() => pickPhoto(true, 'report')}/></View><View style={s.buttonFlex}><Action label="Galería" icon={ImagePlus} variant="outline" compact disabled={busy || photoPickerOpen || photos.length >= 3} onPress={() => pickPhoto(false, 'report')}/></View></View></Surface>
           <Surface><View style={s.stepHeader}><View style={s.stepNumber}><Text style={s.stepNumberText}>03</Text></View><View><Text style={s.stepTitle}>Confirma la ubicación</Text><Text style={s.stepHint}>Marca un punto dentro del área urbana de Cochabamba</Text></View></View><Action label="Usar mi ubicación" icon={Crosshair} variant="outline" onPress={gps} disabled={busy}/>{validPoint() && <View style={s.mapFrame}><LocationMap latitude={Number(lat)} longitude={Number(lng)} onSelect={(a, b) => {setLat(String(a)); setLng(String(b)); setConfirmed(false); setNearby([]);}}/></View>}<View style={s.coordRow}><View style={s.coordField}><FormInput label="Latitud" value={lat} onChangeText={v => {setLat(v); setConfirmed(false); setNearby([]);}}/></View><View style={s.coordField}><FormInput label="Longitud" value={lng} onChangeText={v => {setLng(v); setConfirmed(false); setNearby([]);}}/></View></View><Action label={confirmed ? 'Ubicación confirmada' : 'Confirmar punto'} icon={confirmed ? Check : MapPin} variant={confirmed ? 'light' : 'outline'} onPress={() => {if (!validPoint()) {setError('Selecciona coordenadas dentro del área de Cochabamba.'); return;} setConfirmed(true);}}/><Action label="Buscar reportes cercanos" icon={Layers3} variant="ghost" disabled={!validPoint() || busy} onPress={() => run(async () => setNearby(await request(`/incidents/nearby?latitude=${lat}&longitude=${lng}&category=${category}&radius=30`)))}/>{nearby.length > 0 && <View style={s.nearbyBox}><Text style={s.nearbyTitle}>Ya hay reportes a 30 m</Text>{nearby.map(item => <Text key={item._id} style={s.nearbyItem}>• {item.title}</Text>)}</View>}</Surface>
           <Action label={busy ? 'Enviando reporte…' : 'Enviar reporte'} icon={ArrowRight} disabled={busy} onPress={send}/>
+          {reportOutcomeUnknown && <Surface><Text style={s.stepHint}>El envío puede haberse guardado. Comprueba su estado antes de repetirlo; el formulario se conserva.</Text><Action label="Comprobar si quedó registrado" icon={Search} variant="outline" disabled={busy} onPress={checkReportSubmission}/></Surface>}
         </> : screen === 'notices' ? <>
           <View style={s.screenIntro}><Eyebrow>SEGUIMIENTO</Eyebrow><Text style={s.pageTitle}>Avisos</Text><Text style={s.bodyText}>{unread} sin leer · Actualizaciones de tus incidencias</Text></View>
           <View style={s.buttonRow}>{(['all', 'unread'] as const).map(mode => <Pressable key={mode} accessibilityRole="button" accessibilityState={{selected: noticeUnreadOnly === (mode === 'unread')}} onPress={() => {const unreadOnly = mode === 'unread'; setNoticePage(1); setNoticeUnreadOnly(unreadOnly); run(() => loadNotices(1, unreadOnly), 'Cargando avisos');}} style={[s.taskFilter, noticeUnreadOnly === (mode === 'unread') && s.taskFilterActive]}><Text style={[s.taskFilterText, noticeUnreadOnly === (mode === 'unread') && s.taskFilterTextActive]}>{mode === 'all' ? 'Todos los avisos' : `No leídos${unread ? ` (${unread})` : ''}`}</Text></Pressable>)}</View>

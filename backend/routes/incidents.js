@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   getIncidents,
   getIncidentById,
+  getSubmissionStatus,
   createIncident,
   updateIncident,
   deleteIncident,
@@ -13,6 +14,7 @@ const { protect } = require('../middleware/auth');
 
 router.get('/public-map', getPublicMap);
 router.route('/').get(protect, getIncidents).post(protect, createIncident);
+router.get('/submission-status', protect, getSubmissionStatus);
 router.get('/nearby', protect, getNearby);
 
 router

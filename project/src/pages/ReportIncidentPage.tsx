@@ -23,8 +23,19 @@ import { useLanguage } from '../context/LanguageContext';
 import SafeImage from '../components/common/SafeImage';
 import LocationPickerMap from '../components/common/LocationPickerMap';
 import { api } from '../lib/api';
+import { isOutcomeUnknown, markOutcomeUnknown } from '../lib/requestFailure.cjs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import OperationDialog from '../components/common/OperationDialog';
+
+const reportStatuses = new Set(['pending', 'in_progress', 'resolved', 'closed', 'rejected', 'duplicate']);
+function isSubmissionReceipt(value: unknown): value is {_id: string; title: string; status: string; createdAt: string} {
+  if (!value || typeof value !== 'object') return false;
+  const receipt = value as Partial<{_id: unknown; title: unknown; status: unknown; createdAt: unknown}>;
+  return typeof receipt._id === 'string' && !!receipt._id.trim()
+    && typeof receipt.title === 'string' && !!receipt.title.trim()
+    && typeof receipt.status === 'string' && reportStatuses.has(receipt.status)
+    && typeof receipt.createdAt === 'string' && Number.isFinite(Date.parse(receipt.createdAt));
+}
 
 export default function ReportIncidentPage() {
   const { t } = useLanguage();
@@ -46,6 +57,8 @@ export default function ReportIncidentPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState('');
+  const [reportOutcomeUnknown, setReportOutcomeUnknown] = useState(false);
+  const [isCheckingSubmission, setIsCheckingSubmission] = useState(false);
 
   const [categories,setCategories] = useState<{id:string;label:string;description:string}[]>([]);
   const [categoriesLoading,setCategoriesLoading] = useState(true);
@@ -81,11 +94,27 @@ export default function ReportIncidentPage() {
     setError('');
     try {
       const created = await api<{ _id: string }>('/incidents', { method: 'POST', body: JSON.stringify({ title, description, category: selectedCategory, operationKey, latitude: coordinates.lat, longitude: coordinates.lng, images }) });
-      if (typeof created?._id !== 'string' || !created._id) throw new Error('No pudimos confirmar el registro. Conservamos el formulario; puedes consultar tus reportes antes de reintentar.');
+      if (typeof created?._id !== 'string' || !created._id) throw markOutcomeUnknown(new Error('No pudimos confirmar el registro. Conservamos el formulario; puedes comprobar si quedó registrado antes de reintentar.'));
+      setReportOutcomeUnknown(false);
       setIsSubmitted(true);
     }
-    catch (err) { setError(err instanceof Error ? err.message : 'No se pudo registrar la incidencia'); }
+    catch (err) { if (isOutcomeUnknown(err)) setReportOutcomeUnknown(true); setError(err instanceof Error ? err.message : 'No se pudo registrar la incidencia'); }
     finally { setIsSubmitting(false); }
+  };
+
+  const checkSubmissionStatus = async () => {
+    setIsCheckingSubmission(true);
+    setError('');
+    try {
+      const receipt = await api<unknown>(`/incidents/submission-status?key=${encodeURIComponent(operationKey)}`);
+      if (!isSubmissionReceipt(receipt)) {
+        throw new Error('La respuesta no permitió confirmar el reporte. Conservamos el formulario y puedes volver a comprobar.');
+      }
+      setReportOutcomeUnknown(false);
+      setIsSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo comprobar el resultado del envío. Inténtalo otra vez.');
+    } finally { setIsCheckingSubmission(false); }
   };
 
   const resetForm = () => {
@@ -95,6 +124,7 @@ export default function ReportIncidentPage() {
     setTitle('');
     setDescription('');
     setError('');
+    setReportOutcomeUnknown(false);
     setLocationConfirmed(false);
   };
 
@@ -270,6 +300,7 @@ export default function ReportIncidentPage() {
 
             {/* Submit button */}
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</p>}
+            {reportOutcomeUnknown && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950"><p>Antes de volver a enviar, comprueba si el reporte ya quedó guardado.</p><Button type="button" variant="outline" className="mt-3" disabled={isCheckingSubmission || isSubmitting} onClick={checkSubmissionStatus}>{isCheckingSubmission ? 'Comprobando…' : 'Comprobar si quedó registrado'}</Button></div>}
             <Button
               size="lg"
               onClick={handleSubmit}

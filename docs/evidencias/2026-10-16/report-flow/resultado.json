@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-16T17:05:48.023Z",
+  "at": "2026-10-16T21:20:47.115Z",
   "environment": "Build web de producción servido por Vite Preview con API sintética; no prueba teléfono ni clasificador real.",
   "browser": "149.0",
   "checks": [
@@ -9,9 +9,12 @@
     "Envío muestra modal y bloquea doble envío",
     "Confirmación oculta el ID y la API recibe categoría y foto",
     "Respuesta 2xx sin código no confirma y conserva formulario, foto y clave",
+    "Sin coincidencia conserva formulario y consulta la misma clave",
+    "Coincidencia por clave confirma el guardado sin mostrar ID interno",
     "Rechazo cierra la carga y conserva texto/foto para reintentar",
     "Reintento exitoso sin excepciones JavaScript"
   ],
   "submissions": 4,
+  "statusChecks": 2,
   "errors": []
 }

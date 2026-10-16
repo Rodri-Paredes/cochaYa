@@ -54,6 +54,7 @@ jobs:
           npm run test:admin-change-set --prefix mobile
           npm run test:admin-period --prefix mobile
           npm run test:report-submission --prefix mobile
+          npm run test:submission-status --prefix mobile
           npm run typecheck --prefix mobile
       - name: Exportar Expo para iOS y Android
         run: npm run build --prefix mobile

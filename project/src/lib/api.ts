@@ -1,4 +1,4 @@
-import {timeoutFailureMessage} from './requestFailure.cjs';
+import {markOutcomeUnknown, timeoutFailureMessage} from './requestFailure.cjs';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 export type SessionUser = { _id: string; name: string; email: string; role: 'citizen' | 'technician' | 'admin'; token: string; refreshToken: string };
@@ -48,6 +48,7 @@ async function renew() {
  saveSession({...user,token:data.token});return true;
 }
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+ const isIncidentSubmission=path==='/incidents'&&(options.method||'GET').toUpperCase()==='POST';
  const request=()=>fetch(`${API_URL}${path}`, { ...options, signal: options.signal || AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}), ...(options.headers || {}) } });
  let response:Response;
  try {
@@ -60,11 +61,14 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
  } catch (error) {
   const method=(options.method||'GET').toUpperCase();
   const timeoutMessage=timeoutFailureMessage(error,!['GET','HEAD','OPTIONS'].includes(method));
-  if(timeoutMessage)throw new Error(timeoutMessage);
-  throw new Error('No se pudo conectar al servidor. Reintenta cuando vuelva la conexión');
+  const failure=new Error(timeoutMessage||'No se pudo conectar al servidor. Reintenta cuando vuelva la conexión');
+  if(isIncidentSubmission&&!(error instanceof Error&&error.message.toLowerCase().includes('sesión')))throw markOutcomeUnknown(failure);
+  throw failure;
  }
- const data=await responseData(response);
- if(!response.ok)throw new Error(data.message||'No se pudo completar la solicitud');
+ let data:{message?:string};
+ try { data=await responseData(response); }
+ catch(error) { if(isIncidentSubmission&&response.ok)throw markOutcomeUnknown(error); throw error; }
+ if(!response.ok){const failure=new Error(data.message||'No se pudo completar la solicitud');if(isIncidentSubmission&&response.status>=500)throw markOutcomeUnknown(failure);throw failure;}
  return data as T;
 }
 export async function login(email:string,password:string){const user=await api<SessionUser>('/auth/login',{method:'POST',body:JSON.stringify({email,password})});saveSession(user);return user;}

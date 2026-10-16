@@ -9,8 +9,9 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const profile=await mkdtemp(join(tmpdir(),'cochaya-report-flow-'));
 const web='http://127.0.0.1:5186';
 const categories=[['potholes','Baches'],['street_lights','Alumbrado público'],['garbage','Residuos'],['green_areas','Áreas verdes'],['sidewalks','Acera'],['drainage','Drenaje']].map(([code,name])=>({code,name,active:true}));
-let holdCategories=true,releaseCategories,holdSubmit=false,releaseSubmit,submitMode='ok';
+let holdCategories=true,releaseCategories,holdSubmit=false,releaseSubmit,submitMode='ok',statusMode='not-found';
 const submissions=[];
+const statusChecks=[];
 const fixtureApi=createServer(async(req,res)=>{
   res.setHeader('Access-Control-Allow-Origin','*');
   res.setHeader('Access-Control-Allow-Headers','Content-Type,Authorization');
@@ -22,6 +23,12 @@ const fixtureApi=createServer(async(req,res)=>{
   if(path==='/catalogs/categories'){
     if(holdCategories)await new Promise(resolve=>releaseCategories=resolve);
     return respond(categories);
+  }
+  if(path==='/incidents/submission-status'&&req.method==='GET'){
+    const key=new URL(req.url,'http://127.0.0.1:5187').searchParams.get('key');statusChecks.push(key);
+    const existing=submissions.find(item=>item.operationKey===key);
+    if(statusMode==='found'&&existing)return respond({_id:'private-synthetic-id',title:existing.title,status:'pending',createdAt:'2026-10-16T12:00:00.000Z'});
+    return respond({message:'Todavía no encontramos un reporte confirmado para este envío. Puedes comprobarlo otra vez o reintentar con el mismo formulario.'},404);
   }
   if(path==='/notifications')return respond({items:[],total:0,unread:0,page:1,limit:30});
   if(path==='/incidents/nearby')return respond([]);
@@ -103,15 +110,30 @@ try{
   assert.equal(await evaluate(`document.querySelectorAll('img[alt="Foto de reporte"]').length`),1);
   assert.equal(await evaluate(`document.body.innerText.includes('Reporte recibido')`),false);
   const retryKey=submissions.at(-1).operationKey;check('Respuesta 2xx sin código no confirma y conserva formulario, foto y clave');
-  submitMode='reject';await click('Enviar Reporte');await until(has('no se puede adjuntar'));
+  assert.ok(await evaluate(`document.body.innerText.includes('Comprobar si quedó registrado')`),'Debe ofrecer comprobación por clave tras respuesta ambigua');
+  await click('Comprobar si quedó registrado');await until(has('Todavía no encontramos un reporte confirmado'));
   assert.equal(await evaluate(`document.querySelector('#title').value`),'Luminaria sin servicio');
   assert.equal(await evaluate(`document.querySelector('#description').value`),'Luminaria apagada en la esquina');
   assert.equal(await evaluate(`document.querySelectorAll('img[alt="Foto de reporte"]').length`),1);
-  assert.equal(submissions.at(-1).operationKey,retryKey);
+  assert.equal(statusChecks.at(-1),retryKey);check('Sin coincidencia conserva formulario y consulta la misma clave');
+  statusMode='found';await click('Comprobar si quedó registrado');await until(has('Reporte recibido'));
+  assert.equal(statusChecks.at(-1),retryKey);assert.equal(await evaluate(`document.body.innerText.includes('private-synthetic-id')`),false);
+  check('Coincidencia por clave confirma el guardado sin mostrar ID interno');
+  await click('Crear otro reporte');await until(`!!document.querySelector('#title')`);
+  await fill('#title','Luminaria sin servicio');await fill('#description','Luminaria apagada en la esquina');
+  await evaluate(`document.querySelector('[role="group"][aria-label="Categorías disponibles"] button:nth-child(2)').click()`);
+  await click('Confirmar ubicación');
+  await evaluate(`(()=>{const b=Uint8Array.from(atob(window.syntheticPhoto.split(',')[1]),c=>c.charCodeAt(0));const d=new DataTransfer();d.items.add(new File([b],'foto-sintetica.png',{type:'image/png'}));const i=document.querySelector('input[aria-label="Adjuntar fotografías"]');i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await until(`!!document.querySelector('img[alt="Foto de reporte"]')`);
+  submitMode='reject';await click('Enviar Reporte');await until(has('no se puede adjuntar'));const retryAfterRejectionKey=submissions.at(-1).operationKey;
+  assert.equal(await evaluate(`document.querySelector('#title').value`),'Luminaria sin servicio');
+  assert.equal(await evaluate(`document.querySelector('#description').value`),'Luminaria apagada en la esquina');
+  assert.equal(await evaluate(`document.querySelectorAll('img[alt="Foto de reporte"]').length`),1);
+  assert.equal(submissions.at(-1).operationKey,retryAfterRejectionKey);
   check('Rechazo cierra la carga y conserva texto/foto para reintentar');
-  submitMode='ok';await click('Enviar Reporte');await until(has('Reporte recibido'));assert.equal(submissions.at(-1).operationKey,retryKey);
+  submitMode='ok';await click('Enviar Reporte');await until(has('Reporte recibido'));assert.equal(submissions.at(-1).operationKey,retryAfterRejectionKey);
   assert.deepEqual(errors,[]);check('Reintento exitoso sin excepciones JavaScript');
   const out='docs/evidencias/2026-10-16/report-flow';await mkdir(out,{recursive:true});
-  await writeFile(out+'/resultado.json',JSON.stringify({at:new Date().toISOString(),environment:'Build web de producción servido por Vite Preview con API sintética; no prueba teléfono ni clasificador real.',browser:session.capabilities.browserVersion,checks,submissions:submissions.length,errors},null,2));
+  await writeFile(out+'/resultado.json',JSON.stringify({at:new Date().toISOString(),environment:'Build web de producción servido por Vite Preview con API sintética; no prueba teléfono ni clasificador real.',browser:session.capabilities.browserVersion,checks,submissions:submissions.length,statusChecks:statusChecks.length,errors},null,2));
   await bidi('session.end');
 }finally{ws?.close();fixtureApi.close();vite?.kill();firefox?.kill();await wait(500);await rm(profile,{recursive:true,force:true});}

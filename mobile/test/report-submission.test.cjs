@@ -46,7 +46,7 @@ test('una respuesta sin identificador no confirma ni limpia el borrador', async 
     payload,
     create: async () => ({title: 'La calle está inundada'}),
     onConfirmed: () => {confirmed = true;},
-  }), error => error.message === CONFIRMATION_ERROR);
+  }), error => error.message === CONFIRMATION_ERROR && error.outcomeUnknown === true);
   assert.deepEqual(payload, {description: 'La calle está inundada', operationKey: 'uncertain-key'});
   assert.equal(confirmed, false);
 });

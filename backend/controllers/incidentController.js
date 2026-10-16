@@ -45,6 +45,18 @@ const getIncidentById = async (req, res) => {
     res.json(await hydrate(i));
   } catch { fail(res, 'Identificador inválido'); }
 };
+const getSubmissionStatus = async (req, res) => {
+  if (req.user.role !== 'citizen') return fail(res, 'Solo el ciudadano reportante puede comprobar el resultado de un envío', 403);
+  const operationKey = req.query.key;
+  if (typeof operationKey !== 'string' || operationKey.length < 8 || operationKey.length > 128) return fail(res, 'Clave de operación inválida');
+  try {
+    const incident = await Incident.findOne({reportedBy: req.user._id, operationKey})
+      .select('_id title status createdAt')
+      .lean();
+    if (!incident) return fail(res, 'Todavía no encontramos un reporte confirmado para este envío. Puedes comprobarlo otra vez o reintentar con el mismo formulario.', 404);
+    res.json({_id: String(incident._id), title: incident.title, status: incident.status, createdAt: incident.createdAt});
+  } catch { fail(res, 'No se pudo comprobar el resultado del envío', 500); }
+};
 const createIncident = async (req, res) => {
   const createdFiles=[];let saved=false;
   if (req.user.role !== 'citizen') return fail(res, 'Solo el ciudadano registra reportes', 403);
@@ -120,4 +132,4 @@ const getNearby = async (req, res) => {
   } catch { fail(res, 'No se pudieron consultar las coincidencias'); }
 };
 const deleteIncident = (req,res) => fail(res, 'Las incidencias se conservan en el historial; usa rechazo motivado', 405);
-module.exports = { getIncidents, getIncidentById, createIncident, updateIncident, getNearby, getPublicMap, deleteIncident };
+module.exports = { getIncidents, getIncidentById, getSubmissionStatus, createIncident, updateIncident, getNearby, getPublicMap, deleteIncident };

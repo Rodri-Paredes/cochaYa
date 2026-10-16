@@ -5,4 +5,14 @@ function timeoutFailureMessage(error, isMutation) {
     : 'La consulta tardó demasiado. Comprueba la conexión e inténtalo de nuevo.';
 }
 
-module.exports = {timeoutFailureMessage};
+function markOutcomeUnknown(error) {
+  const failure = error instanceof Error ? error : new Error(String(error));
+  failure.outcomeUnknown = true;
+  return failure;
+}
+
+function isOutcomeUnknown(error) {
+  return Boolean(error && typeof error === 'object' && error.outcomeUnknown === true);
+}
+
+module.exports = {timeoutFailureMessage, markOutcomeUnknown, isOutcomeUnknown};
