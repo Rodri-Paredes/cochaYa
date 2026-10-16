@@ -2,7 +2,7 @@
 
 ## 2026-10-16 — Mostrar estado del respaldo al equipo administrativo (CP-104)
 
-- El panel web informa si la programación está apagada, ejecutándose, reciente, atrasada o si falló el intento más reciente; muestra último intento, última copia exitosa, próxima ejecución y retención.
+- El panel web informa si la programación está apagada, ejecutándose, reciente, atrasada o si falló el intento más reciente; muestra último intento, última copia exitosa, próxima ejecución y retención. Cuando está apagada, conserva la fecha de una copia anterior si la carpeta local es real y privada.
 - La ruta es exclusiva de administradores y devuelve solo campos operativos permitidos, sin rutas locales, URI ni detalle interno de errores. Ocho suites unitarias backend pasaron; integración API 125/125 en Mongo temporal y build web aprobaron. Sigue pendiente la operación supervisada fuera del entorno local, copia externa y medición RPO/RTO en piloto.
 
 ## 2026-10-16 — Ampliar moderación a vistas locales múltiples (CP-103)

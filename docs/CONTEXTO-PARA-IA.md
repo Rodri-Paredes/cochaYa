@@ -4,7 +4,7 @@
 
 ## Avance más reciente — CP-104 (16/10/2026)
 
-El panel web administrativo ya consulta el estado de la programación local de respaldos: desactivado, en curso, reciente, atrasado o con último intento fallido. Muestra última ejecución, última copia exitosa, próxima ejecución y retención, y no expone rutas ni detalles internos. La API deniega acceso a ciudadanos y la respuesta limita sus campos. Ocho suites unitarias backend, integración API 125/125 en Mongo temporal, compilación web, comprobaciones de sintaxis y `git diff --check` pasaron. Esto aporta visibilidad local, no alertas fuera del servicio ni evidencia de copia externa o metas RPO/RTO. Criterios: [respaldo](../specs/features/respaldo.md); evidencia: [CP-104](TEST-MATRIX.md).
+El panel web administrativo ya consulta el estado de la programación local de respaldos: desactivado, en curso, reciente, atrasado o con último intento fallido. Muestra última ejecución, última copia exitosa, próxima ejecución y retención; si la programación está apagada, conserva la fecha de una copia previa localizada en una carpeta real y privada. No expone rutas ni detalles internos. La API deniega acceso a ciudadanos y la respuesta limita sus campos. Ocho suites unitarias backend, integración API 125/125 en Mongo temporal, compilación web, comprobaciones de sintaxis y `git diff --check` pasaron. Esto aporta visibilidad local, no alertas fuera del servicio ni evidencia de copia externa o metas RPO/RTO. Criterios: [respaldo](../specs/features/respaldo.md); evidencia: [CP-104](TEST-MATRIX.md).
 
 ## Avance más reciente — CP-103 (16/10/2026)
 

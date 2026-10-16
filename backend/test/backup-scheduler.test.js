@@ -112,9 +112,18 @@ test('solo activa el programador si se declara una instancia local de proceso ú
   const base = {db: {databaseName: 'cochacity_demo'}, writeGate: {}, backgroundWriter: {pause: async () => {}, resume: () => {}}};
   await assert.rejects(startScheduledBackup({...base, env: {BACKUP_SCHEDULE_ENABLED: 'true'}}), /BACKUP_SINGLE_PROCESS=true/);
   await assert.rejects(startScheduledBackup({...base, env: {BACKUP_SCHEDULE_ENABLED: 'true', BACKUP_SINGLE_PROCESS: 'true', MONGODB_URI: 'mongodb+srv://remote/db'}}), /Solo se permiten bases locales/);
-  const stop = await startScheduledBackup({...base, env: {BACKUP_SCHEDULE_ENABLED: 'false'}});
-  assert.equal(stop.getStatus().enabled, false);
-  await stop();
+  const directory = await mkdtemp(join(tmpdir(), 'cochaya-disabled-backup-status-'));
+  const now = Date.UTC(2026, 9, 16, 12);
+  const filename = `cochaya-backup-${new Date(now).toISOString().replace(/[-:]/g, '').replace(/\.(\d{3})Z$/, '$1Z')}.ejson`;
+  try {
+    await writeFile(join(directory, filename), 'synthetic backup');
+    const stop = await startScheduledBackup({...base, env: {BACKUP_SCHEDULE_ENABLED: 'false', BACKUP_DIRECTORY: directory}});
+    assert.equal(stop.getStatus().enabled, false);
+    assert.equal(stop.getStatus().lastSuccessAt, new Date(now).toISOString());
+    await stop();
+  } finally {
+    await rm(directory, {recursive: true, force: true});
+  }
 });
 
 test('la tarea programada pausa el trabajador y las escrituras, publica copia y agenda la siguiente', async () => {
