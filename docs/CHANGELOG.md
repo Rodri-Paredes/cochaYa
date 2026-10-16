@@ -5,7 +5,7 @@
 - El workflow de GitHub Actions ahora ejecuta ESLint web y exporta bundles Expo para iOS y Android después de las pruebas móviles y el typecheck. Un error de lint o una incompatibilidad con cualquiera de las plataformas hará fallar el job.
 - Se documentaron criterios para el pipeline en `specs/features/verificacion-continua.md` antes de modificar el workflow.
 - Se repitieron localmente todos los comandos de prueba/build del job con dependencias instaladas: unitarias backend/web/Expo, integración 113/113, cierre 29/29, GridFS, restauración, persistencia aislada, ESLint (0 errores y 6 avisos Fast Refresh), build web, typecheck y exportación Expo iOS/Android. Todo pasó. No se repitió `npm ci` desde cero. El proveedor push fue simulado; no se enviaron notificaciones.
-- Queda pendiente verificar instalación limpia desde lockfiles y observar la ejecución remota después del push. Esto no equivale a build instalable ni a prueba física.
+- GitHub Actions completó correctamente el workflow del PR #1 el 16/10: instalación limpia desde lockfiles, suites backend/web/Expo, ESLint, build web, typecheck Expo y exportaciones iOS/Android. Esto confirma ejecución limpia/remota, no equivale a build instalable ni a prueba física.
 
 ## 2026-10-16 — Cierre HTTP de avisos y reintentos de recibos (CP-89)
 

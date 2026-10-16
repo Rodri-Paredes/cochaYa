@@ -16,4 +16,4 @@ En cada push a `main` y solicitud de integración, GitHub Actions valida las cap
 
 ## Verificación
 
-La matriz CP-90 registra las ejecuciones locales y la cobertura del workflow. Las pruebas/builds locales no sustituyen `npm ci` desde cero ni la ejecución remota de GitHub; ambos resultados deben comprobarse después de integrar los cambios. Las seis advertencias Fast Refresh actuales quedan visibles y no equivalen a errores de ESLint.
+La matriz CP-90 registra las ejecuciones locales y la cobertura del workflow. El 16/10, GitHub Actions completó para el PR #1 la instalación limpia desde lockfiles, todas las suites backend/web/Expo, ESLint, build web, typecheck Expo y exportaciones iOS/Android; el resultado [remoto](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38950963620) fue satisfactorio. Las seis advertencias Fast Refresh locales quedan visibles y no equivalen a errores de ESLint. El job no acredita ejecución táctil, instalación de un paquete firmado, entrega APNs/FCM ni disponibilidad del piloto.
