@@ -1,6 +1,7 @@
 const configuredThreshold = Number(process.env.IMAGE_MODERATION_BLOCK_THRESHOLD);
 const configuredReviewThreshold = Number(process.env.IMAGE_MODERATION_REVIEW_THRESHOLD);
 const configuredSexyThreshold = Number(process.env.IMAGE_MODERATION_SEXY_THRESHOLD);
+const {VIEW_SIZE, CANVAS_SIZE, extractModerationPatches, combineModerationPredictions} = require('./moderationViews.cjs');
 const BLOCK_THRESHOLD = Number.isFinite(configuredThreshold) && configuredThreshold >= 0.5 && configuredThreshold <= 1 ? configuredThreshold : 0.7;
 const REVIEW_THRESHOLD = Number.isFinite(configuredReviewThreshold) && configuredReviewThreshold >= 0.2 && configuredReviewThreshold < BLOCK_THRESHOLD ? configuredReviewThreshold : 0.45;
 const SEXY_THRESHOLD = Number.isFinite(configuredSexyThreshold) && configuredSexyThreshold >= 0.1 && configuredSexyThreshold <= 1 ? configuredSexyThreshold : 0.35;
@@ -60,22 +61,35 @@ async function classifyPhoto(dataUrl) {
   const metadata = await sharp(encoded, imageOptions).metadata();
   assertSupportedImageMetadata(metadata);
   const { tf, model } = await getModel();
+  const background = {r: 127, g: 127, b: 127};
   const { data, info } = await sharp(encoded, imageOptions)
     .rotate()
-    .resize(224, 224, { fit: 'fill' })
+    .flatten({background})
+    .resize(CANVAS_SIZE, CANVAS_SIZE, {fit: 'contain', background})
     .toColourspace('srgb')
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  if (info.channels !== 3 || data.length !== 224 * 224 * 3) {
+  if (info.width !== CANVAS_SIZE || info.height !== CANVAS_SIZE || info.channels !== 3 || data.length !== CANVAS_SIZE * CANVAS_SIZE * 3) {
     throw new Error('La imagen no pudo prepararse para el análisis');
   }
-  const pixels = tf.tensor3d(new Uint8Array(data), [224, 224, 3]);
-  try {
-    return await model.classify(pixels);
-  } finally {
-    pixels.dispose();
+
+  const views = [];
+  const classifyView = async pixelsData => {
+    const pixels = tf.tensor3d(pixelsData, [VIEW_SIZE, VIEW_SIZE, 3]);
+    try { views.push(await model.classify(pixels)); }
+    finally { pixels.dispose(); }
+  };
+
+  const overview = await sharp(data, {raw: {width: CANVAS_SIZE, height: CANVAS_SIZE, channels: 3}})
+    .resize(VIEW_SIZE, VIEW_SIZE, {fit: 'fill'})
+    .raw()
+    .toBuffer();
+  await classifyView(overview);
+  for (const patch of extractModerationPatches(data, info.width, info.height, info.channels)) {
+    await classifyView(patch);
   }
+  return combineModerationPredictions(views);
 }
 
 function createImageGuard(classifier = classifyPhoto, threshold = BLOCK_THRESHOLD, sexyThreshold = SEXY_THRESHOLD) {

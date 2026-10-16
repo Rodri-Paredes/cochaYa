@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Ampliar moderación a vistas locales múltiples (CP-103)
+
+- El servidor analiza cada imagen en una vista general, cuatro cuadrantes y el centro; combina por clase la puntuación más alta y no guarda el reporte ni la evidencia si una vista detecta contenido restringido o no se puede validar. Las imágenes no salen del backend.
+- Pasaron 16/16 pruebas de moderación y las siete suites unitarias backend. El modelo local aceptó un fixture gris sintético, devolvió las cinco clases en seis vistas y midió 7.246 ms en frío (incluye carga del modelo), 471/421 ms en caliente. [Evidencia](evidencias/2026-10-16/moderacion-multivista/resultado.json). La precisión real sigue sin medirse.
+
 ## 2026-10-16 — Comprobar reportes con resultado incierto (CP-102)
 
 - Web y Expo ofrecen comprobar si un reporte quedó guardado antes de reintentar. La API busca por la misma clave idempotente, solo en los reportes del ciudadano autenticado, y devuelve un recibo mínimo sin fotos ni clave.

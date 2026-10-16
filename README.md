@@ -34,7 +34,7 @@ cp -n mobile/.env.example mobile/.env
 
 Configura `backend/.env` con `MONGODB_URI=mongodb://127.0.0.1:27017/cochacity_demo`, `PORT=5000`, un `JWT_SECRET` propio de al menos 16 caracteres, `TEST_MEMORY_DB=false` y `SEED_DEMO=false`. No imprimas ni compartas `.env`.
 
-La API analiza las fotos localmente con NSFWJS antes de guardarlas. Bloquea las clases Porn/Hentai desde 0,70, rechaza también sus resultados dudosos desde 0,45 y rechaza la clase `Sexy` desde 0,35. Los umbrales son configurables con `IMAGE_MODERATION_BLOCK_THRESHOLD`, `IMAGE_MODERATION_REVIEW_THRESHOLD` y `IMAGE_MODERATION_SEXY_THRESHOLD`. Si el modelo falla, el reporte o avance no se guarda. El clasificador ayuda a filtrar contenido explícito, pero no detecta todo y puede producir falsos positivos; revisar antes del piloto.
+La API analiza cada foto localmente con NSFWJS antes de guardarla: una vista general, cuatro cuadrantes y el centro. Bloquea las clases Porn/Hentai desde 0,70, rechaza también sus resultados dudosos desde 0,45 y rechaza la clase `Sexy` desde 0,35. Los umbrales son configurables con `IMAGE_MODERATION_BLOCK_THRESHOLD`, `IMAGE_MODERATION_REVIEW_THRESHOLD` y `IMAGE_MODERATION_SEXY_THRESHOLD`. Si el modelo falla, el reporte o avance no se guarda. El clasificador ayuda a filtrar contenido explícito, pero no detecta todo y puede producir falsos positivos; revisar antes del piloto.
 
 Ejecuta el seed de forma explícita. Esta variante garantiza utilizar la URI local aunque ya exista otra en `.env`:
 

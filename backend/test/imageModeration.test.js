@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { assertSupportedImageMetadata, classifyPhoto, createImageGuard, ImageModerationError, MAX_IMAGE_PIXELS } = require('../lib/imageModeration');
+const {combineModerationPredictions, extractModerationPatches} = require('../lib/moderationViews.cjs');
 
 const safe = [
   { className: 'Drawing', probability: 0.01 }, { className: 'Hentai', probability: 0.01 },
@@ -140,4 +141,29 @@ test('la API diferencia una imagen no admitida de la indisponibilidad del analiz
     assert.equal(error.status, 422);
     return true;
   });
+});
+
+test('prepara cuatro cuadrantes y un recorte central del lienzo', () => {
+  const width = 448, height = 448, channels = 3;
+  const pixels = Buffer.alloc(width * height * channels);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) pixels[(y * width + x) * channels] = x;
+  const patches = extractModerationPatches(pixels, width, height, channels);
+  assert.equal(patches.length, 5);
+  assert.deepEqual(patches.map(patch => patch[0]), [0, 224, 0, 224, 112]);
+  assert.throws(() => extractModerationPatches(pixels, 224, height, channels), /dividirse/);
+});
+
+test('una puntuación localizada de cualquier vista prevalece y activa el rechazo', async () => {
+  const localExplicit = sexualized.map(item => ({...item}));
+  localExplicit.find(item => item.className === 'Sexy').probability = 0.72;
+  const merged = combineModerationPredictions([safe, safe, safe, localExplicit, safe, safe]);
+  assert.equal(merged.find(item => item.className === 'Sexy').probability, 0.72);
+  await assert.rejects(createImageGuard(async () => merged)(['synthetic-image']), error => error.kind === 'rejected');
+});
+
+test('una vista ausente o inválida no puede aprobar la imagen', () => {
+  assert.throws(() => combineModerationPredictions([safe]), /no cubrió todas/);
+  const invalidView = safe.map(item => ({...item}));
+  invalidView[0].probability = Number.NaN;
+  assert.throws(() => combineModerationPredictions([safe, safe, safe, safe, safe, invalidView]), /vista inválida/);
 });

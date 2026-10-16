@@ -23,6 +23,7 @@ Estas especificaciones expresan el comportamiento acordado; el código y las pru
 - [Trabajo pendiente priorizado](backlog.md)
 - [Decisiones](decisions/0001-cobertura-urbana.md)
 - [Comprobar el resultado de un envío incierto](decisions/0002-consulta-resultado-envio.md)
+- [Moderación de imágenes en varias vistas](decisions/0003-moderacion-multivista.md)
 - [Plantilla para funciones nuevas](TEMPLATE.md)
 
 Estados usados: **implementado y verificado**, **implementado pendiente de validación física**, **pendiente**. No se presenta como completo un criterio sin evidencia.
