@@ -2,7 +2,7 @@
 
 ## 2026-10-16 — Dejar lista la demo LAN para probar fotos en iPhone (CP-112)
 
-- Web, API y MongoDB ya estaban activos; el lanzador los reutilizó. Metro y la API LAN responden en `192.168.0.38`; el proceso Expo apunta a la API actual. No se inició ni reemplazó base de datos.
+- Web, API y MongoDB ya estaban activos; el lanzador los reutilizó. Metro y la API LAN responden en `192.168.0.38`; el proceso Expo apunta a la API actual y sirvió el bundle iOS de CP-110. No se inició ni reemplazó base de datos.
 - Expo Go abre en iPhone según la confirmación previa del usuario; seleccionar/enviar fotos y Android siguen pendientes. [Evidencia](evidencias/2026-10-16/runtime/photo-test-ready.json).
 
 ## 2026-10-16 — Alinear y proteger la descarga de indicadores (CP-111)

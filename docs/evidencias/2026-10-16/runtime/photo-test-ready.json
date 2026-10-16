@@ -12,6 +12,7 @@
     "web": {"url": "http://192.168.0.38:5178/", "status": 200},
     "api": {"url": "http://192.168.0.38:5004/", "status": 200, "body": {"message": "cochaYa! API disponible", "version": "1.1.0"}},
     "metro": {"url": "http://192.168.0.38:8081/status", "status": 200, "body": "packager-status:running"},
+    "iosBundle": {"url": "http://192.168.0.38:8081/index.bundle?platform=ios&dev=true&minify=false", "httpOk": true, "bytes": 9275340, "contains": ["PHOTO_PICKER_TIMEOUT_MS", "60_000", "galería", "Cierra el selector si sigue abierto"]},
     "expoApiUrl": "http://192.168.0.38:5004/api"
   },
   "device": {
