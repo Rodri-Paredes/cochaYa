@@ -1,5 +1,11 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Cerrar recorridos web de avisos en Firefox (CP-106)
+
+- El verificador de Firefox ahora espera a que cada ruta/paginación termine de cargar antes de continuar; así no confunde módulos interrumpidos por el propio cambio de pantalla con errores de la aplicación.
+- CP-106 pasó 50 comprobaciones con API sintética: 19 combinaciones de ruta/rol a 1366/390 px, filtros/lecturas, retención ante 2xx incompleto, fallo y recuperación del sondeo, respuesta anterior descartada, última página vacía, acceso al caso y reintentos de error 403/503. Cero excepciones JavaScript. [Resultado y capturas](evidencias/2026-10-16T222132076Z/tema/resultado.json).
+- Queda pendiente recorrer Avisos Expo en un teléfono; push real mantiene sus requisitos de credenciales y cliente de desarrollo. La prueba usa API sintética y no sustituye el servicio real.
+
 ## 2026-10-16 — Corregir carga de módulos en Vite y verificar respaldo en Firefox (CP-105)
 
 - El servidor web de desarrollo no podía resolver importaciones nombradas desde un módulo CommonJS. El helper web ahora es TypeScript/ESM y su suite conserva las cuatro pruebas de timeout y resultado incierto; Expo mantiene su helper aparte.
