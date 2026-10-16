@@ -2,6 +2,10 @@
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
+## Demo LAN disponible para la prueba iPhone — CP-112 (16/10/2026)
+
+El lanzador confirmó y reutilizó web, API y MongoDB; no inició ni sustituyó servicios. Web `http://192.168.0.38:5178` y API `http://192.168.0.38:5004/` respondieron HTTP 200; Metro `http://192.168.0.38:8081/status` informa `packager-status:running`. El proceso Expo usa `http://192.168.0.38:5004/api`. El usuario ya había confirmado que Expo Go abre en iPhone. Selección/envío físico de foto sigue sin comprobarse y Android no está confirmado. [Evidencia CP-112](evidencias/2026-10-16/runtime/photo-test-ready.json). Próximo: en el iPhone elegir una foto local desde “Nuevo reporte”, revisar respuesta de la app, luego enviar y confirmar persistencia.
+
 ## Exportación administrativa — CP-111 (16/10/2026)
 
 La descarga CSV de Indicadores usa `cochaYa!-incidencias.csv` tanto en la interfaz como en `Content-Disposition`. Firefox conserva el enlace/URL temporal hasta un segundo después del clic y luego los limpia. Cierre backend 30/30 (incluida neutralización de fórmulas y nombre de respuesta); Firefox 149 completó 33 comprobaciones administrativas, incluidas las dos de descarga, con API sintética y cero errores JS; build web, sintaxis y `git diff --check` aprobaron. El clic de ancla se interceptó y no se guardó un archivo en el gestor real del navegador. Evidencia: [CP-111](evidencias/2026-10-16/csv-export/resultado.json). Próximo: seguir con brechas locales de RF/RNF; dejar descarga con datos reales, teléfono Android, selección/envío de fotos, push e infraestructura de piloto para validación externa.

@@ -1,0 +1,23 @@
+{
+  "checkedAtUtc": "2026-10-16T23:33:24Z",
+  "change": "CP-112",
+  "scope": "Prepare existing LAN demo for iPhone photo-picker verification",
+  "launcher": {
+    "result": "reused",
+    "services": ["web", "api", "mongodb"],
+    "startedOrReplaced": false
+  },
+  "lan": {
+    "address": "192.168.0.38",
+    "web": {"url": "http://192.168.0.38:5178/", "status": 200},
+    "api": {"url": "http://192.168.0.38:5004/", "status": 200, "body": {"message": "cochaYa! API disponible", "version": "1.1.0"}},
+    "metro": {"url": "http://192.168.0.38:8081/status", "status": 200, "body": "packager-status:running"},
+    "expoApiUrl": "http://192.168.0.38:5004/api"
+  },
+  "device": {
+    "userPreviouslyConfirmedExpoGoLoadsOn": ["iPhone"],
+    "photoSelectionAndSubmissionConfirmed": false,
+    "androidConfirmed": false
+  },
+  "nextStep": "On the iPhone in Expo Go, select a local photo in Nuevo reporte and confirm the form remains responsive before sending."
+}
