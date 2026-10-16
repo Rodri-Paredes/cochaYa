@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createImageGuard, ImageModerationError } = require('../lib/imageModeration');
+const { assertSupportedImageMetadata, classifyPhoto, createImageGuard, ImageModerationError, MAX_IMAGE_PIXELS } = require('../lib/imageModeration');
 
 const safe = [
   { className: 'Drawing', probability: 0.01 }, { className: 'Hentai', probability: 0.01 },
@@ -84,4 +84,60 @@ test('falla de forma cerrada si una probabilidad no es numérica o sale del rang
     predictions[0].probability = probability;
     await assert.rejects(createImageGuard(async () => predictions)(['synthetic-image']), error => error.status === 503);
   }
+});
+
+test('acepta imágenes estáticas dentro del límite de píxeles', () => {
+  assert.doesNotThrow(() => assertSupportedImageMetadata({width: 10000, height: 10000, pages: 1}));
+  assert.equal(MAX_IMAGE_PIXELS, 100_000_000);
+});
+
+test('rechaza imágenes animadas, dimensiones inválidas y archivos sobre 100 megapíxeles', () => {
+  for (const metadata of [
+    {width: 100, height: 100, pages: 2},
+    {width: 10_001, height: 10_000, pages: 1},
+    {width: 100, height: 0, pages: 1},
+    {width: 100, height: 100, pages: 0},
+  ]) {
+    assert.throws(() => assertSupportedImageMetadata(metadata), error => {
+      assert.ok(error instanceof ImageModerationError);
+      assert.equal(error.kind, 'invalid');
+      assert.equal(error.status, 422);
+      return true;
+    });
+  }
+});
+
+test('el clasificador inspecciona páginas y fija el límite antes de cargar el modelo', async () => {
+  const sharpPath = require.resolve('sharp');
+  const originalSharp = require.cache[sharpPath];
+  let optionsSeen;
+  require.cache[sharpPath] = {
+    id: sharpPath,
+    filename: sharpPath,
+    loaded: true,
+    exports: (_buffer, options) => {
+      optionsSeen = options;
+      return {metadata: async () => ({width: 400, height: 400, pages: 2})};
+    },
+  };
+
+  try {
+    await assert.rejects(classifyPhoto('data:image/webp;base64,AA=='), error => {
+      assert.ok(error instanceof ImageModerationError);
+      assert.equal(error.kind, 'invalid');
+      return true;
+    });
+    assert.equal(optionsSeen.limitInputPixels, MAX_IMAGE_PIXELS);
+  } finally {
+    if (originalSharp) require.cache[sharpPath] = originalSharp;
+    else delete require.cache[sharpPath];
+  }
+});
+
+test('la API diferencia una imagen no admitida de la indisponibilidad del analizador', async () => {
+  await assert.rejects(createImageGuard(async () => { throw new ImageModerationError('invalid'); })(['synthetic-image']), error => {
+    assert.equal(error.kind, 'invalid');
+    assert.equal(error.status, 422);
+    return true;
+  });
 });

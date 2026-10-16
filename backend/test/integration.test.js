@@ -25,8 +25,8 @@ const login=email=>req('/auth/login',null,{email,password:'password123'});
  await expect('Título vacío','/incidents',ct,{...payload,title:''},400);
  await expect('Título excesivo','/incidents',ct,{...payload,title:'A'.repeat(121)},400);
  await expect('Título de tipo inválido','/incidents',ct,{...payload,title:123},400);
- for(const [decision,status,label] of [['rejected',422,'Foto explícita bloqueada'],['sexy',422,'Desnudez probable bloqueada'],['unavailable',503,'Analizador no disponible']]){const r=await req('/incidents',ct,{...payload,title:`[DEMO] ${label}`,operationKey:`moderation-${decision}-001`},'POST',{'x-test-image-moderation':decision});check(label,()=>assert.equal(r.status,status,JSON.stringify(r.body)));}
- const moderationList=await req('/incidents',ct);check('Moderación fallida no crea reporte',()=>assert.ok(!moderationList.body.some(i=>i.title.includes('Foto explícita bloqueada')||i.title.includes('Desnudez probable bloqueada')||i.title.includes('Analizador no disponible'))));
+ for(const [decision,status,label] of [['rejected',422,'Foto explícita bloqueada'],['sexy',422,'Desnudez probable bloqueada'],['invalid',422,'Imagen animada o de dimensiones excesivas rechazada'],['unavailable',503,'Analizador no disponible']]){const r=await req('/incidents',ct,{...payload,title:`[DEMO] ${label}`,operationKey:`moderation-${decision}-001`},'POST',{'x-test-image-moderation':decision});check(label,()=>assert.equal(r.status,status,JSON.stringify(r.body)));}
+ const moderationList=await req('/incidents',ct);check('Moderación fallida no crea reporte',()=>assert.ok(!moderationList.body.some(i=>['Foto explícita bloqueada','Desnudez probable bloqueada','Imagen animada o de dimensiones excesivas rechazada','Analizador no disponible'].some(label=>i.title.includes(label)))));
  for(const changes of [{latitude:100},{images:[]},{images:['data:image/png;base64,dGVzdA==']},{category:'inexistente'},{description:'corta'}])await expect('Validación '+Object.keys(changes),'/incidents',ct,{...payload,...changes},400);
  const created=await expect('CP-04 registro','/incidents',ct,payload,201),id=created._id,path=`/incidents/${id}`;
  const brief=await expect('Reporte breve con diez caracteres','/incidents',ct,{...payload,title:'  Bache grande  ',description:'Bache grande',operationKey:'brief-report-001'},201);
@@ -48,7 +48,8 @@ const login=email=>req('/auth/login',null,{email,password:'password123'});
  await put('Inicio técnico',tt,{status:'in_progress',note:'Inspección iniciada'},200);
  const blockedEvidence=await req(path,tt,{note:'Avance con evidencia explícita',evidence:[photo]},'PUT',{'x-test-image-moderation':'rejected'});check('Evidencia explícita bloqueada antes de actualizar',()=>assert.equal(blockedEvidence.status,422));
  const blockedSexyEvidence=await req(path,tt,{note:'Avance con evidencia no permitida',evidence:[photo]},'PUT',{'x-test-image-moderation':'sexy'});check('Evidencia clasificada Sexy bloqueada antes de actualizar',()=>assert.equal(blockedSexyEvidence.status,422));
- const unchanged=await req(path,tt);check('Evidencia rechazada no crea avance parcial',()=>assert.ok(!unchanged.body.history.some(h=>h.note==='Avance con evidencia explícita')));
+ const blockedInvalidEvidence=await req(path,tt,{note:'Avance con imagen no admitida',evidence:[photo]},'PUT',{'x-test-image-moderation':'invalid'});check('Evidencia animada o de dimensiones excesivas se rechaza antes de actualizar',()=>assert.equal(blockedInvalidEvidence.status,422));
+ const unchanged=await req(path,tt);check('Evidencia rechazada no crea avance parcial',()=>assert.ok(!unchanged.body.history.some(h=>['Avance con evidencia explícita','Avance con imagen no admitida'].includes(h.note))));
  await put('CP-09 avance',tt,{note:'Avance sintético registrado',evidence:[photo]},200);
  await put('CP-10 falta evidencia',tt,{status:'resolved',note:'Sin fotografía'},400);
  await put('Transición inválida',at,{status:'closed',note:'Salto'},409);

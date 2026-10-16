@@ -4,6 +4,7 @@ const configuredSexyThreshold = Number(process.env.IMAGE_MODERATION_SEXY_THRESHO
 const BLOCK_THRESHOLD = Number.isFinite(configuredThreshold) && configuredThreshold >= 0.5 && configuredThreshold <= 1 ? configuredThreshold : 0.7;
 const REVIEW_THRESHOLD = Number.isFinite(configuredReviewThreshold) && configuredReviewThreshold >= 0.2 && configuredReviewThreshold < BLOCK_THRESHOLD ? configuredReviewThreshold : 0.45;
 const SEXY_THRESHOLD = Number.isFinite(configuredSexyThreshold) && configuredSexyThreshold >= 0.1 && configuredSexyThreshold <= 1 ? configuredSexyThreshold : 0.35;
+const MAX_IMAGE_PIXELS = 100_000_000;
 const BLOCKED_CLASSES = new Set(['Porn', 'Hentai']);
 const EXPECTED_CLASSES = new Set(['Drawing', 'Hentai', 'Neutral', 'Porn', 'Sexy']);
 
@@ -11,10 +12,20 @@ class ImageModerationError extends Error {
   constructor(kind) {
     super(kind === 'rejected'
       ? 'La fotografía no se puede adjuntar. Elige otra imagen adecuada para el reporte.'
-      : 'No se pudo validar la fotografía. Intenta nuevamente más tarde.');
+      : kind === 'invalid'
+        ? 'Usa una imagen estática de hasta 100 megapíxeles en PNG, JPEG o WebP.'
+        : 'No se pudo validar la fotografía. Intenta nuevamente más tarde.');
     this.name = 'ImageModerationError';
     this.kind = kind;
-    this.status = kind === 'rejected' ? 422 : 503;
+    this.status = kind === 'unavailable' ? 503 : 422;
+  }
+}
+
+function assertSupportedImageMetadata(metadata, maxPixels = MAX_IMAGE_PIXELS) {
+  const {width, height, pages} = metadata || {};
+  if (!Number.isSafeInteger(width) || width < 1 || !Number.isSafeInteger(height) || height < 1 ||
+      (pages !== undefined && (!Number.isSafeInteger(pages) || pages !== 1)) || width * height > maxPixels) {
+    throw new ImageModerationError('invalid');
   }
 }
 
@@ -43,10 +54,13 @@ async function getModel() {
 }
 
 async function classifyPhoto(dataUrl) {
-  const { tf, model } = await getModel();
   const sharp = require('sharp');
   const encoded = Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
-  const { data, info } = await sharp(encoded)
+  const imageOptions = {limitInputPixels: MAX_IMAGE_PIXELS};
+  const metadata = await sharp(encoded, imageOptions).metadata();
+  assertSupportedImageMetadata(metadata);
+  const { tf, model } = await getModel();
+  const { data, info } = await sharp(encoded, imageOptions)
     .rotate()
     .resize(224, 224, { fit: 'fill' })
     .toColourspace('srgb')
@@ -76,7 +90,8 @@ function createImageGuard(classifier = classifyPhoto, threshold = BLOCK_THRESHOL
             new Set(predictions.map(p => p.className)).size !== EXPECTED_CLASSES.size) {
           throw new Error('El clasificador devolvió una respuesta inválida');
         }
-      } catch {
+      } catch (error) {
+        if (error instanceof ImageModerationError) throw error;
         throw new ImageModerationError('unavailable');
       }
       if (isExplicit(predictions, threshold) || predictions.some(({ className, probability }) =>
@@ -94,10 +109,11 @@ async function assertSafeImages(images, testDecision) {
   // with synthetic predictions. Never enable this bypass outside the isolated test DB.
   if (process.env.NODE_ENV === 'test' && process.env.IMAGE_MODERATION_TEST_ALLOW === 'true' && process.env.TEST_MEMORY_DB === 'true') {
     if (testDecision === 'rejected' || testDecision === 'sexy') throw new ImageModerationError('rejected');
+    if (testDecision === 'invalid') throw new ImageModerationError('invalid');
     if (testDecision === 'unavailable') throw new ImageModerationError('unavailable');
     return;
   }
   return guardImages(images);
 }
 
-module.exports = { assertSafeImages, classifyPhoto, createImageGuard, isExplicit, ImageModerationError };
+module.exports = { assertSafeImages, assertSupportedImageMetadata, classifyPhoto, createImageGuard, isExplicit, ImageModerationError, MAX_IMAGE_PIXELS };
