@@ -19,7 +19,7 @@ router.get('/backups/status',wrap(async(req,res)=>{
 router.get('/export',wrap(async(req,res)=>{
  let filter;try{filter=filters(req.query);}catch{return res.status(400).json({message:'Período inválido'});}
  const {csvCell}=require('../lib/analytics');
- res.setHeader('Content-Type','text/csv; charset=utf-8');res.setHeader('Content-Disposition','attachment; filename="cochacity-incidencias.csv"');
+ res.setHeader('Content-Type','text/csv; charset=utf-8');res.setHeader('Content-Disposition','attachment; filename="cochaYa!-incidencias.csv"');
  res.write('\uFEFF'+['Código','Título','Categoría','Estado','Prioridad','Fecha de registro UTC','Fecha cierre UTC','Latitud','Longitud'].map(csvCell).join(',')+'\r\n');
  for await(const i of Incident.find(filter).select('title category status priority createdAt closedAt latitude longitude').sort({createdAt:-1}).lean().cursor()){
   if(res.destroyed)break;

@@ -2,6 +2,10 @@
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
+## Exportación administrativa — CP-111 (16/10/2026)
+
+La descarga CSV de Indicadores usa `cochaYa!-incidencias.csv` tanto en la interfaz como en `Content-Disposition`. Firefox conserva el enlace/URL temporal hasta un segundo después del clic y luego los limpia. Cierre backend 30/30 (incluida neutralización de fórmulas y nombre de respuesta); Firefox 149 completó 33 comprobaciones administrativas, incluidas las dos de descarga, con API sintética y cero errores JS; build web, sintaxis y `git diff --check` aprobaron. El clic de ancla se interceptó y no se guardó un archivo en el gestor real del navegador. Evidencia: [CP-111](evidencias/2026-10-16/csv-export/resultado.json). Próximo: seguir con brechas locales de RF/RNF; dejar descarga con datos reales, teléfono Android, selección/envío de fotos, push e infraestructura de piloto para validación externa.
+
 ## Vencimiento recuperable del selector de fotos — CP-110 (16/10/2026)
 
 Cámara, galería y permiso de cámara ahora tienen un límite de 60 segundos. Al vencer, Expo informa cómo recuperarse y libera el bloqueo de los botones; una respuesta nativa tardía no adjunta una foto al borrador. El bloqueo pasó 4/4 pruebas, todas las suites móviles de CI, typecheck y exportaciones iOS/Android. El usuario confirmó que Expo Go abre en iPhone; no confirmó Android ni la selección/envío físico de fotos. Al inspeccionar `expo-image-picker` 57.0.20 se confirmó que `shouldDownloadFromNetwork` no controla fotos de PHPicker (solo la ruta de video); no se puede asegurar que una selección desde iCloud evite una descarga. Criterio: [reporte rápido 35](../specs/features/reporte-rapido.md); [evidencia CP-110](evidencias/2026-10-16/photo-picker/resultado.json). Próximo: confirmar la selección, adjunto, envío y navegación en iPhone; resolver Android y el caso de iCloud en la ronda física.

@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Alinear y proteger la descarga de indicadores (CP-111)
+
+- La API y la interfaz usan `cochaYa!-incidencias.csv`. El navegador conserva el enlace temporal durante un segundo después de pulsarlo y luego limpia el enlace y la URL.
+- Cierre de backend pasó 30/30; Firefox 149 pasó 33 comprobaciones administrativas, incluidas dos de exportación, sin errores JavaScript. Build web y revisión de sintaxis aprobaron. La descarga se inspeccionó con API sintética; el navegador real no guardó un archivo durante esta verificación. [Evidencia](evidencias/2026-10-16/csv-export/resultado.json).
+
 ## 2026-10-16 — Recuperar el selector de fotos que no responde (CP-110)
 
 - Cámara/galería y el permiso de cámara ahora vencen a los 60 segundos con un error recuperable. Si el selector nativo devuelve una foto tarde, se descarta; el formulario no añade ese resultado ni mantiene bloqueados los botones.

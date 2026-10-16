@@ -28,6 +28,12 @@ const fixtureApi=createServer(async(req,res)=>{
        return respond({enabled,health:backupHealth,running:backupHealth==='running',lastAttemptAt,lastSuccessAt,lastRunStatus:backupHealth==='failed'?'failed':backupHealth==='running'?'running':backupHealth==='disabled'?'disabled':'succeeded',nextRunAt:enabled?new Date(now+12*60*60*1000).toISOString():null,retentionDays:enabled?30:null});
      }
      if(p==='/catalogs/categories')return respond([{code:'potholes',name:'Baches',active:true}]);
+     if(p==='/auth/me')return respond({_id:'admin',name:'Administración DEMO',email:'admin@example.test',role:'admin'});
+     if(p==='/admin/export'){
+       res.setHeader('Content-Type','text/csv; charset=utf-8');
+       res.setHeader('Content-Disposition','attachment; filename="cochaYa!-incidencias.csv"');
+       return res.end('\uFEFFCódigo,Título\r\n1,"[DEMO] Caso sintético"\r\n');
+     }
      if(p==='/catalogs/teams'||p==='/admin/technicians')return respond([]);
      if(p.startsWith('/notifications'))return respond({items:[],unreadCount:0});
      if(p.startsWith('/incidents/')){
@@ -39,7 +45,7 @@ const fixtureApi=createServer(async(req,res)=>{
      const filtered=rows.filter(i=>(!q.get('search')||(i.title+' '+i.description).toLowerCase().includes(q.get('search').toLowerCase()))&&(!q.get('status')||i.status===q.get('status'))&&(!q.get('priority')||i.priority===q.get('priority')));
      if(q.get('search')==='Caso 01')await new Promise(r=>setTimeout(r,900));
      if(failQuery){res.statusCode=503;return respond({message:'Fallo sintético de consulta'});}
-     if(p==='/admin/dashboard')return respond({total:filtered.length,pending:filtered.filter(i=>i.status==='pending').length,inProgress:0,resolved:0,closed:0,technicians:0,byCategory:[],averageClosureDays:null});
+     if(p==='/admin/dashboard')return respond({total:filtered.length,pending:filtered.filter(i=>i.status==='pending').length,inProgress:0,resolved:0,closed:0,rejected:0,duplicate:0,technicians:0,byCategory:[],averageClosureDays:null,closureSample:0,spatial:[],daily:[]});
      if(p==='/incidents'){const page=Number(q.get('page')),limit=Number(q.get('limit'));return respond({items:filtered.slice((page-1)*limit,page*limit),total:filtered.length,page,limit});}
  res.statusCode=404;res.end('{}');
 });
@@ -68,6 +74,11 @@ try {
  await bidi('browsingContext.navigate',{context,url:web+'/login',wait:'complete'});
  await until("!!document.querySelector('input[type=password]')");
  await evaluate(`localStorage.setItem('cochacity_user',JSON.stringify({_id:'admin',name:'Administración DEMO',email:'admin@example.test',role:'admin',token:'synthetic',refreshToken:'a'.repeat(64)}));localStorage.setItem('cochacity_token','synthetic');`);
+ await bidi('browsingContext.navigate',{context,url:web+'/analytics',wait:'complete'});await until(textHas('Concentración geográfica'));
+ await evaluate(`window.__csvLifecycle=[];URL.createObjectURL=blob=>{window.__csvLifecycle.push({type:'created',size:blob.size,time:performance.now()});return 'blob:cochaya-csv-test';};URL.revokeObjectURL=url=>window.__csvLifecycle.push({type:'revoked',url,time:performance.now()});HTMLAnchorElement.prototype.click=function(){window.__csvLifecycle.push({type:'clicked',download:this.download,href:this.href,attached:document.body.contains(this),time:performance.now()});};`);
+ await click('Exportar CSV');await until(`window.__csvLifecycle.some(event=>event.type==='clicked')`);
+ const downloadEvent=await evaluate(`window.__csvLifecycle.find(event=>event.type==='clicked')`);assert.equal(downloadEvent.download,'cochaYa!-incidencias.csv');assert.equal(downloadEvent.href,'blob:cochaya-csv-test');assert.equal(downloadEvent.attached,true);assert.ok(calls.some(path=>path.startsWith('/api/admin/export')));check('Firefox inicia la descarga con el nombre visible de cochaYa!');
+ await wait(1100);const revokeEvent=await evaluate(`window.__csvLifecycle.find(event=>event.type==='revoked')`);assert.equal(revokeEvent.url,'blob:cochaya-csv-test');assert.ok(revokeEvent.time-downloadEvent.time>=900,'La URL no debe revocarse antes de iniciar la descarga');check('Firefox limpia el enlace y la URL temporal después de iniciar la descarga');
  await bidi('browsingContext.navigate',{context,url:web+'/admin?incident=45',wait:'complete'});
  await until(textHas('1–20 de 45 incidencias'));await until(`document.querySelector('h2.text-xl')?.textContent==='[DEMO] Caso 45'`);await until(textHas('Copia reciente'));await until(textHas('Última copia exitosa'));await until(textHas('Próxima ejecución'));check('Panel de respaldo muestra copia reciente y próximas fechas');await captureScreen('CP-104-respaldo-escritorio');
  for(const [nextHealth,label]of [['unavailable','Fallo sintético del estado de respaldos'],['stale','Atrasado'],['failed','Último intento fallido'],['running','En curso'],['disabled','Desactivado'],['recent','Copia reciente']]){backupHealth=nextHealth;await click('Actualizar');await until(textHas(label));check(`Panel de respaldo actualiza estado: ${label}`);if(nextHealth==='disabled'){assert.ok(await evaluate(`document.querySelector('[aria-labelledby="backup-status-title"]').innerText.includes('Sin intentos registrados')`));assert.ok(await evaluate(`!document.querySelector('[aria-labelledby="backup-status-title"]').innerText.includes('Sin copia registrada')`));check('Programación desactivada conserva la fecha de una copia previa');}}
