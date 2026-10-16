@@ -10,6 +10,7 @@
     "test:image-pipeline": "node test/image-upload-pipeline.test.cjs",
     "test:notification-open": "node test/notification-open.test.cjs",
     "test:notice-feed": "node test/notice-feed.test.cjs",
+    "test:push-permission": "node --test test/push-permission.test.cjs",
     "test:admin-change-set": "node test/admin-change-set.test.cjs",
     "typecheck": "tsc --noEmit",
     "build": "expo export --platform all"

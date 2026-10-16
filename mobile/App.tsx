@@ -15,7 +15,7 @@ import {
 import {parseStoredSession, request, validateSession, type Session} from './api';
 import IncidentMap, {type MapIncident} from './IncidentMap';
 import AdminDuplicatePicker from './AdminDuplicatePicker';
-import {enablePush, disablePush} from './push';
+import {enablePush, disablePush, reconcilePushRegistration} from './push';
 import LocationMap from './LocationMap';
 import {isInCochabamba} from './cochabambaBounds';
 import {Action, Brand, C, Eyebrow, StatusPill, Surface} from './ui';
@@ -186,7 +186,24 @@ export default function App() {
     }).catch(() => {if (active) setError('No se pudo restaurar la sesión');});
     return () => {active = false;};
   }, []);
-  useEffect(() => {if (!user) {setPushEnabled(false); return;} SecureStore.getItemAsync('pushToken').then(token => setPushEnabled(Boolean(token))).catch(() => setPushEnabled(false));}, [user]);
+  useEffect(() => {
+    if (!user) {setPushEnabled(false); return;}
+    let active = true;
+    let syncing = false;
+    const syncPermission = async () => {
+      if (syncing) return;
+      syncing = true;
+      try {
+        const registered = await reconcilePushRegistration();
+        if (active) setPushEnabled(registered);
+      } catch {
+        // Keep the saved token so a failed remote deactivation can be retried later.
+      } finally {syncing = false;}
+    };
+    void syncPermission();
+    const subscription = AppState.addEventListener('change', state => {if (state === 'active') void syncPermission();});
+    return () => {active = false; subscription.remove();};
+  }, [user]);
   useEffect(() => {if (!user) return; const timer = setInterval(() => {if (AppState.currentState === 'active') loadNotices(noticePage, noticeUnreadOnly).catch(() => {});}, 30000); return () => clearInterval(timer);}, [user, noticePage, noticeUnreadOnly, screen]);
   useEffect(() => {
     const openFromPush = (response: Notifications.NotificationResponse) => {

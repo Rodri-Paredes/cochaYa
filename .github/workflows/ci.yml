@@ -48,6 +48,7 @@ jobs:
           node --test mobile/test/photo-picker-options.test.cjs
           npm run test:notification-open --prefix mobile
           npm run test:notice-feed --prefix mobile
+          npm run test:push-permission --prefix mobile
           npm run test:admin-change-set --prefix mobile
           npm run typecheck --prefix mobile
       - name: Exportar Expo para iOS y Android

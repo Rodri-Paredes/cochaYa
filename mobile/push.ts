@@ -3,6 +3,9 @@ import {Platform} from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import * as Notifications from 'expo-notifications';
 import {request} from './api';
+const {reconcilePushPermission} = require('./pushPermission.cjs') as {
+ reconcilePushPermission: (options: {permissionGranted: boolean; token: string | null; deactivate: (token: string) => Promise<unknown>; clearToken: () => Promise<unknown>}) => Promise<boolean>;
+};
 
 Notifications.setNotificationHandler({
  handleNotification: async () => ({shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false}),
@@ -18,3 +21,14 @@ export async function enablePush(){
  return 'Dispositivo registrado para notificaciones';
 }
 export async function disablePush(){const token=await SecureStore.getItemAsync('pushToken');if(token){await request('/notifications/devices',{token},'DELETE');await SecureStore.deleteItemAsync('pushToken');}}
+
+export async function reconcilePushRegistration(){
+ const permission=await Notifications.getPermissionsAsync();
+ const token=await SecureStore.getItemAsync('pushToken');
+ return reconcilePushPermission({
+  permissionGranted:permission.granted||permission.status==='granted',
+  token,
+  deactivate:token=>request('/notifications/devices',{token},'DELETE'),
+  clearToken:()=>SecureStore.deleteItemAsync('pushToken'),
+ });
+}

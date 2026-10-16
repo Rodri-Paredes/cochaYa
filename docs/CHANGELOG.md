@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Sincronizar permisos push al volver a la app (CP-96)
+
+- Expo verifica el permiso del sistema al iniciar y cada vez que vuelve a primer plano. Si fue revocado, desactiva el token en el servidor y lo elimina del almacenamiento seguro tras confirmar; si la API falla, conserva el token para reintentar.
+- Cuatro pruebas cubren permiso vigente, revocación, error de red y dispositivo sin token. Las suites móviles, typecheck y exportación iOS/Android aprobaron. La revocación desde Ajustes aún requiere recorrido físico; la entrega push real sigue pendiente de credenciales APNs/FCM.
+
 ## 2026-10-16 — Aplazar la conversión de fotos hasta el envío (CP-95)
 
 - La selección en Expo ahora conserva la representación original (calidad 1, modo iOS `current`, sin Base64). La conversión a JPEG ocurre en el pipeline de envío; se aceptan fuentes HEIC/HEIF de iPhone y se mantiene el límite de 5 MB del adjunto.
