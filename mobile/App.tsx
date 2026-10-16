@@ -19,6 +19,14 @@ import {enablePush, disablePush, reconcilePushRegistration} from './push';
 import LocationMap from './LocationMap';
 import {isInCochabamba} from './cochabambaBounds';
 import {Action, Brand, C, Eyebrow, StatusPill, Surface} from './ui';
+const {submitConfirmedReport} = require('./reportSubmission.cjs') as {
+  submitConfirmedReport: (options: {
+    payload: {title: string; description: string; category: string; latitude: number; longitude: number; images: string[]; operationKey: string};
+    create: (payload: {title: string; description: string; category: string; latitude: number; longitude: number; images: string[]; operationKey: string}) => Promise<Report>;
+    onConfirmed: (report: Report) => void;
+    refresh?: (report: Report) => Promise<unknown>;
+  }) => Promise<Report>;
+};
 
 type HistoryEntry = {note: string; status: string; changedAt: string; evidence?: string[]; changedBy?: {name: string}};
 type Report = {_id: string; title: string; description: string; status: string; priority?: string; category?: string; categoryName?: string; createdAt?: string; assignedTeam?: {name: string; _id?: string}; assignedTo?: {name: string; _id?: string}; reportedBy?: {name: string}; latitude: number; longitude: number; images?: string[]; __v: number; history?: HistoryEntry[]};
@@ -330,10 +338,16 @@ export default function App() {
   const send = () => run(async () => {
     if (!confirmed || !photos.length || !validPoint() || title.trim().length < 10 || description.trim().length < 10) throw Error('Escribe un título y una descripción de al menos 10 caracteres cada uno, añade al menos una foto y confirma la ubicación.');
     const images = await encodePhotosForApi(photos);
-    const created = await request<Report>('/incidents', {title, description, category, latitude: Number(lat), longitude: Number(lng), images, operationKey});
-    if (typeof created?._id !== 'string' || !created._id) throw Error('No pudimos confirmar el registro. Conservamos el formulario; puedes consultar tus reportes antes de reintentar.');
-    setTitle(''); setDescription(''); setPhotos([]); setConfirmed(false); setOperationKey(`${Date.now()}-${Math.random()}`);
-    setSelected(created); await load().catch(() => {}); setReportSent(true);
+    const payload = {title, description, category, latitude: Number(lat), longitude: Number(lng), images, operationKey};
+    await submitConfirmedReport({
+      payload,
+      create: body => request<Report>('/incidents', body),
+      onConfirmed: created => {
+        setTitle(''); setDescription(''); setPhotos([]); setConfirmed(false); setOperationKey(`${Date.now()}-${Math.random()}`);
+        setSelected(created); setItems(current => [created, ...current.filter(item => item._id !== created._id)]); setReportSent(true);
+      },
+      refresh: () => load(),
+    });
   }, 'Enviando tu reporte');
   const resetReport = () => {
     setReportSent(false); setTitle(''); setDescription(''); setPhotos([]); setConfirmed(false);

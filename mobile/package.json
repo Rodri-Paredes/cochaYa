@@ -13,6 +13,7 @@
     "test:push-permission": "node --test test/push-permission.test.cjs",
     "test:admin-change-set": "node test/admin-change-set.test.cjs",
     "test:admin-period": "node test/admin-period.test.cjs",
+    "test:report-submission": "node test/report-submission.test.cjs",
     "typecheck": "tsc --noEmit",
     "build": "expo export --platform all"
   },

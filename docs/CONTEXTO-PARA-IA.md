@@ -2,7 +2,11 @@
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
-## Avance más reciente — CP-100 (16/10/2026)
+## Avance más reciente — CP-101 (16/10/2026)
+
+Expo libera el modal de envío y muestra éxito inmediatamente tras recibir un `_id` válido; actualizar listas/avisos queda en segundo plano y no demora la confirmación. Si falla el POST, vence el tiempo o la respuesta no contiene `_id`, no se vacía el borrador ni se cambia su clave; no hay reintento automático. Cuatro pruebas móviles pasaron: confirma por ID sin esperar la recarga, conserva datos/clave ante red caída o respuesta incompleta y reintenta explícitamente con la misma clave. Typecheck y exportaciones Expo iOS/Android aprobaron localmente; CI pendiente. Especificación: [reporte rápido, criterio 30](../specs/features/reporte-rapido.md); matriz: [CP-101](TEST-MATRIX.md). El tiempo de respuesta y el reintento real requieren teléfono/red.
+
+## Avance previo — CP-100 (16/10/2026)
 
 Administración Expo ya permite filtrar lista e indicadores por fecha desde/hasta con límites inclusivos en `America/La_Paz` (UTC−04:00). El período se mantiene al cambiar estado/página y se refleja en el resumen; entradas mal formadas, imposibles o invertidas se rechazan sin consulta ni reemplazo de resultados. Los campos quedan plegados debajo del resumen. Cliente 5/5, filtros API 3/3, typecheck y exportaciones iOS/Android pasaron localmente; GitHub Actions aprobó el workflow completo para CP-100: [ejecución](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38964351634). Especificación: [panel administrativo](../specs/features/panel-administrativo.md); matriz: [CP-100](TEST-MATRIX.md). Falta revisión física/táctil; aún no se marca completo. Próximo: revisar brechas de implementación documentadas y mantener tareas físicas/servicios externos como pendientes.
 

@@ -1,0 +1,72 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const {submitConfirmedReport, CONFIRMATION_ERROR} = require('../reportSubmission.cjs');
+
+test('confirma por _id y no espera a que se actualicen lista y avisos', async () => {
+  let confirmed;
+  let startRefresh;
+  const refreshing = new Promise(resolve => {startRefresh = resolve;});
+  const created = await submitConfirmedReport({
+    payload: {operationKey: 'stable-key'},
+    create: async payload => ({_id: 'incident-1', operationKey: payload.operationKey}),
+    onConfirmed: report => {confirmed = report._id;},
+    refresh: () => {startRefresh(); return new Promise(() => {});},
+  });
+
+  await refreshing;
+  assert.equal(created._id, 'incident-1');
+  assert.equal(confirmed, 'incident-1');
+});
+
+test('un fallo de red conserva el formulario y la clave y no inicia otra operación', async () => {
+  const payload = Object.freeze({title: 'Bache en avenida', operationKey: 'retry-same-key'});
+  let confirmations = 0;
+  let refreshes = 0;
+  const seenKeys = [];
+
+  await assert.rejects(submitConfirmedReport({
+    payload,
+    create: async body => {seenKeys.push(body.operationKey); throw new TypeError('Network request failed');},
+    onConfirmed: () => {confirmations += 1;},
+    refresh: () => {refreshes += 1;},
+  }), /Network request failed/);
+
+  assert.deepEqual(payload, {title: 'Bache en avenida', operationKey: 'retry-same-key'});
+  assert.deepEqual(seenKeys, ['retry-same-key']);
+  assert.equal(confirmations, 0);
+  assert.equal(refreshes, 0);
+});
+
+test('una respuesta sin identificador no confirma ni limpia el borrador', async () => {
+  const payload = Object.freeze({description: 'La calle está inundada', operationKey: 'uncertain-key'});
+  let confirmed = false;
+  await assert.rejects(submitConfirmedReport({
+    payload,
+    create: async () => ({title: 'La calle está inundada'}),
+    onConfirmed: () => {confirmed = true;},
+  }), error => error.message === CONFIRMATION_ERROR);
+  assert.deepEqual(payload, {description: 'La calle está inundada', operationKey: 'uncertain-key'});
+  assert.equal(confirmed, false);
+});
+
+test('el reintento explícito usa la misma clave y confirma una sola vez', async () => {
+  const payload = Object.freeze({title: 'Bache sobre la calle', operationKey: 'one-operation-key'});
+  const seenKeys = [];
+  let calls = 0;
+  let confirmations = 0;
+  const create = async body => {
+    seenKeys.push(body.operationKey);
+    calls += 1;
+    if (calls === 1) throw Object.assign(new Error('deadline'), {name: 'TimeoutError'});
+    return {_id: 'incident-after-retry'};
+  };
+  const attempt = () => submitConfirmedReport({payload, create, onConfirmed: () => {confirmations += 1;}});
+
+  await assert.rejects(attempt(), error => error.name === 'TimeoutError');
+  await attempt();
+
+  assert.deepEqual(seenKeys, ['one-operation-key', 'one-operation-key']);
+  assert.equal(confirmations, 1);
+});
