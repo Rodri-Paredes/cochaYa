@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 17962)
-Total output lines: 349
-
 # Contexto portable para continuar cochaYa!
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
@@ -145,7 +142,47 @@ Login y registro adoptaron la composición pública de la portada y los tokens g
 
 ## Auditoría de flujos — 13/10/2026
 
-Repetición de flujos 13/10: API integración 110/110; cierre 18/18; moderación ocho casos unitarios más un filtro; GridFS aprobado con 12 MB sintéticos. Firefox: CP-…1962 tokens truncated…` y `argparse`; `npm audit` aprobó con 0 vulnerabilidades. No se inspeccionó ni guardó la foto que motivó la corrección. No se midió precisión con un conjunto etiquetado: la clase `Sexy` puede bloquear fotos legítimas y aún pueden ocurrir falsos negativos. Antes del piloto falta evaluar ambos con un conjunto autorizado y confirmar la nueva API en Expo.
+Repetición de flujos 13/10: API integración 110/110; cierre 18/18; moderación ocho casos unitarios más un filtro; GridFS aprobado con 12 MB sintéticos. Firefox: CP-44 29 comprobaciones y 34 capturas en 17 rutas/roles a 1366/390 px, técnico 17/17 y administración 21/21, sin errores JavaScript. Web build, Expo typecheck y exportación iOS/Android aprobaron; exportar bundles no genera instaladores ni prueba teléfonos. `npm audit --prefix mobile` no pudo consultar el registro por fallo DNS; los 22 avisos previamente reportados siguen sin reevaluación.
+
+La prueba de cierre usa una base Mongo temporal y permite fotos sintéticas solo mediante `NODE_ENV=test`, `TEST_MEMORY_DB=true` y `IMAGE_MODERATION_TEST_ALLOW=true`. Producción/BD persistentes mantienen el análisis activo. Esta suite pasó 18/18; push solo usa transporte simulado, no APNs/FCM real. El test de persistencia local no se repitió por no haber una URI de prueba configurada.
+
+El flujo de reporte web ahora cuenta con prueba Firefox sobre build de producción y API sintética: siete comprobaciones de carga de categorías/envío, validación de datos, carrusel móvil, confirmación, rechazo y reintento; 390 px sin overflow y cero errores JS. Se corrigió el carrusel: la regla general del tema aplicaba `flex-wrap:wrap` a todos los contenedores flexibles del área autenticada. La regla móvil de “Categorías disponibles” ahora conserva una sola fila con desplazamiento horizontal. CP-51 web aprobada; cámara/galería, moderación real y envío en teléfono siguen pendientes.
+
+## Mis reportes: control de solicitudes — 13/10/2026
+
+La vista mantiene la última selección aunque una respuesta de detalle previa llegue tarde. El sondeo cada 30 segundos se omite con la pestaña oculta y descarta respuestas antiguas. Los enlaces con `?incident=` solo cargan detalles si la lista autorizada contiene ese ID. Un error de lista conserva la información anterior y ofrece reintento; el detalle anterior no se presenta como el registro recién seleccionado. Los tipos y etiquetas reutilizables están en `project/src/lib/incidentPresentation.ts`.
+
+Especificación: [Mis reportes](../specs/features/mis-reportes.md). CP-57 se verificó en Firefox con respuestas reordenadas, un ID fuera de lista y fallos/reintentos de lista y detalle; CP-44 quedó en 29 comprobaciones. Build y lint pasan. Sigue pendiente validar con cuentas reales y en dispositivo, junto con los puntos externos de CP-56.
+
+## Landing Expo alineada con web y servidor persistente — 13/10/2026
+
+La portada React Native comparte el mensaje principal, seis categorías, tres pasos y aviso académico de la web; conserva controles nativos y mapa Leaflet con área de Cochabamba. Los reportes personales no se listan en la portada pública: iniciar sesión lleva al panel con “Mis reportes” y “Nuevo”.
+
+CP-58: Metro después de reinicio con caché limpia sirve el bundle actual; la búsqueda del bundle confirmó titular, categorías, pasos y texto de acceso a reportes. `npm run typecheck --prefix mobile` y exportación Android/iOS aprobados. API y Metro responden por LAN `192.168.0.38`; QR/URI Expo Go `exp://192.168.0.38:8081`. Vite/API/MongoDB y Metro quedaron iniciados como procesos persistentes. Pendiente: el usuario debe reabrir el proyecto en Expo Go y revisar login, lista, creación y avance de un reporte; Firefox/browser no sustituye esa prueba física.
+
+## Paridad de tareas y perfil en Expo — 13/10/2026
+
+Se añadieron los filtros de estado y búsqueda por título/categoría a la bandeja técnica; las tareas muestran prioridad y el resumen “Asignadas/En atención” filtra mapa y lista. Cada incidencia mantiene su propio borrador de nota y hasta tres evidencias; los archivos se pueden retirar y un error de guardado conserva el borrador. “Avisos nuevos” abre la bandeja de avisos. El perfil ahora está en la navegación y permite cambiar nombre o contraseña, mostrando correo/rol solo lectura y preservando la sesión sin guardar contraseñas.
+
+Mis reportes en Expo también permite buscar por título/categoría y filtrar todos los estados; mapa y lista reflejan el mismo conjunto local. Especificaciones: [panel técnico](../specs/features/panel-tecnico.md), [perfil](../specs/features/perfil-cuenta.md), [Mis reportes](../specs/features/mis-reportes.md). CP-59/60/61/62: typecheck y exportación iOS/Android aprobados. API y web devolvieron HTTP 200; Metro informó `packager-status:running`. URI Expo Go actual `exp://192.168.0.38:8081`, válida mientras no cambie la Wi-Fi. Pendiente: interacción de filtros, cámara/galería, conservar borrador/reintentar tras fallo y guardar perfil con cuenta de prueba en teléfono. Los builds no sustituyen estas pruebas.
+
+## Varias fotos en reporte Expo — 13/10/2026
+
+El formulario ciudadano móvil ahora permite de una a tres fotos, en línea con la web y el contrato existente de la API: selección múltiple desde galería o captura por cámara, miniaturas horizontales, retirada individual y tope de 5 MB por archivo tras optimización. Envía todas las imágenes juntas y mantiene los campos/fotos si falla la solicitud. La especificación y CP-63 registran los criterios. `npm run typecheck --prefix mobile` y `npm run build --prefix mobile` pasaron; Expo exportó Android/iOS. Falta revisar el gesto y cámara/galería, peso real, envío y reintento en teléfono. No se ha afirmado una prueba física.
+
+## Error de carga al abrir fotos desde Expo — 13/10/2026
+
+El usuario confirmó que la corrección anterior no bastó: tras abrir cámara o galería, toda la app se trababa. No marcar CP-64 como aprobado; su matriz registra el fallo observado. Tras probar URI Base64 directamente (CP-65 anterior), se retiró Base64 del selector: la app conserva el URI local y usa la miniatura, y codifica cada archivo de forma secuencial al enviar. El límite sigue en 5 MB. Typecheck y exportación iOS/Android aprobaron. El usuario debe repetir cámara/galería, envío y reintento en iPhone para confirmar que el bloqueo quedó resuelto.
+
+Al intentar dejar API/web activas para la prueba de dispositivo, `docs/start-local.cjs` falló dos veces: MongoDB no pudo enlazar `127.0.0.1:27019` (`Address already in use`). No eliminar ni reutilizar archivos de base; resolver el conflicto de puerto/proceso antes de iniciar de nuevo. La prueba CP-65 en iPhone también espera que API/Metro estén disponibles.
+
+La instalación de `expo-file-system` reveló que `npm audit --prefix mobile` reporta 22 avisos (15 altos, 7 moderados) en Expo/React Native y herramientas transitivas. npm sugiere una actualización mayor que implica bajar Expo a 44; se conservó SDK 57 y no se aplicó ese downgrade. Triage de versiones compatibles quedó en el backlog de prioridad alta.
+
+## Moderación de imágenes — 13/10/2026
+
+La API analiza antes de guardar en GridFS tanto fotos ciudadanas como evidencias del técnico. `backend/lib/imageModeration.js` carga NSFWJS y TensorFlow.js localmente; Sharp decodifica PNG/JPEG/WebP. Bloquea categorías Porn/Hentai desde 0,70, rechaza predicciones dudosas de esas clases desde 0,45 y la clase `Sexy` desde 0,35. Los valores se configuran con `IMAGE_MODERATION_BLOCK_THRESHOLD`, `IMAGE_MODERATION_REVIEW_THRESHOLD` e `IMAGE_MODERATION_SEXY_THRESHOLD`. El contenido no se envía a terceros. Un rechazo devuelve 422 y fallo del modelo 503; ambos preceden a creación/actualización para evitar persistencia parcial.
+
+CP-66 actualizado: instalación limpia `npm ci` aprobada con Node 24; suite API 110 comprobaciones, incluidas solicitudes sintéticas para las clases existentes y `Sexy`, indisponibilidad, no creación del reporte y evidencia sin avance parcial. Las pruebas unitarias cubren nueve escenarios de moderación (más una de filtros), incluida la validación de cinco clases únicas y probabilidades dentro del rango permitido. El modelo real clasificó imágenes sintéticas PNG/JPEG/WebP. Se actualizaron overrides transitivos `tar`, `adm-zip` y `argparse`; `npm audit` aprobó con 0 vulnerabilidades. No se inspeccionó ni guardó la foto que motivó la corrección. No se midió precisión con un conjunto etiquetado: la clase `Sexy` puede bloquear fotos legítimas y aún pueden ocurrir falsos negativos. Antes del piloto falta evaluar ambos con un conjunto autorizado y confirmar la nueva API en Expo.
 
 ### Regresión reportada por el usuario — 13/10/2026
 
