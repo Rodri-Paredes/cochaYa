@@ -3,7 +3,7 @@
 ## 2026-10-16 — Reconocer servicios de demo ya activos (CP-91)
 
 - `docs/start-local.cjs` ahora verifica MongoDB por su directorio persistente y valida la identidad de la API y la web antes de reutilizar servicios. Espera readiness en lugar de una pausa fija, no crea duplicados y solo termina procesos iniciados por su propia ejecución. Un puerto ajeno se reporta sin detenerlo ni conectar la demo a esos datos.
-- Tres pruebas de los contratos del lanzador pasaron. La ejecución local reconoció y reutilizó MongoDB, API y Vite activos; web/API/Metro respondieron HTTP 200. No se probó la rama de arranque en frío porque ya había servicios activos. No se modificaron datos ni se cerraron servicios existentes.
+- Tres pruebas de los contratos del lanzador pasaron localmente y en GitHub Actions. La ejecución local reconoció y reutilizó MongoDB, API y Vite activos; web/API/Metro respondieron HTTP 200. No se probó la rama de arranque en frío porque ya había servicios activos. No se modificaron datos ni se cerraron servicios existentes.
 
 ## 2026-10-16 — Exportar Expo en el pipeline de integración (CP-90)
 
