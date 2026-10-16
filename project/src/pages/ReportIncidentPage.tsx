@@ -23,6 +23,7 @@ import { useLanguage } from '../context/LanguageContext';
 import SafeImage from '../components/common/SafeImage';
 import LocationPickerMap from '../components/common/LocationPickerMap';
 import { api } from '../lib/api';
+import { parseNearbyResults } from '../lib/nearbyResults';
 import { isOutcomeUnknown, markOutcomeUnknown } from '../lib/requestFailure.ts';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import OperationDialog from '../components/common/OperationDialog';
@@ -53,6 +54,10 @@ export default function ReportIncidentPage() {
   const fileInput = useRef<HTMLInputElement>(null);
   const [locationConfirmed, setLocationConfirmed] = useState(false);
   const [nearby, setNearby] = useState<{_id:string;title:string}[]>([]);
+  const [nearbyLoading, setNearbyLoading] = useState(false);
+  const [nearbySearched, setNearbySearched] = useState(false);
+  const [nearbyError, setNearbyError] = useState('');
+  const nearbyRequestId = useRef(0);
   const [operationKey, setOperationKey] = useState(() => crypto.randomUUID());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -64,6 +69,7 @@ export default function ReportIncidentPage() {
   const [categoriesLoading,setCategoriesLoading] = useState(true);
   const loadCategories = () => { setCategoriesLoading(true); api<{code:string;name:string;active:boolean}[]>('/catalogs/categories').then(items=>setCategories(items.filter(c=>c.active).map(c=>({id:c.code,label:c.name,description:'Mantenimiento de áreas públicas'})))).catch(e=>setError(e.message)).finally(()=>setCategoriesLoading(false)); };
   useEffect(loadCategories,[]);
+  useEffect(() => () => { nearbyRequestId.current += 1; }, []);
   const priorities = [
     { id: 'low', label: t('priority.low'), description: t('priority.low_desc'), color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
     { id: 'medium', label: t('priority.medium'), description: t('priority.medium_desc'), color: 'bg-blue-50 text-blue-700 border-blue-200' },
@@ -81,8 +87,35 @@ export default function ReportIncidentPage() {
       })); setImages(old=>[...old,...values]);
     } catch(e) { setError((e as Error).message); }
   };
-  const findNearby = async () => { setError(''); try { if (!selectedCategory) throw new Error('Selecciona una categoría'); setNearby(await api(`/incidents/nearby?latitude=${coordinates.lat}&longitude=${coordinates.lng}&category=${selectedCategory}&radius=30`)); } catch(e){setError((e as Error).message);} };
+  const invalidateNearby = () => {
+    nearbyRequestId.current += 1;
+    setNearby([]);
+    setNearbyLoading(false);
+    setNearbySearched(false);
+    setNearbyError('');
+  };
+  const findNearby = async () => {
+    const requestId = ++nearbyRequestId.current;
+    const criteria = {category: selectedCategory, ...coordinates};
+    setNearby([]);
+    setNearbySearched(false);
+    setNearbyLoading(true);
+    setNearbyError('');
+    try {
+      if (!criteria.category) throw new Error('Selecciona una categoría');
+      const query = new URLSearchParams({latitude: String(criteria.lat), longitude: String(criteria.lng), category: criteria.category, radius: '30'});
+      const results = parseNearbyResults(await api<unknown>(`/incidents/nearby?${query}`));
+      if (requestId !== nearbyRequestId.current) return;
+      setNearby(results);
+      setNearbySearched(true);
+    } catch(e) {
+      if (requestId === nearbyRequestId.current) setNearbyError((e as Error).message);
+    } finally {
+      if (requestId === nearbyRequestId.current) setNearbyLoading(false);
+    }
+  };
   const handleLocationPick = (lat: number, lng: number, address: string) => {
+    invalidateNearby();
     setLocationConfirmed(true);
     setCoordinates({ lat, lng });
     setLocation(address);
@@ -126,6 +159,7 @@ export default function ReportIncidentPage() {
     setError('');
     setReportOutcomeUnknown(false);
     setLocationConfirmed(false);
+    invalidateNearby();
   };
 
   return (
@@ -159,7 +193,7 @@ export default function ReportIncidentPage() {
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     aria-pressed={selectedCategory === category.id}
-                    onClick={() => setSelectedCategory(category.id)}
+                    onClick={() => { invalidateNearby(); setSelectedCategory(category.id); }}
                     className={cn(
                       'relative w-[82%] max-w-[270px] shrink-0 snap-start overflow-hidden rounded-2xl border-2 p-4 text-left transition-all sm:w-auto sm:max-w-none sm:shrink sm:snap-align-none',
                       selectedCategory === category.id
@@ -361,9 +395,11 @@ export default function ReportIncidentPage() {
               </div>
             </div>
 
-            <Button onClick={findNearby} variant="outline">Consultar coincidencias a 30 m</Button>
-            <p className="text-xs">{nearby.length} coincidencias consultadas. La administración decide duplicidad.</p>
-            {nearby.map(i=><p key={i._id}>{i.title}</p>)}
+            <Button onClick={findNearby} variant="outline" disabled={nearbyLoading}>{nearbyLoading ? 'Consultando coincidencias…' : 'Consultar coincidencias a 30 m'}</Button>
+            {nearbyLoading && <p className="text-xs text-slate-600" role="status">Buscando reportes para la categoría y ubicación actuales.</p>}
+            {nearbyError && <p className="text-xs text-red-700" role="alert">{nearbyError}</p>}
+            {nearbySearched && !nearbyLoading && <p className="text-xs">{nearby.length} coincidencias consultadas. La administración decide duplicidad.</p>}
+            {nearbySearched && nearby.map(i=><p key={i._id}>{i.title}</p>)}
             {/* Tips card */}
             <div className="bg-blue-50/70 border border-blue-200 rounded-2xl p-5">
               <div className="flex gap-3">

@@ -13,6 +13,7 @@
     "test:push-permission": "node --test test/push-permission.test.cjs",
     "test:admin-change-set": "node test/admin-change-set.test.cjs",
     "test:admin-period": "node test/admin-period.test.cjs",
+    "test:nearby-search": "node test/nearby-search.test.cjs",
     "test:report-submission": "node test/report-submission.test.cjs",
     "test:submission-status": "node test/submission-status.test.cjs",
     "typecheck": "tsc --noEmit",

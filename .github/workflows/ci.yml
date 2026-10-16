@@ -39,6 +39,7 @@ jobs:
           npm run test:notice-feed --prefix project
           npm run test:notice-opening --prefix project
           npm run test:request-failure --prefix project
+          npm run test:nearby-results --prefix project
           npm run lint --prefix project
           npm run build --prefix project
       - name: Comprobar tipos móviles
@@ -53,6 +54,7 @@ jobs:
           npm run test:push-permission --prefix mobile
           npm run test:admin-change-set --prefix mobile
           npm run test:admin-period --prefix mobile
+          npm run test:nearby-search --prefix mobile
           npm run test:report-submission --prefix mobile
           npm run test:submission-status --prefix mobile
           npm run typecheck --prefix mobile

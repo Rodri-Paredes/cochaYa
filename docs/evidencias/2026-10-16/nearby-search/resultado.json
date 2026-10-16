@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-16T22:34:50.245Z",
+  "environment": "Build web de producción servido por Vite Preview con API sintética; no prueba teléfono ni clasificador real.",
+  "browser": "149.0",
+  "checks": [
+    "Carga de categorías muestra modal de espera",
+    "Cambiar categoría limpia coincidencias y descarta una respuesta anterior tardía",
+    "Cambiar categoría también limpia resultados ya consultados",
+    "Cambiar punto limpia coincidencias y descarta la respuesta de coordenadas anteriores",
+    "Validación detiene el envío si faltan título, descripción o foto",
+    "Carrusel de categorías funciona a 390 px sin overflow de pantalla",
+    "Envío muestra modal y bloquea doble envío",
+    "Confirmación oculta el ID y la API recibe categoría y foto",
+    "Respuesta 2xx sin código no confirma y conserva formulario, foto y clave",
+    "Sin coincidencia conserva formulario y consulta la misma clave",
+    "Coincidencia por clave confirma el guardado sin mostrar ID interno",
+    "Rechazo cierra la carga y conserva texto/foto para reintentar",
+    "Reintento exitoso sin excepciones JavaScript"
+  ],
+  "submissions": 4,
+  "statusChecks": 2,
+  "errors": []
+}

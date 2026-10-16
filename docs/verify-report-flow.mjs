@@ -1,17 +1,21 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {createServer as createTcpServer} from 'node:net';
 import {spawn} from 'node:child_process';
 import {mkdir, mkdtemp, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const reservePort=()=>new Promise(resolve=>{const server=createTcpServer();server.listen(0,'127.0.0.1',()=>{const port=server.address().port;server.close(()=>resolve(port));});});
+const [fixturePort,webPort,debugPort]=await Promise.all([reservePort(),reservePort(),reservePort()]);
 const profile=await mkdtemp(join(tmpdir(),'cochaya-report-flow-'));
-const web='http://127.0.0.1:5186';
+const web=`http://127.0.0.1:${webPort}`;
 const categories=[['potholes','Baches'],['street_lights','Alumbrado público'],['garbage','Residuos'],['green_areas','Áreas verdes'],['sidewalks','Acera'],['drainage','Drenaje']].map(([code,name])=>({code,name,active:true}));
-let holdCategories=true,releaseCategories,holdSubmit=false,releaseSubmit,submitMode='ok',statusMode='not-found';
+let holdCategories=true,releaseCategories,holdSubmit=false,releaseSubmit,holdNextNearby=false,releaseHeldNearby,malformedNearbyNext=false,submitMode='ok',statusMode='not-found';
 const submissions=[];
 const statusChecks=[];
+const nearbyQueries=[];
 const fixtureApi=createServer(async(req,res)=>{
   res.setHeader('Access-Control-Allow-Origin','*');
   res.setHeader('Access-Control-Allow-Headers','Content-Type,Authorization');
@@ -31,7 +35,13 @@ const fixtureApi=createServer(async(req,res)=>{
     return respond({message:'Todavía no encontramos un reporte confirmado para este envío. Puedes comprobarlo otra vez o reintentar con el mismo formulario.'},404);
   }
   if(path==='/notifications')return respond({items:[],total:0,unread:0,page:1,limit:30});
-  if(path==='/incidents/nearby')return respond([]);
+  if(path==='/incidents/nearby'){
+    const query=new URL(req.url,'http://127.0.0.1:5187').searchParams,category=query.get('category');
+    const latitude=query.get('latitude'),longitude=query.get('longitude');nearbyQueries.push({category,latitude,longitude});
+    if(holdNextNearby){holdNextNearby=false;await new Promise(resolve=>releaseHeldNearby=resolve);}
+    if(malformedNearbyNext){malformedNearbyNext=false;return respond({items:[]});}
+    return respond([{_id:`nearby-${category}-${latitude}-${longitude}`,title:`Coincidencia ${category} (${latitude}, ${longitude})`}]);
+  }
   if(path==='/incidents'&&req.method==='POST'){
     let body='';for await(const chunk of req)body+=chunk;
     const record=JSON.parse(body);submissions.push(record);
@@ -43,16 +53,16 @@ const fixtureApi=createServer(async(req,res)=>{
   if(path==='/incidents')return respond([]);
   return respond({message:'Ruta sintética no configurada',path},404);
 });
-await new Promise(resolve=>fixtureApi.listen(5187,'127.0.0.1',resolve));
+await new Promise(resolve=>fixtureApi.listen(fixturePort,'127.0.0.1',resolve));
 let ws,vite,firefox;
 try{
-  const build=spawn('npm',['run','build'],{cwd:'project',stdio:'inherit',env:{...process.env,VITE_API_URL:'http://127.0.0.1:5187/api'}});
+  const build=spawn('npm',['run','build'],{cwd:'project',stdio:'inherit',env:{...process.env,VITE_API_URL:`http://127.0.0.1:${fixturePort}/api`}});
   const buildCode=await new Promise((resolve,reject)=>{build.once('error',reject);build.once('exit',resolve);});
   assert.equal(buildCode,0,'No se pudo compilar la web con la API sintética');
-  vite=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','5186','--strictPort'],{cwd:'project',stdio:'inherit'});
-  firefox=spawn('firefox',['--headless','--no-remote','--profile',profile,'--remote-debugging-port','9236'],{stdio:'ignore'});
+  vite=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port',String(webPort),'--strictPort'],{cwd:'project',stdio:'inherit'});
+  firefox=spawn('firefox',['--headless','--no-remote','--profile',profile,'--remote-debugging-port',String(debugPort)],{stdio:'ignore'});
   for(let n=0;n<150;n++){try{if((await fetch(web)).ok)break;}catch{}await wait(100);}
-  for(let n=0;n<150;n++){try{ws=new WebSocket('ws://127.0.0.1:9236/session');await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});break;}catch{await wait(100);}}
+  for(let n=0;n<150;n++){try{ws=new WebSocket(`ws://127.0.0.1:${debugPort}/session`);await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});break;}catch{await wait(100);}}
   assert.equal(ws?.readyState,1,'Firefox BiDi no inició');
   let seq=0;const pending=new Map(),errors=[];
   ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);}if(m.method==='log.entryAdded'&&m.params.type==='javascript'&&m.params.level==='error')errors.push(m.params.text);};
@@ -77,6 +87,39 @@ try{
   await until(`document.querySelector('[role="group"][aria-label="Categorías disponibles"] button')?.textContent.includes('Baches')`);
   await evaluate(`document.querySelector('[role="group"][aria-label="Categorías disponibles"] button').click()`);
   await click('Confirmar ubicación');
+  holdNextNearby=true;await click('Consultar coincidencias a 30 m');await until(has('Buscando reportes para la categoría y ubicación actuales.'));
+  for(let n=0;n<50&&!releaseHeldNearby;n++)await wait(20);
+  assert.equal(typeof releaseHeldNearby,'function','La API sintética debe retener la búsqueda anterior');
+  await evaluate(`document.querySelector('[role="group"][aria-label="Categorías disponibles"] button:nth-child(2)').click()`);
+  assert.equal(await evaluate(`document.body.innerText.includes('Coincidencia potholes')`),false,'Cambiar categoría debe borrar inmediatamente resultados anteriores');
+  await click('Consultar coincidencias a 30 m');await until(has('Coincidencia street_lights'));
+  releaseHeldNearby();await wait(250);
+  assert.equal(await evaluate(`document.body.innerText.includes('Coincidencia potholes')`),false,'Una respuesta vieja no debe reemplazar los resultados actuales');
+  check('Cambiar categoría limpia coincidencias y descarta una respuesta anterior tardía');
+  await evaluate(`document.querySelector('[role="group"][aria-label="Categorías disponibles"] button').click()`);
+  assert.equal(await evaluate(`document.body.innerText.includes('Coincidencia street_lights')`),false,'Cambiar otra vez categoría debe limpiar la lista visible');
+  check('Cambiar categoría también limpia resultados ya consultados');
+  holdNextNearby=true;await click('Consultar coincidencias a 30 m');
+  for(let n=0;n<50&&!releaseHeldNearby;n++)await wait(20);
+  const oldLocationQuery=nearbyQueries.at(-1);assert.equal(typeof releaseHeldNearby,'function','La consulta anterior a mover el punto debe quedar retenida');
+  await evaluate(`(()=>{const map=document.querySelector('.leaflet-container'),r=map.getBoundingClientRect();map.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width*.72,clientY:r.top+r.height*.42,view:window}));})()`);
+  await click('Confirmar ubicación');
+  await click('Consultar coincidencias a 30 m');
+  await until(`document.body.innerText.includes('Coincidencia potholes (')`);
+  const currentLocationQuery=nearbyQueries.at(-1);
+  assert.notEqual(currentLocationQuery.latitude,oldLocationQuery.latitude,'La selección nueva debe usar otra latitud');
+  assert.notEqual(currentLocationQuery.longitude,oldLocationQuery.longitude,'La selección nueva debe usar otra longitud');
+  const currentLocationTitle=`Coincidencia potholes (${currentLocationQuery.latitude}, ${currentLocationQuery.longitude})`;
+  const oldLocationTitle=`Coincidencia potholes (${oldLocationQuery.latitude}, ${oldLocationQuery.longitude})`;
+  releaseHeldNearby();await wait(250);
+  assert.equal(await evaluate(`document.body.innerText.includes(${JSON.stringify(currentLocationTitle)})`),true,'La respuesta con el punto actual debe seguir visible');
+  assert.equal(await evaluate(`document.body.innerText.includes(${JSON.stringify(oldLocationTitle)})`),false,'La respuesta del punto anterior debe descartarse');
+  check('Cambiar punto limpia coincidencias y descarta la respuesta de coordenadas anteriores');
+  malformedNearbyNext=true;await click('Consultar coincidencias a 30 m');await until(has('La respuesta de reportes cercanos no es válida. Vuelve a consultar.'));
+  assert.equal(await evaluate(`document.body.innerText.includes(${JSON.stringify(currentLocationTitle)})`),false,'Una respuesta 2xx malformada no debe conservar como actual la lista anterior');
+  await click('Consultar coincidencias a 30 m');await until(has('Coincidencia potholes ('));
+  assert.equal(await evaluate(`document.body.innerText.includes('La respuesta de reportes cercanos no es válida.')`),false,'La nueva consulta válida debe recuperar la pantalla sin el error anterior');
+  check('Una respuesta 2xx malformada falla de forma recuperable y una nueva consulta funciona');
   await click('Enviar Reporte');
   await until(has('al menos 10 caracteres'));
   assert.equal(submissions.length,0);check('Validación detiene el envío si faltan título, descripción o foto');
@@ -133,7 +176,7 @@ try{
   check('Rechazo cierra la carga y conserva texto/foto para reintentar');
   submitMode='ok';await click('Enviar Reporte');await until(has('Reporte recibido'));assert.equal(submissions.at(-1).operationKey,retryAfterRejectionKey);
   assert.deepEqual(errors,[]);check('Reintento exitoso sin excepciones JavaScript');
-  const out='docs/evidencias/2026-10-16/report-flow';await mkdir(out,{recursive:true});
+  const out='docs/evidencias/2026-10-16/nearby-contract';await mkdir(out,{recursive:true});
   await writeFile(out+'/resultado.json',JSON.stringify({at:new Date().toISOString(),environment:'Build web de producción servido por Vite Preview con API sintética; no prueba teléfono ni clasificador real.',browser:session.capabilities.browserVersion,checks,submissions:submissions.length,statusChecks:statusChecks.length,errors},null,2));
   await bidi('session.end');
 }finally{ws?.close();fixtureApi.close();vite?.kill();firefox?.kill();await wait(500);await rm(profile,{recursive:true,force:true});}
