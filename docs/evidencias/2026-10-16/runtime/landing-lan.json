@@ -1,0 +1,34 @@
+{
+  "checkedAtUtc": "2026-10-16T23:05:13Z",
+  "scope": "Live local demo readiness; no authenticated data or records were changed.",
+  "web": {
+    "url": "http://192.168.0.38:5178/",
+    "httpStatus": 200,
+    "pageTitle": "cochaYa! · Reportes ciudadanos de Cochabamba",
+    "visibleDemoMarkers": 4,
+    "browserConsoleErrors": 0
+  },
+  "publicMapApi": {
+    "url": "http://192.168.0.38:5004/api/incidents/public-map",
+    "httpStatus": 200,
+    "itemCount": 4,
+    "fieldKeys": [
+      "id",
+      "title",
+      "category",
+      "categoryName",
+      "status",
+      "latitude",
+      "longitude"
+    ],
+    "unexpectedFields": false,
+    "allCoordinatesWithinConfiguredDemoCoverage": true
+  },
+  "expo": {
+    "metroStatusHttp": 200,
+    "runtimeVersion": "exposdk:57.0.0",
+    "apiBaseInProcessEnvironment": "http://192.168.0.38:5004/api",
+    "deepLink": "exp://192.168.0.38:8081",
+    "physicalDeviceConnectionVerified": false
+  }
+}

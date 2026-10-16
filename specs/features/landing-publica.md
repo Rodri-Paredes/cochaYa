@@ -30,3 +30,7 @@ CP-54: ocho comprobaciones aprobadas con Firefox 149, cuatro marcadores sintéti
 Expo adopta el titular y explicación de la web, seis categorías, los tres pasos y la declaración de proyecto académico. Mantiene el mapa Leaflet nativo y sus acciones adaptadas a móvil. Las listas y acciones privadas de reportes siguen detrás del acceso autenticado.
 
 CP-58: typecheck y exportación de Android/iOS aprobados; el bundle servido por Metro se inspeccionó y contiene el nuevo titular, categorías y pasos, sin la frase anterior. El endpoint de Metro y la API responden por LAN. La inspección visual y el flujo tras iniciar sesión aún requieren confirmación en el iPhone.
+
+## Comprobación del entorno activo — 16/10/2026 (CP-109)
+
+La portada web respondió HTTP 200 tanto por loopback como por la IP LAN actual `192.168.0.38`; Firefox integrado mostró cuatro marcadores sintéticos y cero errores JavaScript. La API pública devolvió HTTP 200 y exactamente cuatro elementos con los siete campos permitidos, sin datos inesperados y dentro de la cobertura configurada. Metro respondió HTTP 200, ejecuta SDK 57 y su proceso apunta a la API LAN actual. [Resultado](../../docs/evidencias/2026-10-16/runtime/landing-lan.json). Esto confirma que la demo está disponible desde el equipo y lista para conectar; no confirma una conexión desde un teléfono ni la finalización de flujos físicos.

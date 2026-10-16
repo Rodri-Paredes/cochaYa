@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Comprobar disponibilidad actual de la demo (CP-109)
+
+- Web y API responden por la LAN actual; el mapa público entrega cuatro marcadores sintéticos y solo los siete campos permitidos. La portada mostró cero errores JavaScript.
+- Metro está activo con SDK 57 y referencia la API de la misma LAN. La prueba confirma preparación del entorno local, no conexión del teléfono. [Evidencia](evidencias/2026-10-16/runtime/landing-lan.json).
+
 ## 2026-10-16 — Validar la respuesta de reportes cercanos (CP-108)
 
 - Web y Expo validan que la API devuelva una lista de reportes con identificador y título antes de mostrar coincidencias. Un 2xx vacío/ilegible da un error recuperable; los resultados anteriores se limpian y el usuario puede consultar de nuevo sin romper la pantalla.

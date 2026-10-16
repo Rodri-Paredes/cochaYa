@@ -2,6 +2,10 @@
 
 **Actualizado:** 2026-10-16. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
+## Verificación de entorno activo — CP-109 (16/10/2026)
+
+Se reutilizaron los servicios cochaYa! existentes; MongoDB/API/web no fueron reemplazados. La portada web por LAN devolvió HTTP 200, mostró los cuatro puntos sintéticos y no registró errores JavaScript. La API de mapa público devolvió HTTP 200, cuatro elementos con los siete campos permitidos y coordenadas dentro de la cobertura de demostración. Metro respondió HTTP 200 con SDK 57 y su proceso usa `http://192.168.0.38:5004/api`; URI Expo Go actual: `exp://192.168.0.38:8081`. La URI y disponibilidad de LAN se comprobaron desde este equipo; no se afirma que un teléfono haya conectado. [Evidencia](evidencias/2026-10-16/runtime/landing-lan.json). Próximo: recorrido físico de ciudadano/técnico/administración en iPhone y Android, especialmente selección de cámara/galería y envío.
+
 ## Avance más reciente — CP-108 (16/10/2026)
 
 La consulta de reportes cercanos ahora valida respuestas 2xx en web y Expo antes de usarlas. Deben ser un arreglo y cada elemento requiere `_id` y `title` no vacíos; solo esos dos campos llegan a la vista. Una respuesta inválida muestra error recuperable, no registra cero coincidencias ni rompe React; se limpia la lista anterior y una consulta válida posterior recupera la vista. Firefox 149 pasó 14/14 comprobaciones del formulario con API sintética, incluidas respuesta malformada y reintento, cero errores JS. Parser web 2/2, controlador Expo 7/7, typecheck web/móvil, build web y exportaciones Expo iOS/Android aprobados. GitHub Actions completo pasó para el commit `dcae184` (run [38978300552](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38978300552)). [Evidencia](evidencias/2026-10-16/nearby-contract/resultado.json). El dispositivo sigue pendiente junto a CP-107.
