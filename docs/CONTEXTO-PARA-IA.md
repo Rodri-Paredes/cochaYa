@@ -4,7 +4,7 @@
 
 ## Avance más reciente — CP-92 (16/10/2026)
 
-La API rechaza archivos animados y fotos cuya decodificación excedería 100 megapíxeles antes de guardar fotos o actualizar el historial. Sharp inspecciona `pages` y decodifica con un límite explícito; los casos no admitidos devuelven 422 recuperable. Pasaron 13 pruebas de moderación, toda la suite unitaria backend e integración 115/115 con Mongo temporal; los casos sintéticos verificaron que no queda reporte ni avance parcial. No se usó la imagen privada del usuario ni se evaluó la precisión real. El próximo trabajo funcional es continuar cerrando criterios RF/RNF implementables; la precisión visual, el recorrido físico y las dependencias externas siguen pendientes para su fase final.
+La API rechaza archivos animados y fotos cuya decodificación excedería 100 megapíxeles antes de guardar fotos o actualizar el historial. Sharp inspecciona `pages` y decodifica con un límite explícito; los casos no admitidos devuelven 422 recuperable. Pasaron 13 pruebas de moderación, toda la suite unitaria backend e integración 115/115 con Mongo temporal. GitHub Actions aprobó instalación limpia, pruebas, build web, typecheck y exportaciones Expo en iOS/Android para el commit CP-92 ([ejecución](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38954066082)). Los casos sintéticos verificaron que no queda reporte ni avance parcial. No se usó la imagen privada del usuario ni se evaluó la precisión real. El próximo trabajo funcional es continuar cerrando criterios RF/RNF implementables; la precisión visual, el recorrido físico y las dependencias externas siguen pendientes para su fase final.
 
 ## Objetivo y decisiones del usuario
 

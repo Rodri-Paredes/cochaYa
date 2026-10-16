@@ -3,7 +3,7 @@
 ## 2026-10-16 — Rechazar imágenes animadas y dimensiones extremas (CP-92)
 
 - La API inspecciona los metadatos antes de cargar el clasificador, rechaza archivos animados o mayores de 100 megapíxeles y aplica el mismo límite al decodificador. Una imagen no admitida recibe un error recuperable 422 antes de GridFS o del historial; las fotos válidas siguen pasando por moderación.
-- Pasaron 13 pruebas unitarias de moderación, la suite unitaria backend y la integración API completa (115/115) con Mongo temporal. El modo sintético de integración confirmó rechazo sin guardar reportes ni avances parciales. No se usó la foto privada del usuario ni se midió precisión; esa evaluación necesita un conjunto autorizado.
+- Pasaron 13 pruebas unitarias de moderación, la suite unitaria backend y la integración API completa (115/115) con Mongo temporal. GitHub Actions también aprobó la instalación limpia, pruebas, build web, typecheck y exportaciones Expo para iOS/Android en el commit CP-92. El modo sintético confirmó rechazo sin guardar reportes ni avances parciales. No se usó la foto privada del usuario ni se midió precisión; esa evaluación necesita un conjunto autorizado.
 
 ## 2026-10-16 — Reconocer servicios de demo ya activos (CP-91)
 
