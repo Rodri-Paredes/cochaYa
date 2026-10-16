@@ -4,7 +4,7 @@
 
 ## Avance más reciente — CP-100 (16/10/2026)
 
-Administración Expo ya permite filtrar lista e indicadores por fecha desde/hasta con límites inclusivos en `America/La_Paz` (UTC−04:00). El período se mantiene al cambiar estado/página y se refleja en el resumen; entradas mal formadas, imposibles o invertidas se rechazan sin consulta ni reemplazo de resultados. Los campos quedan plegados debajo del resumen. Cliente 5/5, prueba de filtros API 3/3, typecheck y exportaciones iOS/Android pasaron localmente. Especificación: [panel administrativo](../specs/features/panel-administrativo.md); matriz: [CP-100](TEST-MATRIX.md). Falta CI y revisión física/táctil; aún no se marca completo. Próximo: completar brechas de implementación documentadas y mantener tareas físicas/servicios externos como pendientes.
+Administración Expo ya permite filtrar lista e indicadores por fecha desde/hasta con límites inclusivos en `America/La_Paz` (UTC−04:00). El período se mantiene al cambiar estado/página y se refleja en el resumen; entradas mal formadas, imposibles o invertidas se rechazan sin consulta ni reemplazo de resultados. Los campos quedan plegados debajo del resumen. Cliente 5/5, filtros API 3/3, typecheck y exportaciones iOS/Android pasaron localmente; GitHub Actions aprobó el workflow completo para CP-100: [ejecución](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38964351634). Especificación: [panel administrativo](../specs/features/panel-administrativo.md); matriz: [CP-100](TEST-MATRIX.md). Falta revisión física/táctil; aún no se marca completo. Próximo: revisar brechas de implementación documentadas y mantener tareas físicas/servicios externos como pendientes.
 
 ## Avance más reciente — CP-99 (16/10/2026)
 

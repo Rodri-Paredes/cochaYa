@@ -3,7 +3,7 @@
 ## 2026-10-16 — Filtros de período para administración Expo (CP-100)
 
 - La bandeja y sus indicadores aplican el mismo rango inclusivo en la hora de Cochabamba. El período queda visible y se conserva entre estados y páginas; fechas inválidas no consultan ni sustituyen resultados.
-- La interfaz ubica los campos en una sección plegable; cinco pruebas de rango/consulta móvil, tres de fechas en API, typecheck y exportaciones Expo iOS/Android pasaron localmente. Prueba táctil en teléfono y CI pendientes.
+- La interfaz ubica los campos en una sección plegable; cinco pruebas de rango/consulta móvil, tres de fechas en API, typecheck y exportaciones Expo iOS/Android pasaron localmente. GitHub Actions pasó todas las etapas ([CI CP-100](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38964351634)); prueba táctil en teléfono pendiente.
 
 ## 2026-10-16 — Verificar arranque local aislado (CP-99)
 

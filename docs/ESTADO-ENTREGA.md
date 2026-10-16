@@ -18,7 +18,7 @@ Actualización CP-98 (16/10): se probó el programador real contra Mongo tempora
 
 Actualización CP-99 (16/10): el lanzador inició MongoDB, API y web desde cero en carpetas/puertos temporales, validó HTTP y permisos privados, endureció el `.local` de prueba, rechazó rutas personalizadas abiertas o simbólicas sin modificar destinos, cerró solo sus hijos con SIGTERM y mantuvo intacto un servicio ajeno. Pruebas locales 5/5; no se tocó la demo activa. GitHub Actions pasó todas las etapas: [CI CP-99](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38963014055).
 
-Actualización CP-100 (16/10): la administración Expo filtra la bandeja e indicadores por fechas locales inclusivas, mantiene el período al paginar/cambiar estado y rechaza entradas inválidas sin consulta. Cliente 5/5, filtros API 3/3, typecheck y exportaciones iOS/Android pasaron; falta recorrido táctil y CI.
+Actualización CP-100 (16/10): la administración Expo filtra la bandeja e indicadores por fechas locales inclusivas, mantiene el período al paginar/cambiar estado y rechaza entradas inválidas sin consulta. Cliente 5/5, filtros API 3/3, typecheck y exportaciones iOS/Android pasaron; GitHub Actions completó exitosamente todas las etapas ([CI CP-100](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38964351634)). Falta recorrido táctil.
 
 ## Actualización de software — 13/10/2026
 
