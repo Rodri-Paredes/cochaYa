@@ -1,11 +1,19 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {encodeWithProfiles, removeUriUnlessSource, resizeDimensions, withTimeout} = require('../imageUploadPipeline.cjs');
+const {encodeWithProfiles, removeUriUnlessSource, resolveSupportedSourceMime, resizeDimensions, withTimeout} = require('../imageUploadPipeline.cjs');
 
 test('redimensiona sin deformar y no aumenta fotos pequeñas', () => {
   assert.deepEqual(resizeDimensions(4000, 3000, 1600), {width: 1600, height: 1200});
   assert.deepEqual(resizeDimensions(3000, 4000, 1600), {width: 1200, height: 1600});
   assert.equal(resizeDimensions(800, 600, 1600), undefined);
+});
+
+test('acepta fotos HEIC de iPhone para conversión local y rechaza formatos no admitidos', () => {
+  assert.equal(resolveSupportedSourceMime('image/heic', '.heic'), 'image/heic');
+  assert.equal(resolveSupportedSourceMime('image/heif', '.heif'), 'image/heif');
+  assert.equal(resolveSupportedSourceMime('application/octet-stream', '.heic'), 'image/heic');
+  assert.equal(resolveSupportedSourceMime('image/jpg', '.jpg'), 'image/jpeg');
+  assert.equal(resolveSupportedSourceMime('image/gif', '.gif'), null);
 });
 
 test('usa el primer perfil suficiente y elimina el temporal al terminar', async () => {

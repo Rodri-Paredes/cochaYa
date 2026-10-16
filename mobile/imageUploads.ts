@@ -4,11 +4,10 @@ import {Image} from 'react-native';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const FILE_READ_TIMEOUT_MS = 30_000;
-const SUPPORTED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 type ResizeSize = {width: number; height: number};
 type ImageProfile = {maxSide: number; compress: number; resize?: ResizeSize};
-const {encodeWithProfiles, removeUriUnlessSource, withTimeout} = require('./imageUploadPipeline.cjs') as {
+const {encodeWithProfiles, removeUriUnlessSource, resolveSupportedSourceMime, withTimeout} = require('./imageUploadPipeline.cjs') as {
   encodeWithProfiles: (options: {
     uri: string;
     dimensions: {width: number; height: number};
@@ -17,6 +16,7 @@ const {encodeWithProfiles, removeUriUnlessSource, withTimeout} = require('./imag
     remove: (uri: string) => void;
   }) => Promise<string>;
   removeUriUnlessSource: (uri: string | undefined, sourceUri: string, remove: (uri: string) => void) => void;
+  resolveSupportedSourceMime: (mime: string, extension: string) => string | null;
   withTimeout: <T>(operation: Promise<T>, timeoutMs: number, timeoutMessage: string, onLateResolve?: (value: T) => void) => Promise<T>;
 };
 
@@ -45,11 +45,7 @@ export async function encodePhotoForApi(uri: string): Promise<string> {
   if (!file.exists || !file.size) throw new Error('No se pudo abrir el archivo de la foto. Si está en iCloud, descárgala al teléfono y vuelve a seleccionarla.');
   if (file.size > MAX_IMAGE_BYTES) throw new Error('La imagen supera 5 MB. Elige una foto más ligera.');
 
-  const extension = file.extension.toLowerCase();
-  const extensionType = extension === '.png' ? 'image/png' : extension === '.webp' ? 'image/webp' : 'image/jpeg';
-  const mime = file.type.toLowerCase() || extensionType;
-  const normalizedMime = mime === 'image/jpg' ? 'image/jpeg' : mime;
-  if (!SUPPORTED_TYPES.has(normalizedMime)) throw new Error('Usa una foto JPG, PNG o WebP.');
+  if (!resolveSupportedSourceMime(file.type, file.extension)) throw new Error('Usa una foto JPG, PNG, WebP o HEIC.');
 
   try {
     const dimensions = await imageDimensions(uri);

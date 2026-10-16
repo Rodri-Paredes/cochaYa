@@ -51,6 +51,7 @@ const {clampNoticePage, parseNoticeFeed} = require('./noticeFeed.cjs') as {
   parseNoticeFeed: (value: unknown) => {items: Notice[]; total: number; unread: number; page: number; limit: number};
 };
 const {createPhotoPickerGate} = require('./photoPickerGate.cjs') as {createPhotoPickerGate: () => (operation: () => Promise<void>) => Promise<boolean>};
+const {createPhotoPickerOptions} = require('./photoPickerOptions.cjs') as {createPhotoPickerOptions: (mode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode) => ImagePicker.ImagePickerOptions};
 const statusLabel: Record<string, string> = {pending: 'Recibido', in_progress: 'En proceso', resolved: 'Finalizado por técnico', closed: 'Cierre validado', rejected: 'Rechazado', duplicate: 'Duplicado'};
 const priorityLabel: Record<string, string> = {low: 'Baja', medium: 'Media', high: 'Alta', critical: 'Crítica'};
 const localDate = (value?: string) => value ? new Date(value).toLocaleDateString('es-BO', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/La_Paz'}) : '';
@@ -251,7 +252,7 @@ export default function App() {
     if (camera && (await ImagePicker.requestCameraPermissionsAsync()).status !== 'granted') throw Error('Permiso de cámara denegado. Puedes elegir una foto de la galería.');
     const currentCount = target === 'report' ? photos.length : taskDraft.evidence.length;
     if (currentCount >= 3) throw Error('Ya añadiste 3 fotografías. Quita una para elegir otra.');
-    const pickerOptions: ImagePicker.ImagePickerOptions = {mediaTypes: ['images'], quality: 0.6, base64: false, shouldDownloadFromNetwork: false};
+    const pickerOptions = createPhotoPickerOptions(ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Current);
     const result = camera
       ? await ImagePicker.launchCameraAsync(pickerOptions)
       : await ImagePicker.launchImageLibraryAsync(pickerOptions);

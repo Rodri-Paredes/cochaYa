@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-16 — Aplazar la conversión de fotos hasta el envío (CP-95)
+
+- La selección en Expo ahora conserva la representación original (calidad 1, modo iOS `current`, sin Base64). La conversión a JPEG ocurre en el pipeline de envío; se aceptan fuentes HEIC/HEIF de iPhone y se mantiene el límite de 5 MB del adjunto.
+- El origen estaba en la configuración anterior de calidad `0.6`: Expo iOS no podía usar su ruta rápida de copia y decodificaba/transcodificaba antes de devolver la foto. Ocho suites móviles (43 casos), typecheck y exportaciones Expo iOS/Android pasaron. La prueba real de cámara/galería sigue pendiente.
+
 ## 2026-10-16 — Evitar aperturas paralelas de cámara/galería (CP-94)
 
 - Expo adquiere un bloqueo síncrono antes de abrir el selector nativo. Toques rápidos no abren una segunda cámara/galería mientras la primera está activa; al terminar o fallar, el bloqueo se libera.

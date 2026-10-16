@@ -2,6 +2,18 @@ const IMAGE_PROFILES = Object.freeze([
   Object.freeze({maxSide: 1600, compress: 0.72}),
   Object.freeze({maxSide: 1200, compress: 0.56}),
 ]);
+const SOURCE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']);
+const SOURCE_MIME_BY_EXTENSION = Object.freeze({
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
+  '.heic': 'image/heic', '.heif': 'image/heif',
+});
+
+function resolveSupportedSourceMime(mime, extension) {
+  const normalizedMime = String(mime || '').toLowerCase() === 'image/jpg' ? 'image/jpeg' : String(mime || '').toLowerCase();
+  if (SOURCE_MIME_TYPES.has(normalizedMime)) return normalizedMime;
+  if (normalizedMime && normalizedMime !== 'application/octet-stream' && normalizedMime !== 'binary/octet-stream') return null;
+  return SOURCE_MIME_BY_EXTENSION[String(extension || '').toLowerCase()] || null;
+}
 
 function removeUriUnlessSource(uri, sourceUri, remove) {
   if (!uri || uri === sourceUri) return;
@@ -60,4 +72,4 @@ async function encodeWithProfiles({uri, dimensions, maxBytes, prepare, remove}) 
   }
 }
 
-module.exports = {IMAGE_PROFILES, resizeDimensions, encodeWithProfiles, removeUriUnlessSource, withTimeout};
+module.exports = {IMAGE_PROFILES, resizeDimensions, encodeWithProfiles, removeUriUnlessSource, resolveSupportedSourceMime, withTimeout};
