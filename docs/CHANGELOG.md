@@ -3,7 +3,7 @@
 ## 2026-10-16 — Comprobar reportes con resultado incierto (CP-102)
 
 - Web y Expo ofrecen comprobar si un reporte quedó guardado antes de reintentar. La API busca por la misma clave idempotente, solo en los reportes del ciudadano autenticado, y devuelve un recibo mínimo sin fotos ni clave.
-- Si no hay coincidencia o falla la consulta, el formulario y la clave se conservan. API 123/123, recorrido Firefox 10/10, helper Expo 4/4, builds web y Expo iOS/Android y typecheck aprobaron. Revisión en iPhone/Android sigue pendiente.
+- Si no hay coincidencia o falla la consulta, el formulario y la clave se conservan. API 123/123, recorrido Firefox 10/10, helper Expo 4/4, builds web y Expo iOS/Android y typecheck aprobaron; GitHub Actions completo pasó ([ejecución 38969209383](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38969209383)). Revisión en iPhone/Android sigue pendiente.
 
 ## 2026-10-16 — Confirmar reportes Expo sin esperar recargas (CP-101)
 
