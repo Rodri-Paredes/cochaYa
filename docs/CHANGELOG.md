@@ -3,7 +3,7 @@
 ## 2026-10-16 — Evitar aperturas paralelas de cámara/galería (CP-94)
 
 - Expo adquiere un bloqueo síncrono antes de abrir el selector nativo. Toques rápidos no abren una segunda cámara/galería mientras la primera está activa; al terminar o fallar, el bloqueo se libera.
-- Todas las suites móviles, dos pruebas del bloqueo, typecheck y exportaciones Expo para iOS/Android pasaron. El usuario reportó que la selección de fotos congelaba la app: este cambio evita aperturas duplicadas, pero el caso de congelamiento original sigue pendiente de verificación física y no se declara resuelto.
+- Todas las suites móviles, dos pruebas del bloqueo, typecheck y exportaciones Expo para iOS/Android pasaron; GitHub Actions aprobó las verificaciones completas en [CP-94](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38956072121). El usuario reportó que la selección de fotos congelaba la app: este cambio evita aperturas duplicadas, pero el caso de congelamiento original sigue pendiente de verificación física y no se declara resuelto.
 
 ## 2026-10-16 — Reversión de restauración interrumpida (CP-93)
 

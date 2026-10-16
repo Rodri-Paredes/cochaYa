@@ -4,7 +4,7 @@
 
 ## Avance más reciente — CP-94 (16/10/2026)
 
-Expo protege cámara/galería con un bloqueo síncrono, así dos toques antes del siguiente render no abren selectores nativos en paralelo. Dos pruebas cubren descartar la segunda apertura y liberar el bloqueo cuando el selector falla; suites móviles, typecheck y exportaciones Expo iOS/Android pasaron. CP-93 también quedó en GitHub Actions con todas las etapas verdes, incluidas pruebas API, web, typecheck y exportaciones iOS/Android. El usuario había reportado congelamiento de cámara/galería; el bloqueo doble es una defensa adicional, no confirma que el congelamiento original esté resuelto. Falta probar selección, envío y navegación en iPhone/Android. La implementación está descrita en [reporte rápido](../specs/features/reporte-rapido.md), criterio 28; CP-94 se registra en la matriz.
+Expo protege cámara/galería con un bloqueo síncrono, así dos toques antes del siguiente render no abren selectores nativos en paralelo. Dos pruebas cubren descartar la segunda apertura y liberar el bloqueo cuando el selector falla; suites móviles, typecheck y exportaciones Expo iOS/Android pasaron. GitHub Actions pasó todas las etapas en CP-94, incluidas pruebas API, build web, typecheck y exportaciones iOS/Android ([ejecución](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38956072121)). El usuario había reportado congelamiento de cámara/galería; el bloqueo doble es una defensa adicional, no confirma que el congelamiento original esté resuelto. Falta probar selección, envío y navegación en iPhone/Android. La implementación está descrita en [reporte rápido](../specs/features/reporte-rapido.md), criterio 28; CP-94 se registra en la matriz.
 
 ## Avance anterior — CP-93 (16/10/2026)
 
