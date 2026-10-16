@@ -19,3 +19,8 @@ La foto no se envía a proveedores externos y no se guarda una copia adicional p
 - Cinco inferencias adicionales por foto elevan el costo de clasificación; se debe medir el tiempo del flujo antes del piloto y vigilar el tiempo de respuesta de reportes con varias fotos.
 - La prueba automatizada puede verificar preparación de vistas, agregación y rechazo antes de persistir, pero no acredita la precisión real del modelo.
 - Si los falsos positivos afectan fotografías legítimas de la vía pública, se deben revisar umbrales con un conjunto autorizado, no desactivar la moderación.
+
+## Referencias técnicas
+
+- [NSFWJS: categorías, API de clasificación y límites del modelo](https://github.com/infinitered/nsfwjs)
+- [Sharp: ajuste de imágenes con `fit: contain`](https://sharp.pixelplumbing.com/api-resize/)
