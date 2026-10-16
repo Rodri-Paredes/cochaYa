@@ -50,6 +50,7 @@ const {clampNoticePage, parseNoticeFeed} = require('./noticeFeed.cjs') as {
   clampNoticePage: (page: number, total: number, pageSize?: number) => number;
   parseNoticeFeed: (value: unknown) => {items: Notice[]; total: number; unread: number; page: number; limit: number};
 };
+const {createPhotoPickerGate} = require('./photoPickerGate.cjs') as {createPhotoPickerGate: () => (operation: () => Promise<void>) => Promise<boolean>};
 const statusLabel: Record<string, string> = {pending: 'Recibido', in_progress: 'En proceso', resolved: 'Finalizado por técnico', closed: 'Cierre validado', rejected: 'Rechazado', duplicate: 'Duplicado'};
 const priorityLabel: Record<string, string> = {low: 'Baja', medium: 'Media', high: 'Alta', critical: 'Crítica'};
 const localDate = (value?: string) => value ? new Date(value).toLocaleDateString('es-BO', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/La_Paz'}) : '';
@@ -104,6 +105,7 @@ export default function App() {
   const [profileName, setProfileName] = useState(''); const [currentPassword, setCurrentPassword] = useState(''); const [newPassword, setNewPassword] = useState('');
   const [error, setError] = useState(''); const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false);
   const [photoPickerOpen, setPhotoPickerOpen] = useState(false);
+  const runPhotoPicker = useRef(createPhotoPickerGate()).current;
   const [pushEnabled, setPushEnabled] = useState(false);
   const [busyTitle, setBusyTitle] = useState('Procesando solicitud'); const [reportSent, setReportSent] = useState(false);
   const [publicMarkers, setPublicMarkers] = useState<MapIncident[]>([]); const [publicMapError, setPublicMapError] = useState(false);
@@ -263,15 +265,17 @@ export default function App() {
     if (target === 'report') setPhotos(current => [...current, image]); else editTaskDraft({evidence: [...taskDraft.evidence, image]});
   }
   async function pickPhoto(camera: boolean, target: 'report' | 'evidence') {
-    if (photoPickerOpen || busy) return;
-    setPhotoPickerOpen(true); setError(''); setMessage('');
-    try {
-      await choosePhoto(camera, target);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo abrir o preparar la foto. Inténtalo otra vez.');
-    } finally {
-      setPhotoPickerOpen(false);
-    }
+    if (busy) return;
+    await runPhotoPicker(async () => {
+      setPhotoPickerOpen(true); setError(''); setMessage('');
+      try {
+        await choosePhoto(camera, target);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'No se pudo abrir o preparar la foto. Inténtalo otra vez.');
+      } finally {
+        setPhotoPickerOpen(false);
+      }
+    });
   }
   const gps = () => run(async () => {
     const permission = await Location.requestForegroundPermissionsAsync();

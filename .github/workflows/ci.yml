@@ -44,6 +44,7 @@ jobs:
           npm run test:session --prefix mobile
           npm run test:request-failure --prefix mobile
           npm run test:image-pipeline --prefix mobile
+          node --test mobile/test/photo-picker-gate.test.cjs
           npm run test:notification-open --prefix mobile
           npm run test:notice-feed --prefix mobile
           npm run test:admin-change-set --prefix mobile
