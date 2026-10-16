@@ -3,13 +3,13 @@
 ## 2026-10-16 — Validar la respuesta de reportes cercanos (CP-108)
 
 - Web y Expo validan que la API devuelva una lista de reportes con identificador y título antes de mostrar coincidencias. Un 2xx vacío/ilegible da un error recuperable; los resultados anteriores se limpian y el usuario puede consultar de nuevo sin romper la pantalla.
-- Firefox 149 pasó 14/14 comprobaciones con API sintética, incluidas respuesta malformada y recuperación, cero errores JavaScript. Parser web 2/2, controlador Expo 7/7, typecheck, build web y exportaciones Expo iOS/Android aprobaron localmente. Los tests se añadieron al workflow; falta que CI remoto los ejecute tras el próximo push y la revisión táctil en teléfono. [Evidencia](evidencias/2026-10-16/nearby-contract/resultado.json).
+- Firefox 149 pasó 14/14 comprobaciones con API sintética, incluidas respuesta malformada y recuperación, cero errores JavaScript. Parser web 2/2, controlador Expo 7/7, typecheck, build web y exportaciones Expo iOS/Android aprobaron localmente. GitHub Actions completo también pasó para el commit `dcae184` ([run 38978300552](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38978300552)). La interacción táctil en teléfono sigue pendiente. [Evidencia](evidencias/2026-10-16/nearby-contract/resultado.json).
 - Criterio: [reporte rápido, 34](../specs/features/reporte-rapido.md).
 
 ## 2026-10-16 — Evitar coincidencias cercanas obsoletas al cambiar el reporte (CP-107)
 
 - Web y Expo limpian coincidencias al cambiar categoría o ubicación y descartan la respuesta de una consulta iniciada con criterios anteriores. Web identifica la carga y no anuncia resultados hasta que concluye la consulta actual.
-- Firefox 149 pasó 13/13 comprobaciones del flujo de reporte con API sintética, incluidas respuesta anterior retenida, cambio de categoría y de punto; cero errores JavaScript. El controlador Expo aprobó cuatro pruebas de categoría, coordenadas, error tardío y recuperación; el comando quedó añadido al paso móvil de CI. Build web, typecheck web/Expo y exportaciones Expo para iOS/Android aprobaron localmente. La ejecución remota de CI y la prueba en dispositivo siguen pendientes. [Evidencia Firefox](evidencias/2026-10-16/nearby-search/resultado.json).
+- Firefox 149 pasó 13/13 comprobaciones del flujo de reporte con API sintética, incluidas respuesta anterior retenida, cambio de categoría y de punto; cero errores JavaScript. El controlador Expo aprobó cuatro pruebas de categoría, coordenadas, error tardío y recuperación; build web, typecheck web/Expo y exportaciones iOS/Android aprobaron. GitHub Actions completo pasó los comandos de CP-107/108 en el run [38978300552](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38978300552). La prueba en dispositivo sigue pendiente. [Evidencia Firefox](evidencias/2026-10-16/nearby-search/resultado.json).
 - Falta comprobar selección de categoría/ubicación y consulta en curso en iPhone y Android. Especificación: [reporte rápido, criterio 33](../specs/features/reporte-rapido.md).
 
 ## 2026-10-16 — Cerrar recorridos web de avisos en Firefox (CP-106)
