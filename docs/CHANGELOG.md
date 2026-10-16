@@ -3,7 +3,7 @@
 ## 2026-10-16 — Corregir carga de módulos en Vite y verificar respaldo en Firefox (CP-105)
 
 - El servidor web de desarrollo no podía resolver importaciones nombradas desde un módulo CommonJS. El helper web ahora es TypeScript/ESM y su suite conserva las cuatro pruebas de timeout y resultado incierto; Expo mantiene su helper aparte.
-- Firefox 149 pasó 31/31 comprobaciones del recorrido administrativo y la carga lista de `/report`; validó los estados recientes/atrasados/fallidos/en curso/desactivados/no disponibles, fechas, retención y vista móvil a 390 px. Build y typecheck web pasaron. Capturas y resultado: [CP-105](evidencias/2026-10-16/backup-status-ui/admin-pagination.json). API sintética, no equivale a revisión en piloto.
+- Firefox 149 pasó 31/31 comprobaciones del recorrido administrativo y la carga lista de `/report`; validó los estados recientes/atrasados/fallidos/en curso/desactivados/no disponibles, fechas, retención y vista móvil a 390 px. Helper web 4/4, build/typecheck web y GitHub Actions completo pasaron ([CI](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38972936006)). Capturas y resultado: [CP-105](evidencias/2026-10-16/backup-status-ui/admin-pagination.json). API sintética, no equivale a revisión en piloto.
 
 ## 2026-10-16 — Mostrar estado del respaldo al equipo administrativo (CP-104)
 
