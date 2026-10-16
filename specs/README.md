@@ -5,6 +5,7 @@ Estas especificaciones expresan el comportamiento acordado; el código y las pru
 - [Producto y alcance](product.md)
 - [Correspondencia de requisitos RF/RNF del documento](correspondencia-requisitos.md)
 - [Arquitectura y contratos](architecture.md)
+- [Entorno local de demostración](features/entorno-local.md)
 - [Mapa de incidencias y cobertura](features/mapa-incidencias.md)
 - [Landing pública](features/landing-publica.md)
 - [Reporte ciudadano breve](features/reporte-rapido.md)

@@ -21,6 +21,8 @@ jobs:
           npm ci --prefix backend
           npm ci --prefix project
           npm ci --prefix mobile
+      - name: Verificar contratos del lanzador local
+        run: node docs/test-start-local-contract.cjs
       - name: Pruebas de API
         run: |
           npm run test:unit --prefix backend
