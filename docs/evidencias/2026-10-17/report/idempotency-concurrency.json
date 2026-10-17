@@ -1,0 +1,17 @@
+{
+  "checkId": "CP-120",
+  "date": "2026-10-17",
+  "requirement": ["RF-02", "RNF-02", "RNF-06"],
+  "scenario": "Two authenticated create requests from the same citizen use the same operation key concurrently.",
+  "environment": "Real Express API with isolated temporary MongoDB; synthetic citizen and image.",
+  "verification": {
+    "integrationChecks": "139/139 passed",
+    "bothResponsesShareIncidentId": true,
+    "persistedReportsForOperation": 1,
+    "productionBehaviorChanged": false
+  },
+  "limitations": [
+    "Does not simulate a real mobile network timeout or delayed response.",
+    "Phone retry and duplicate prevention remain in the final physical-device round."
+  ]
+}

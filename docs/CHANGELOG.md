@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-17 — Comprobar reintentos simultáneos de reportes (CP-120)
+
+- Se añadió una prueba de integración que envía dos creaciones en paralelo con la misma clave idempotente y verifica que ambas respuestas comparten el ID y que MongoDB conserva un solo reporte. No se modificó la lógica de producción.
+- Integración con API real y MongoDB temporal aislado: **139/139** comprobaciones aprobadas. La demostración del timeout y reintento desde teléfonos sigue pendiente. [Evidencia CP-120](evidencias/2026-10-17/report/idempotency-concurrency.json).
+
 ## 2026-10-17 — Sincronizar la bandeja Expo al volver a primer plano (CP-119)
 
 - El sondeo de avisos funciona solo con sesión y en la pantalla Avisos; en segundo plano queda inactivo y al volver a primer plano actualiza de inmediato. Al abandonar la pantalla se limpian el temporizador y la escucha de ciclo de vida.

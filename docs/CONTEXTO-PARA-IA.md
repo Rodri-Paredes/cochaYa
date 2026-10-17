@@ -2,6 +2,10 @@
 
 **Actualizado:** 2026-10-17. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
+## Reintentos simultáneos sin duplicar reportes — CP-120 (17/10/2026)
+
+RNF-06 ahora incluye una regresión de dos solicitudes simultáneas con el mismo ciudadano y clave de operación. Contra API real y MongoDB temporal, ambas respuestas identificaron el mismo reporte y la lista persistida contuvo uno solo. Integración completa **139/139**. No hubo que cambiar lógica de producción: el índice único por ciudadano/clave y el manejo de colisión ya resuelven la carrera. [Evidencia CP-120](evidencias/2026-10-17/report/idempotency-concurrency.json). Esto no sustituye el recorrido físico de timeout/reintento en iPhone y Android.
+
 ## Sincronizar avisos Expo al volver a primer plano — CP-119 (17/10/2026)
 
 La bandeja de avisos ya no consulta periódicamente mientras se navega por otras pantallas. El sondeo de 30 segundos se instala solo si hay sesión y Avisos está visible; en segundo plano no consulta, al volver a primer plano refresca inmediatamente y al salir desmonta temporizador y escucha de estado. Los fallos continúan usando el manejo recuperable existente. Pruebas del ciclo **3/3**, bandeja **5/5**, apertura **6/6**, typecheck y exportación Expo iOS/Android aprobaron localmente. [Evidencia CP-119](evidencias/2026-10-17/notifications/polling.json). La recuperación visible y la lectura en teléfono siguen pendientes de la ronda física final. Siguiente: seguir revisando criterios funcionales automatizables y luego ejecutar la ronda completa en dispositivos.

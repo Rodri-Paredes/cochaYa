@@ -40,6 +40,14 @@ const login=email=>req('/auth/login',null,{email,password:'password123'});
  const brief=await expect('Reporte breve con diez caracteres','/incidents',ct,{...payload,title:'  Bache grande  ',description:'Bache grande',operationKey:'brief-report-001'},201);
  check('Título recortado',()=>assert.equal(brief.title,'Bache grande'));
  const replay=await expect('Reintento idempotente','/incidents',ct,payload,200);check('Código conservado',()=>assert.equal(replay._id,id));
+ const concurrentPayload={...payload,title:'[DEMO] Reintento simultáneo',operationKey:'concurrent-key-unique-001'};
+ const simultaneous=await Promise.all([req('/incidents',ct,concurrentPayload),req('/incidents',ct,concurrentPayload)]);
+ const concurrentList=await req('/incidents?view=summary',ct);
+ check('CP-120 reintentos simultáneos crean un solo reporte y comparten su ID',()=>{
+   assert.ok(simultaneous.every(result=>[200,201].includes(result.status)));
+   assert.equal(new Set(simultaneous.map(result=>result.body._id)).size,1);
+   assert.equal(concurrentList.body.filter(item=>item.title===concurrentPayload.title).length,1);
+ });
  const near=await expect('CP-05 proximidad','/incidents/nearby?latitude=-17.3895&longitude=-66.1568&category=potholes',ct,null,200);check('Coincide sin datos privados',()=>{assert.ok(near.some(i=>i._id===id));assert.equal(near[0].reportedBy,undefined);});
  for(const q of ['latitude=-17.3895&longitude=-66.1568&category=water','latitude=-17.39&longitude=-66.16&category=potholes']){const data=await req('/incidents/nearby?'+q,ct);check('Categoría o radio excluye',()=>{assert.equal(data.status,200);assert.ok(!data.body.some(i=>i._id===id));});}
  const anonymousDetail=await req(path,null,null,'GET'),otherDetail=await req(path,other.token,null,'GET'),unassignedDetail=await req(path,tt,null,'GET');
