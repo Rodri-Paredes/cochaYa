@@ -75,6 +75,14 @@ const {clampNoticePage, parseNoticeFeed} = require('./noticeFeed.cjs') as {
   clampNoticePage: (page: number, total: number, pageSize?: number) => number;
   parseNoticeFeed: (value: unknown) => {items: Notice[]; total: number; unread: number; page: number; limit: number};
 };
+const {startNoticePolling} = require('./noticePolling.cjs') as {
+  startNoticePolling: (options: {
+    enabled: boolean;
+    getAppState: () => string | null;
+    subscribe: (listener: (state: string) => void) => {remove: () => void};
+    onRefresh: () => Promise<unknown>;
+  }) => () => void;
+};
 const {createPhotoPickerGate, withPhotoPickerTimeout} = require('./photoPickerGate.cjs') as {
   createPhotoPickerGate: () => (operation: () => Promise<void>) => Promise<boolean>;
   withPhotoPickerTimeout: <T>(operation: Promise<T>, timeoutMs: number, timeoutMessage: string) => Promise<T>;
@@ -258,7 +266,12 @@ export default function App() {
     const subscription = AppState.addEventListener('change', state => {if (state === 'active') void syncPermission();});
     return () => {active = false; subscription.remove();};
   }, [user]);
-  useEffect(() => {if (!user) return; const timer = setInterval(() => {if (AppState.currentState === 'active') loadNotices(noticePage, noticeUnreadOnly).catch(() => {});}, 30000); return () => clearInterval(timer);}, [user, noticePage, noticeUnreadOnly, screen]);
+  useEffect(() => startNoticePolling({
+    enabled: !!user && screen === 'notices',
+    getAppState: () => AppState.currentState,
+    subscribe: listener => AppState.addEventListener('change', listener),
+    onRefresh: () => loadNotices(noticePage, noticeUnreadOnly),
+  }), [user, screen, noticePage, noticeUnreadOnly]);
   useEffect(() => {
     const openFromPush = (response: Notifications.NotificationResponse) => {
       const responseId = response.notification.request.identifier;

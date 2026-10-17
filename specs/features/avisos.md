@@ -13,6 +13,7 @@ La bandeja de avisos muestra hasta 30 elementos por página, con los más recien
 - Una respuesta de una recarga anterior no puede reemplazar la página o el contador solicitados más recientemente.
 - Si falla la operación, se informa el error y la bandeja conserva el contenido previo para reintentar.
 - Si falla el sondeo automático mientras el usuario ve Avisos, se conserva la lista y el contador anteriores, se muestra el error de sincronización y se ofrece reintentar; la siguiente respuesta correcta limpia el aviso.
+- El sondeo periódico de la bandeja solo consulta la API mientras la sesión está activa, Avisos es la pantalla visible y la app está en primer plano; al volver al primer plano, actualiza de inmediato y conserva el comportamiento de error recuperable.
 - Si la API devuelve una respuesta exitosa pero incompleta o mal formada para la bandeja, Expo conserva la lista y el contador anteriores, muestra un error recuperable con reintento y no rompe la pantalla.
 - En web y Expo, abrir una incidencia desde su aviso carga primero el detalle autorizado; solo después se marca leído. Si falla la consulta del detalle, se conserva como no leído y se informa el error.
 - Si la consulta del detalle se resuelve sin un registro válido, sin `_id`, o con un identificador distinto al caso del aviso, web y Expo no marcan leído ni navegan; dejan disponible el aviso y muestran un error recuperable.

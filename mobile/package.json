@@ -11,6 +11,7 @@
     "test:image-pipeline": "node test/image-upload-pipeline.test.cjs",
     "test:notification-open": "node test/notification-open.test.cjs",
     "test:notice-feed": "node test/notice-feed.test.cjs",
+    "test:notice-polling": "node test/notice-polling.test.cjs",
     "test:push-permission": "node --test test/push-permission.test.cjs",
     "test:admin-change-set": "node test/admin-change-set.test.cjs",
     "test:admin-period": "node test/admin-period.test.cjs",

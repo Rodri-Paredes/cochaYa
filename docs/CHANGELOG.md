@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-17 — Sincronizar la bandeja Expo al volver a primer plano (CP-119)
+
+- El sondeo de avisos funciona solo con sesión y en la pantalla Avisos; en segundo plano queda inactivo y al volver a primer plano actualiza de inmediato. Al abandonar la pantalla se limpian el temporizador y la escucha de ciclo de vida.
+- Pruebas específicas **3/3**, contrato de bandeja **5/5**, apertura de avisos **6/6**, typecheck y exportaciones Expo iOS/Android aprobaron localmente. La comprobación visible de caída/recuperación en teléfono permanece pendiente. [Evidencia CP-119](evidencias/2026-10-17/notifications/polling.json).
+
 ## 2026-10-17 — Evitar restauración tardía de sesión Expo (CP-117)
 
 - Las renovaciones de token quedan asociadas a la generación y cuenta que las inició. Un cierre de sesión o ingreso posterior descarta el resultado viejo; guardar el perfil conserva el token más reciente y la limpieza local es idempotente.
