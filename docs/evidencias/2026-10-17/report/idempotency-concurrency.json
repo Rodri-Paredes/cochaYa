@@ -2,12 +2,14 @@
   "checkId": "CP-120",
   "date": "2026-10-17",
   "requirement": ["RF-02", "RNF-02", "RNF-06"],
-  "scenario": "Two authenticated create requests from the same citizen use the same operation key concurrently.",
+  "scenario": "Two authenticated create requests from one citizen use the same operation key concurrently; a second citizen then uses the same key string.",
   "environment": "Real Express API with isolated temporary MongoDB; synthetic citizen and image.",
   "verification": {
     "integrationChecks": "139/139 passed",
     "bothResponsesShareIncidentId": true,
     "persistedReportsForOperation": 1,
+    "secondCitizenCreatesSeparateReport": true,
+    "secondCitizenReceivesFirstCitizensIncident": false,
     "productionBehaviorChanged": false
   },
   "limitations": [

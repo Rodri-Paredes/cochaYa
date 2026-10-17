@@ -43,10 +43,16 @@ const login=email=>req('/auth/login',null,{email,password:'password123'});
  const concurrentPayload={...payload,title:'[DEMO] Reintento simultáneo',operationKey:'concurrent-key-unique-001'};
  const simultaneous=await Promise.all([req('/incidents',ct,concurrentPayload),req('/incidents',ct,concurrentPayload)]);
  const concurrentList=await req('/incidents?view=summary',ct);
- check('CP-120 reintentos simultáneos crean un solo reporte y comparten su ID',()=>{
+ const otherOwnerPayload={...concurrentPayload,title:'[DEMO] Clave reutilizada por otra cuenta'};
+ const otherOwner=await req('/incidents',other.token,otherOwnerPayload);
+ const otherOwnerList=await req('/incidents?view=summary',other.token);
+ check('CP-120 deduplica dentro de la cuenta y mantiene aislada una clave coincidente de otra cuenta',()=>{
    assert.ok(simultaneous.every(result=>[200,201].includes(result.status)));
    assert.equal(new Set(simultaneous.map(result=>result.body._id)).size,1);
    assert.equal(concurrentList.body.filter(item=>item.title===concurrentPayload.title).length,1);
+   assert.equal(otherOwner.status,201);
+   assert.notEqual(otherOwner.body._id,simultaneous[0].body._id);
+   assert.equal(otherOwnerList.body.filter(item=>item.title===otherOwnerPayload.title).length,1);
  });
  const near=await expect('CP-05 proximidad','/incidents/nearby?latitude=-17.3895&longitude=-66.1568&category=potholes',ct,null,200);check('Coincide sin datos privados',()=>{assert.ok(near.some(i=>i._id===id));assert.equal(near[0].reportedBy,undefined);});
  for(const q of ['latitude=-17.3895&longitude=-66.1568&category=water','latitude=-17.39&longitude=-66.16&category=potholes']){const data=await req('/incidents/nearby?'+q,ct);check('Categoría o radio excluye',()=>{assert.equal(data.status,200);assert.ok(!data.body.some(i=>i._id===id));});}

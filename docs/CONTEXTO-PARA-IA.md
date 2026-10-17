@@ -4,7 +4,7 @@
 
 ## Reintentos simultáneos sin duplicar reportes — CP-120 (17/10/2026)
 
-RNF-06 ahora incluye una regresión de dos solicitudes simultáneas con el mismo ciudadano y clave de operación. Contra API real y MongoDB temporal, ambas respuestas identificaron el mismo reporte y la lista persistida contuvo uno solo. Integración completa **139/139**. No hubo que cambiar lógica de producción: el índice único por ciudadano/clave y el manejo de colisión ya resuelven la carrera. [Evidencia CP-120](evidencias/2026-10-17/report/idempotency-concurrency.json). Esto no sustituye el recorrido físico de timeout/reintento en iPhone y Android.
+RNF-06 ahora incluye una regresión de dos solicitudes simultáneas del mismo ciudadano con una clave de operación. Contra API real y MongoDB temporal, ambas respuestas identificaron el mismo reporte y la lista persistida contuvo uno solo. Una segunda cuenta pudo usar la misma cadena para su reporte sin recibir el ID ajeno. Integración completa **139/139**. No hubo que cambiar lógica de producción: el índice único por ciudadano/clave y el manejo de colisión ya resuelven la carrera. [Evidencia CP-120](evidencias/2026-10-17/report/idempotency-concurrency.json). Esto no sustituye el recorrido físico de timeout/reintento en iPhone y Android.
 
 ## Sincronizar avisos Expo al volver a primer plano — CP-119 (17/10/2026)
 

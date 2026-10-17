@@ -63,7 +63,7 @@ El usuario pudo guardar un reporte en iPhone 17, pero el formulario exigía una 
 33. En web y Expo, cambiar categoría o coordenadas invalida inmediatamente las coincidencias cercanas anteriores. Una búsqueda iniciada con criterios previos no puede reemplazar resultados de una búsqueda más nueva ni mostrar errores obsoletos; mientras busca, la interfaz identifica el estado de carga y no presenta resultados previos como actuales.
 34. Web y Expo validan la forma de la respuesta de coincidencias antes de mostrarla. Una respuesta 2xx que no sea un arreglo de reportes con identificadores y títulos válidos produce un error recuperable, no rompe la pantalla ni muestra cero coincidencias; se puede volver a consultar y un error de respuesta vieja no reemplaza el estado actual.
 35. Si el selector nativo de cámara o galería no responde dentro de 60 segundos, Expo libera el bloqueo de adjuntos y muestra una indicación recuperable para cerrar el selector si sigue abierto e intentarlo otra vez. Si la operación nativa termina tarde, su resultado no modifica el borrador ni adjunta una foto fuera de la sesión activa.
-36. Si dos solicitudes autenticadas del mismo ciudadano llegan simultáneamente con la misma clave de operación, ambas respuestas deben identificar el mismo reporte persistido y debe existir un solo reporte para esa clave.
+36. Si dos solicitudes autenticadas del mismo ciudadano llegan simultáneamente con la misma clave de operación, ambas respuestas deben identificar el mismo reporte persistido y debe existir un solo reporte para esa clave. Si otra cuenta usa esa misma cadena como clave, debe crear/recibir solamente su propio reporte, sin deduplicar ni revelar el ajeno.
 
 ## Verificación de coincidencias cercanas (CP-107)
 
@@ -85,6 +85,6 @@ El análisis se ejecuta en la API para reportes ciudadanos y evidencias de inter
 
 ## Reintentos concurrentes (CP-120)
 
-La integración de API envió dos creaciones simultáneas con la misma clave de operación y el mismo ciudadano. Ambas respuestas compartieron `_id` y la consulta autorizada encontró un solo reporte. Resultado: **139/139** comprobaciones en MongoDB temporal aislado. La prueba de desconexión y reintento desde teléfonos queda pendiente.
+La integración de API envió dos creaciones simultáneas con la misma clave de operación y el mismo ciudadano. Ambas respuestas compartieron `_id` y la consulta autorizada encontró un solo reporte. Luego una cuenta distinta usó la misma cadena y obtuvo su propio reporte, con otro `_id`. Resultado: **139/139** comprobaciones en MongoDB temporal aislado. La prueba de desconexión y reintento desde teléfonos queda pendiente.
 
 **Actualización CP-103 (16/10/2026):** La moderación examina seis vistas locales de cada imagen y conserva el máximo por clase; busca reducir falsos negativos cuando el contenido ocupa solo parte de la foto. Una vista ausente, incompleta o inválida falla de forma cerrada antes de persistir. Pruebas sintéticas 16/16, suites unitarias backend 7/7 archivos y smoke local del modelo aprobados; GitHub Actions completo aprobó ([ejecución](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38970317929)). Precisión real, falsos positivos y prueba en la instancia Expo/API quedan pendientes.

@@ -2,7 +2,7 @@
 
 ## 2026-10-17 — Comprobar reintentos simultáneos de reportes (CP-120)
 
-- Se añadió una prueba de integración que envía dos creaciones en paralelo con la misma clave idempotente y verifica que ambas respuestas comparten el ID y que MongoDB conserva un solo reporte. No se modificó la lógica de producción.
+- Se añadió una prueba de integración que envía dos creaciones en paralelo con la misma clave idempotente y verifica que ambas respuestas comparten el ID y que MongoDB conserva un solo reporte. Una cuenta distinta puede reutilizar la misma cadena sin recibir ese reporte. No se modificó la lógica de producción.
 - Integración con API real y MongoDB temporal aislado: **139/139** comprobaciones aprobadas. La demostración del timeout y reintento desde teléfonos sigue pendiente. [Evidencia CP-120](evidencias/2026-10-17/report/idempotency-concurrency.json).
 
 ## 2026-10-17 — Sincronizar la bandeja Expo al volver a primer plano (CP-119)
