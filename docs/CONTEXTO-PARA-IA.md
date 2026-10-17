@@ -2,6 +2,10 @@
 
 **Actualizado:** 2026-10-17. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
+## QR Expo Go actual para Android — CP-121 (17/10/2026)
+
+Se abrió una sesión Expo Go en el puerto 8083 porque Expo encontró el 8081 ocupado por esta misma app en otra ventana; el proceso existente se conservó. URI actual: `exp://192.168.0.38:8083`. Metro devolvió `packager-status:running`, sirvió el bundle Android (**9.296.200 bytes**) y la API respondió HTTP 200 por LAN. Falta escanearlo en Android y registrar el resultado exacto; el bundle/API accesibles desde el host no prueban la apertura física. [Evidencia CP-121](evidencias/2026-10-17/runtime/android-qr-current.json). No se cambió lógica de producto.
+
 ## Reintentos simultáneos sin duplicar reportes — CP-120 (17/10/2026)
 
 RNF-06 ahora incluye una regresión de dos solicitudes simultáneas del mismo ciudadano con una clave de operación. Contra API real y MongoDB temporal, ambas respuestas identificaron el mismo reporte y la lista persistida contuvo uno solo. Una segunda cuenta pudo usar la misma cadena para su reporte sin recibir el ID ajeno. Integración completa **139/139**. No hubo que cambiar lógica de producción: el índice único por ciudadano/clave y el manejo de colisión ya resuelven la carrera. [Evidencia CP-120](evidencias/2026-10-17/report/idempotency-concurrency.json). Esto no sustituye el recorrido físico de timeout/reintento en iPhone y Android.
