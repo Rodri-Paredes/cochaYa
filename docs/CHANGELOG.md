@@ -1,5 +1,9 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-17 — Comprobar la entrega del paquete Android en Metro (CP-112)
+
+- La API y Metro siguen respondiendo por LAN. Android Expo Go reporta que no carga, aunque Metro genera correctamente el bundle Android actual (9.286.363 bytes, HTTP 200) y este contiene la recuperación CP-110. Esto reduce el diagnóstico al dispositivo/red/Expo Go; falta capturar el error exacto en Android. iPhone abre, pero el selector/envío de fotos aún no se verificó. [Evidencia CP-112](evidencias/2026-10-16/runtime/photo-test-ready.json).
+
 ## 2026-10-16 — Proteger la baja lógica de técnicos con trabajo activo (CP-113)
 
 - La API bloquea desactivar a un técnico que pertenece a una cuadrilla activa o tiene incidencias pendientes/en atención. Devuelve instrucciones para resolver esas dependencias y conserva su estado; tras retirarlo de cuadrillas y reasignar tareas abiertas, permite la baja y revoca sus sesiones.

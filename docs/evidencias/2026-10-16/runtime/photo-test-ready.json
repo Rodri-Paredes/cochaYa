@@ -1,7 +1,7 @@
 {
-  "checkedAtUtc": "2026-10-16T23:33:24Z",
+  "checkedAtUtc": "2026-10-17T15:56:00Z",
   "change": "CP-112",
-  "scope": "Prepare existing LAN demo for iPhone photo-picker verification",
+  "scope": "Verify Android Metro bundle and prepare phone photo-picker checks",
   "launcher": {
     "result": "reused",
     "services": ["web", "api", "mongodb"],
@@ -13,12 +13,14 @@
     "api": {"url": "http://192.168.0.38:5004/", "status": 200, "body": {"message": "cochaYa! API disponible", "version": "1.1.0"}},
     "metro": {"url": "http://192.168.0.38:8081/status", "status": 200, "body": "packager-status:running"},
     "iosBundle": {"url": "http://192.168.0.38:8081/index.bundle?platform=ios&dev=true&minify=false", "httpOk": true, "bytes": 9275340, "contains": ["PHOTO_PICKER_TIMEOUT_MS", "60_000", "galería", "Cierra el selector si sigue abierto"]},
+    "androidBundle": {"url": "http://192.168.0.38:8081/index.bundle?platform=android&dev=true&minify=false", "httpOk": true, "bytes": 9286363, "contains": ["PHOTO_PICKER_TIMEOUT_MS", "Cierra el selector si sigue abierto"]},
     "expoApiUrl": "http://192.168.0.38:5004/api"
   },
   "device": {
     "userPreviouslyConfirmedExpoGoLoadsOn": ["iPhone"],
+    "userReportedAndroidDoesNotLoad": true,
     "photoSelectionAndSubmissionConfirmed": false,
     "androidConfirmed": false
   },
-  "nextStep": "On the iPhone in Expo Go, select a local photo in Nuevo reporte and confirm the form remains responsive before sending."
+  "nextStep": "On Android, retry the current Expo Go QR from the same Wi-Fi and record the exact error; on iPhone, select a local photo in Nuevo reporte and confirm the form remains responsive before sending."
 }
