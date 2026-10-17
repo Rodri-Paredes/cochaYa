@@ -20,9 +20,13 @@
     "diffCheck": "passed"
   },
   "notVerified": [
-    "GitHub Actions for the CP-117 change.",
     "Restoring and closing a session on a physical phone.",
     "Android Expo Go loading and the complete phone workflows."
   ],
+  "githubActions": {
+    "commit": "3e9a07367b0eb626790faa47573999a4dfc262d5",
+    "runId": 39051400985,
+    "conclusion": "success"
+  },
   "privacy": "No account credentials, personal data, or real user session were included."
 }

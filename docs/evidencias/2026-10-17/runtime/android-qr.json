@@ -12,7 +12,7 @@
   },
   "httpChecks": [
     {"target": "http://192.168.0.38:8082/status", "status": 200, "body": "packager-status:running"},
-    {"target": "http://192.168.0.38:8082/index.bundle?platform=android&dev=true&minify=false", "status": 200, "bytes": 9294401},
+    {"target": "http://192.168.0.38:8082/index.bundle?platform=android&dev=true&minify=false", "status": 200, "bytes": 9294785, "containsSessionLifecycleGuard": true},
     {"target": "http://192.168.0.38:5004/", "status": 200, "message": "cochaYa! API disponible"}
   ],
   "deviceStatus": {
