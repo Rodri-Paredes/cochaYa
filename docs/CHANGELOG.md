@@ -3,7 +3,7 @@
 ## 2026-10-17 — Recorrer las rutas protegidas de la API (CP-114)
 
 - La suite de cierre prueba 27 métodos protegidos sin sesión (todos 401), 12 operaciones administrativas con ciudadano y técnico (todas 403) y el mapa público con su respuesta limitada a casos sintéticos.
-- Cierre API **81/81** en MongoMemoryServer temporal. No se modificó comportamiento; HTTPS de piloto y pruebas en dispositivos siguen pendientes. [Matriz CP-114](TEST-MATRIX.md).
+- Cierre API **81/81** en MongoMemoryServer temporal y GitHub Actions completo aprobado para el commit `31c4736` ([run 39047895087](https://github.com/Rodri-Paredes/cochaYa/actions/runs/39047895087)). No se modificó comportamiento; HTTPS de piloto y pruebas en dispositivos siguen pendientes. [Matriz CP-114](TEST-MATRIX.md).
 
 ## 2026-10-17 — Comprobar la entrega del paquete Android en Metro (CP-112)
 

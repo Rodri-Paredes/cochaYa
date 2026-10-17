@@ -4,7 +4,7 @@
 
 ## Auditoría de permisos API — CP-114 (17/10/2026)
 
-La suite de cierre HTTP ahora cubre 27 métodos/rutas protegidos sin token; todos devuelven 401. Doce operaciones administrativas se prueban con ciudadano y técnico; todas devuelven 403. El mapa público responde sin sesión únicamente con casos sintéticos y los campos permitidos. Cierre de API **81/81** en MongoMemoryServer temporal. No se encontró una ruta privada sin protección en este inventario; HTTPS de piloto y recorridos físicos siguen pendientes. [Criterio](../specs/features/perfil-cuenta.md); [matriz CP-114](TEST-MATRIX.md). Próximo: obtener el error exacto que ve Android y completar la selección/envío de fotos en iPhone cuando el usuario pueda probarlo.
+La suite de cierre HTTP ahora cubre 27 métodos/rutas protegidos sin token; todos devuelven 401. Doce operaciones administrativas se prueban con ciudadano y técnico; todas devuelven 403. El mapa público responde sin sesión únicamente con casos sintéticos y los campos permitidos. Cierre de API **81/81** en MongoMemoryServer temporal. GitHub Actions también pasó para el commit `31c4736` ([run 39047895087](https://github.com/Rodri-Paredes/cochaYa/actions/runs/39047895087)). No se encontró una ruta privada sin protección en este inventario; HTTPS de piloto y recorridos físicos siguen pendientes. [Criterio](../specs/features/perfil-cuenta.md); [matriz CP-114](TEST-MATRIX.md). Próximo: obtener el error exacto que ve Android y completar la selección/envío de fotos en iPhone cuando el usuario pueda probarlo.
 
 ## Baja lógica segura de técnicos — CP-113 (16/10/2026)
 
