@@ -3,7 +3,7 @@
 ## 2026-10-17 — Evitar reutilizar una API local desactualizada (CP-116)
 
 - La API publica una huella SHA-256 de sus fuentes y manifiestos; no incluye configuración, datos ni secretos. El lanzador compara el servicio activo con el código actual y, ante discrepancia, informa sin detener el proceso que pertenece a otra terminal.
-- Contratos 5/5, ciclo del lanzador 6/6, ocho suites unitarias backend e integración API 138/138 pasaron localmente. La API activa coincide y el lanzador reutiliza los servicios actuales. CI pendiente. [Evidencia](evidencias/2026-10-17/runtime/api-fingerprint.json).
+- Contratos 5/5, ciclo del lanzador 6/6, ocho suites unitarias backend e integración API 138/138 pasaron localmente. La API activa coincide y el lanzador reutiliza los servicios actuales. GitHub Actions completo pasó: [run 39049316451](https://github.com/Rodri-Paredes/cochaYa/actions/runs/39049316451). [Evidencia](evidencias/2026-10-17/runtime/api-fingerprint.json).
 
 ## 2026-10-17 — Reiniciar la demo con el código actualizado (CP-115)
 

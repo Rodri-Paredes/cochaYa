@@ -14,10 +14,11 @@
     "backendIntegration": "138/138 passed with isolated temporary MongoDB",
     "activeApi": "HTTP 200; build fingerprint matched the current backend source",
     "activeLauncherReuse": "Reported web, API and MongoDB reused without creating duplicate processes",
-    "expoMetro": "HTTP 200; packager-status:running"
+    "expoMetro": "HTTP 200; packager-status:running",
+    "githubActions": "Complete workflow passed for commit eea43261d8fbc155c721a77cb60944e0af22ae94; run 39049316451 included launcher tests, API, web, mobile typecheck and iOS/Android Expo exports."
   },
   "limitations": [
-    "GitHub Actions for this new commit has not yet run.",
-    "This guard detects stale server code; it does not prove phone behavior or photo moderation accuracy."
+    "This guard detects stale server code; it does not prove phone behavior or photo moderation accuracy.",
+    "Expo Go opens on the user's iPhone; Android Expo Go loading and physical photo selection/submission remain unverified."
   ]
 }
