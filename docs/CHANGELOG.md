@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-17 — Preparar un QR Expo Go vigente para Android (CP-121)
+
+- El puerto 8081 ya estaba usando esta app; se conservó y se dejó una nueva sesión Expo Go en 8083. Metro y bundle Android respondieron HTTP 200, y la API contestó por LAN.
+- URI para abrir en Android: `exp://192.168.0.38:8083`. La prueba física de Expo Go sigue pendiente; también quedan pendientes los recorridos con foto, avisos, técnico y administración. [Evidencia CP-121](evidencias/2026-10-17/runtime/android-qr-current.json).
+
 ## 2026-10-17 — Comprobar reintentos simultáneos de reportes (CP-120)
 
 - Se añadió una prueba de integración que envía dos creaciones en paralelo con la misma clave idempotente y verifica que ambas respuestas comparten el ID y que MongoDB conserva un solo reporte. Una cuenta distinta puede reutilizar la misma cadena sin recibir ese reporte. No se modificó la lógica de producción.
