@@ -26,6 +26,18 @@ function store(initial = null, overrides = {}) {
   };
 }
 
+function rawStore(initialRaw) {
+  let raw = initialRaw;
+  let value = null;
+  const lifecycle = createSessionLifecycle({
+    read: async () => value && {...value},
+    readRaw: async () => raw,
+    write: async next => { value = {...next}; raw = JSON.stringify(next); },
+    remove: async () => { value = null; raw = null; },
+  });
+  return {lifecycle, get raw() { return raw; }, get value() { return value && {...value}; }};
+}
+
 test('una renovación que llega después del cierre no restaura la sesión', async () => {
   const memory = store(original);
   const expectedGeneration = memory.lifecycle.generation;
@@ -114,6 +126,23 @@ test('el cierre considera correcta una sesión que otra operación ya eliminó',
     expectedGeneration, userId: original._id, refreshToken: original.refreshToken,
   }), true);
   assert.equal(memory.value, null);
+});
+
+test('la limpieza tardía de datos dañados no borra un nuevo inicio de sesión', async () => {
+  const memory = rawStore('{bad json');
+  const cleanup = memory.lifecycle.clearRawIfCurrent('{bad json');
+
+  assert.equal(await memory.lifecycle.save(replacement), true);
+  assert.equal(await cleanup, false);
+  assert.equal(memory.raw, JSON.stringify(replacement));
+  assert.deepEqual(memory.value, replacement);
+});
+
+test('la sesión dañada se elimina si sigue siendo el contenido almacenado', async () => {
+  const memory = rawStore('{bad json');
+
+  assert.equal(await memory.lifecycle.clearRawIfCurrent('{bad json'), true);
+  assert.equal(memory.raw, null);
 });
 
 test('el cierre bloquea nuevas renovaciones hasta que se guarda un nuevo ingreso', async () => {

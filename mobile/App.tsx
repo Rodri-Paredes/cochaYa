@@ -13,7 +13,7 @@ import {
   ClipboardCheck, Crosshair, Droplets, FileText, ImagePlus, Layers3, Lightbulb, LogOut, MapPin,
   Plus, RefreshCw, Search, ShieldCheck, Sparkles, Trash2, Trees, UserRound, Wrench, CircleCheck,
 } from 'lucide-react-native';
-import {beginSessionLogout, clearSessionAtGeneration, parseStoredSession, persistProfileSession, persistSession, request, validateSession, type Session} from './api';
+import {beginSessionLogout, clearInvalidSession, clearSessionAtGeneration, parseStoredSession, persistProfileSession, persistSession, request, validateSession, type Session} from './api';
 import IncidentMap, {type MapIncident} from './IncidentMap';
 import AdminDuplicatePicker from './AdminDuplicatePicker';
 import {enablePush, disablePush, reconcilePushRegistration} from './push';
@@ -230,7 +230,7 @@ export default function App() {
       try {
         restored = parseStoredSession(raw);
       } catch {
-        await SecureStore.deleteItemAsync('session').catch(() => {});
+        await clearInvalidSession(raw).catch(() => false);
         if (active) setError('La sesión guardada no es válida. Inicia sesión de nuevo.');
         return;
       }

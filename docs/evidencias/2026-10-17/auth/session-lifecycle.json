@@ -6,10 +6,11 @@
     "Session writes and removals are serialized.",
     "A refresh result is persisted only for the same session generation, user, and refresh token that initiated it.",
     "Logout blocks refreshes until a later successful login, and profile edits merge with the currently stored session.",
-    "Repeated local cleanup succeeds when the session was already removed by another operation."
+    "Repeated local cleanup succeeds when the session was already removed by another operation.",
+    "Malformed-session cleanup compares the original raw value and session generation, so it cannot delete a later login."
   ],
   "localVerification": {
-    "sessionLifecycleTests": {"passed": 7, "failed": 0},
+    "sessionLifecycleTests": {"passed": 9, "failed": 0},
     "sessionContractTests": {"passed": 11, "failed": 0},
     "mobileTypecheck": "passed",
     "expoExport": {

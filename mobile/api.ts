@@ -65,6 +65,10 @@ export async function clearSessionAtGeneration(input: {expectedGeneration: numbe
   return sessionLifecycle.clearAtGeneration(input);
 }
 
+export async function clearInvalidSession(raw: string): Promise<boolean> {
+  return sessionLifecycle.clearRawIfCurrent(raw);
+}
+
 async function renew(sessionAtRequest: Session, expectedGeneration: number): Promise<string | null> {
   const current = await readStoredSession();
   if (sessionLifecycle.generation !== expectedGeneration || current?._id !== sessionAtRequest._id || current.refreshToken !== sessionAtRequest.refreshToken) return null;

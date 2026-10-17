@@ -3,7 +3,8 @@
 ## 2026-10-17 — Evitar restauración tardía de sesión Expo (CP-117)
 
 - Las renovaciones de token quedan asociadas a la generación y cuenta que las inició. Un cierre de sesión o ingreso posterior descarta el resultado viejo; guardar el perfil conserva el token más reciente y la limpieza local es idempotente.
-- Ciclo de sesión 7/7, contrato 11/11, typecheck y exportación Expo Android/iOS aprobados localmente. La verificación física y CI de esta actualización quedan pendientes. [Evidencia CP-117](evidencias/2026-10-17/auth/session-lifecycle.json).
+- La limpieza de una sesión dañada al iniciar también usa la generación y el contenido originales; no puede borrar una sesión válida guardada después.
+- Ciclo de sesión 9/9, contrato 11/11, typecheck y exportación Expo Android/iOS aprobados localmente. La verificación física y CI de esta actualización quedan pendientes. [Evidencia CP-117](evidencias/2026-10-17/auth/session-lifecycle.json).
 
 ## 2026-10-17 — Mostrar QR Expo Go en puerto alternativo (CP-118)
 
