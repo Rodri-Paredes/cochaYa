@@ -3,6 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const {createBackupWriteGate} = require('./lib/backupWriteGate.cjs');
+const {computeBuildFingerprint} = require('./lib/buildFingerprint.cjs');
+const buildFingerprint = computeBuildFingerprint();
 const app = express();
 const backupWriteGate = createBackupWriteGate();
 app.use(cors());
@@ -13,7 +15,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/incidents', require('./routes/incidents'));
 app.use('/api/catalogs', require('./routes/catalogs').router);
 app.use('/api/admin', require('./routes/admin'));
-app.get('/', (req, res) => res.json({ message: 'cochaYa! API disponible', version: '1.1.0' }));
+app.get('/', (req, res) => res.json({ message: 'cochaYa! API disponible', version: '1.1.0', buildFingerprint }));
 app.use((req, res) => res.status(404).json({ message: 'Ruta no encontrada' }));
 app.use((err, req, res, next) => res.status(err.status || 500).json({ message: err.type === 'entity.too.large' ? 'Las fotografías exceden el límite permitido' : 'No se pudo completar la solicitud' }));
 async function start() {

@@ -115,7 +115,9 @@ test('arranca MongoDB, API y web desde cero en carpeta temporal y cierra solo su
 
     const api = await fetch(`http://127.0.0.1:${selectedPorts.api}/`);
     assert.equal(api.status, 200);
-    assert.match(await api.text(), /cochaYa! API disponible/);
+    const apiBody = await api.json();
+    assert.equal(apiBody.message, 'cochaYa! API disponible');
+    assert.match(apiBody.buildFingerprint, /^[a-f0-9]{64}$/);
     const web = await fetch(`http://127.0.0.1:${selectedPorts.web}/`);
     assert.equal(web.status, 200);
     assert.match(await web.text(), /cochaYa!/);
@@ -204,6 +206,35 @@ test('ante un puerto de API ajeno informa el conflicto y conserva vivo el servic
     if (running) await stopLauncher(running.child).catch(() => {});
     foreign.closeAllConnections();
     await new Promise(resolveClose => foreign.close(resolveClose));
+    await rm(root, {recursive: true, force: true});
+  }
+});
+
+test('detecta una API cochaYa! antigua y no la detiene ni la declara lista', {timeout: 30000}, async () => {
+  const root = await fixture();
+  const selectedPorts = await ports();
+  const stale = createServer((request, response) => {
+    response.writeHead(200, {'Content-Type': 'application/json'});
+    response.end(JSON.stringify({message: 'cochaYa! API disponible', version: '1.1.0', buildFingerprint: 'old-build'}));
+  });
+  stale.listen(selectedPorts.api, '127.0.0.1');
+  await once(stale, 'listening');
+  let running;
+  try {
+    running = runLauncher(root, selectedPorts);
+    const launcherExited = once(running.child, 'exit');
+    const output = await waitForText(running, 'se inició con código anterior o no verificable', 20000);
+    const [code] = await launcherExited;
+    assert.equal(code, 1);
+    assert.match(output, /No se detuvo porque este lanzador no la creó/);
+    const response = await fetch(`http://127.0.0.1:${selectedPorts.api}/`);
+    assert.equal((await response.json()).buildFingerprint, 'old-build');
+    await assertPortClosed(selectedPorts.mongo);
+    running = undefined;
+  } finally {
+    if (running) await stopLauncher(running.child).catch(() => {});
+    stale.closeAllConnections();
+    await new Promise(resolveClose => stale.close(resolveClose));
     await rm(root, {recursive: true, force: true});
   }
 });

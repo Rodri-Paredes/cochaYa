@@ -2,7 +2,8 @@ const {spawn} = require('node:child_process');
 const {mkdirSync, readFileSync, writeFileSync, existsSync, lstatSync, chmodSync} = require('node:fs');
 const {resolve} = require('node:path');
 const {MongoClient} = require('../backend/node_modules/mongodb');
-const {isExpectedMongo, isCochaYaApi, isCochaYaWeb} = require('./start-local-contract.cjs');
+const {isExpectedMongo, isCochaYaApi, isCurrentCochaYaApi, isCochaYaWeb} = require('./start-local-contract.cjs');
+const {computeBuildFingerprint} = require('../backend/lib/buildFingerprint.cjs');
 
 const root = resolve(__dirname, '..');
 const defaultStatePath = resolve(root, '.local');
@@ -20,6 +21,7 @@ const dataPath = resolve(statePath, 'mongodb');
 const mongoUri = `mongodb://127.0.0.1:${mongoPort}/cochacity_demo_oct07`;
 const apiUrl = `http://127.0.0.1:${apiPort}`;
 const webUrl = `http://127.0.0.1:${webPort}`;
+const expectedApiFingerprint = computeBuildFingerprint();
 const children = [];
 
 function stopOwnedServices() {
@@ -87,7 +89,7 @@ async function probeMongo() {
   }
 }
 
-async function probeHttp(url, recognizes) {
+async function probeHttp(url, recognizes, isCurrent) {
   let response;
   try {
     response = await fetch(url, {signal: AbortSignal.timeout(1000)});
@@ -97,7 +99,12 @@ async function probeHttp(url, recognizes) {
     return {state: 'conflict', message: `No se pudo comprobar el servicio en ${url}: ${error.message}`};
   }
   const body = await response.text().catch(() => '');
-  if (response.ok && recognizes(body)) return {state: 'ready'};
+  if (response.ok && recognizes(body)) {
+    if (isCurrent && !isCurrent(body)) {
+      return {state: 'stale', message: 'La API cochaYa! activa se inició con código anterior o no verificable. No se detuvo porque este lanzador no la creó. Cierra la terminal propietaria y vuelve a ejecutar docs/start-local.cjs.'};
+    }
+    return {state: 'ready'};
+  }
   return {state: 'conflict', message: `El puerto de ${url} responde con otro servicio. No se detuvo ni reemplazó.`};
 }
 
@@ -108,7 +115,7 @@ async function waitUntilReady(name, probe, child) {
     if (child && child.exitCode !== null) throw Error(`${name} terminó durante el inicio (código ${child.exitCode}).`);
     const result = await probe();
     if (result.state === 'ready') return;
-    if (result.state === 'conflict' || result.state === 'blocked') throw Error(result.message);
+    if (result.state === 'conflict' || result.state === 'blocked' || result.state === 'stale') throw Error(result.message);
     await delay(500);
   }
   throw Error(`${name} no respondió dentro de 60 segundos.`);
@@ -130,10 +137,11 @@ async function ensureMongo() {
   return 'iniciada';
 }
 
-async function ensureHttpService({name, url, recognizes, command, args, cwd, env}) {
-  const probe = () => probeHttp(url, recognizes);
+async function ensureHttpService({name, url, recognizes, isCurrent, command, args, cwd, env}) {
+  const probe = () => probeHttp(url, recognizes, isCurrent);
   const existing = await probe();
   if (existing.state === 'ready') return 'reutilizada';
+  if (existing.state === 'stale') throw Error(existing.message);
   if (existing.state === 'conflict' || existing.state === 'blocked') throw Error(existing.message);
 
   const child = launch(command, args, {cwd, env, stdio: 'inherit'});
@@ -150,6 +158,7 @@ async function ensureHttpService({name, url, recognizes, command, args, cwd, env
 
     const api = await ensureHttpService({
       name: 'API', url: `${apiUrl}/`, recognizes: isCochaYaApi,
+      isCurrent: body => isCurrentCochaYaApi(body, expectedApiFingerprint),
       command: process.execPath, args: ['server.js'], cwd: resolve(root, 'backend'),
       env: {
         ...process.env, PORT: String(apiPort), MONGODB_URI: mongoUri, TEST_MEMORY_DB: 'false', SEED_DEMO: 'true',

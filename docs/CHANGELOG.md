@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-17 — Evitar reutilizar una API local desactualizada (CP-116)
+
+- La API publica una huella SHA-256 de sus fuentes y manifiestos; no incluye configuración, datos ni secretos. El lanzador compara el servicio activo con el código actual y, ante discrepancia, informa sin detener el proceso que pertenece a otra terminal.
+- Contratos 5/5, ciclo del lanzador 6/6, ocho suites unitarias backend e integración API 138/138 pasaron localmente. La API activa coincide y el lanzador reutiliza los servicios actuales. CI pendiente. [Evidencia](evidencias/2026-10-17/runtime/api-fingerprint.json).
+
 ## 2026-10-17 — Reiniciar la demo con el código actualizado (CP-115)
 
 - La API activa desde el 13/10 precedía la moderación de imágenes del 16/10. Se reinició ordenadamente el lanzador de cochaYa! desde el código vigente y se conservó la carpeta persistente de MongoDB; luego Metro se reinició con caché limpia y generó un QR nuevo.

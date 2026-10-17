@@ -1,0 +1,23 @@
+{
+  "checkId": "CP-116",
+  "date": "2026-10-17",
+  "purpose": "Prevent docs/start-local.cjs from silently reusing an API process that loaded older backend code.",
+  "implementation": {
+    "apiHealth": "The API root response now exposes a SHA-256 fingerprint over backend runtime source and dependency manifests.",
+    "launcher": "The launcher compares the active API fingerprint with the current source. A stale or unversioned cochaYa! API causes an explicit error; it is not stopped or reported ready.",
+    "fingerprint": "Opaque, 64-character hexadecimal value; excludes .env, local data and secrets."
+  },
+  "verification": {
+    "contractTests": "5/5 passed",
+    "launcherLifecycleTests": "6/6 passed, including stale cochaYa! API preserved and launcher-owned temporary MongoDB closed",
+    "backendUnitSuites": "8/8 passed",
+    "backendIntegration": "138/138 passed with isolated temporary MongoDB",
+    "activeApi": "HTTP 200; build fingerprint matched the current backend source",
+    "activeLauncherReuse": "Reported web, API and MongoDB reused without creating duplicate processes",
+    "expoMetro": "HTTP 200; packager-status:running"
+  },
+  "limitations": [
+    "GitHub Actions for this new commit has not yet run.",
+    "This guard detects stale server code; it does not prove phone behavior or photo moderation accuracy."
+  ]
+}

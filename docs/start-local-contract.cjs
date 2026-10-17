@@ -15,6 +15,16 @@ function isCochaYaApi(body) {
   }
 }
 
+function isCurrentCochaYaApi(body, expectedFingerprint) {
+  try {
+    const value = typeof body === 'string' ? JSON.parse(body) : body;
+    return isCochaYaApi(value) && typeof expectedFingerprint === 'string' &&
+      value.buildFingerprint === expectedFingerprint;
+  } catch {
+    return false;
+  }
+}
+
 function isCochaYaWeb(html) {
   return typeof html === 'string' &&
     /<title>\s*cochaYa!\s*·\s*Reportes ciudadanos de Cochabamba\s*<\/title>/i.test(html) &&
@@ -22,4 +32,4 @@ function isCochaYaWeb(html) {
     /<script\s+type=["']module["']\s+src=["']\/src\/main\.tsx(?:\?[^"']*)?["']/i.test(html);
 }
 
-module.exports = {isExpectedMongo, isCochaYaApi, isCochaYaWeb};
+module.exports = {isExpectedMongo, isCochaYaApi, isCurrentCochaYaApi, isCochaYaWeb};
