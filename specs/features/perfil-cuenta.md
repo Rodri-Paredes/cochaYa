@@ -14,8 +14,12 @@ Web y Expo permiten al ciudadano y al técnico consultar y actualizar su nombre,
 - Al reabrir web o Expo, la sesión restaurada pasa por la misma validación del contrato antes de habilitar pantallas autenticadas; una sesión incompleta o corrupta se elimina y solicita iniciar sesión otra vez.
 - Cerrar sesión limpia localmente los tokens y vuelve al acceso aunque el servidor no responda; la revocación remota y la desactivación de avisos se intentan antes, sin dejar al usuario atrapado dentro de la cuenta si falla la red.
 
+- Cada ruta protegida de la API que consulta o modifica cuentas, incidencias, catálogos, avisos o administración rechaza una solicitud sin sesión válida con HTTP 401; los endpoints exclusivos de administración rechazan con HTTP 403 a ciudadanos y técnicos. La única lectura pública de incidencias sigue siendo el mapa sintético con su lista de campos permitidos.
+
 ## Verificación
 
 Typecheck/export de Expo confirma compilación. El recorrido de actualización y cambio de contraseña debe validarse en teléfono con una cuenta de prueba; no usar credenciales reales en evidencias.
 
 Implementado en Expo el 13/10/2026. El usuario técnico/ciudadano puede abrir Perfil desde la navegación inferior; pruebas físicas de guardar nombre y cambio de contraseña pendientes. Ver CP-61. El 16/10 web/Expo añadieron validación de sesiones persistidas y cierre local aunque falle la API. Firefox aprobó login/registro incompletos, sesión web corrupta y logout con respuesta 503; la suite de parseo móvil, typecheck y exportación iOS/Android aprobaron. CP-80: la validación automatizada está aprobada; el comportamiento nativo de restauración/cierre aún requiere comprobarse en teléfono.
+
+CP-114: la suite de cierre HTTP recorre 27 combinaciones de rutas protegidas/método sin token, 12 operaciones de administración como ciudadano y técnico, y la lista permitida del mapa público. La suite completa pasó **81/81** en MongoMemoryServer temporal. Esto verifica los permisos API localmente; no cierra HTTPS de piloto ni recorridos físicos.

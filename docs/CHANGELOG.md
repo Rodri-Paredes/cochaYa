@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-17 — Recorrer las rutas protegidas de la API (CP-114)
+
+- La suite de cierre prueba 27 métodos protegidos sin sesión (todos 401), 12 operaciones administrativas con ciudadano y técnico (todas 403) y el mapa público con su respuesta limitada a casos sintéticos.
+- Cierre API **81/81** en MongoMemoryServer temporal. No se modificó comportamiento; HTTPS de piloto y pruebas en dispositivos siguen pendientes. [Matriz CP-114](TEST-MATRIX.md).
+
 ## 2026-10-17 — Comprobar la entrega del paquete Android en Metro (CP-112)
 
 - La API y Metro siguen respondiendo por LAN. Android Expo Go reporta que no carga, aunque Metro genera correctamente el bundle Android actual (9.286.363 bytes, HTTP 200) y este contiene la recuperación CP-110. Esto reduce el diagnóstico al dispositivo/red/Expo Go; falta capturar el error exacto en Android. iPhone abre, pero el selector/envío de fotos aún no se verificó. [Evidencia CP-112](evidencias/2026-10-16/runtime/photo-test-ready.json).

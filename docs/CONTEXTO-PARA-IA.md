@@ -2,6 +2,10 @@
 
 **Actualizado:** 2026-10-17. Este archivo es el punto de entrada para otra IA o una nueva conversación. Lee también [AGENTS.md](../AGENTS.md), [las especificaciones](../specs/README.md), [el estado de entrega](ESTADO-ENTREGA.md) y [la matriz de pruebas](TEST-MATRIX.md). Las solicitudes nuevas del usuario prevalecen.
 
+## Auditoría de permisos API — CP-114 (17/10/2026)
+
+La suite de cierre HTTP ahora cubre 27 métodos/rutas protegidos sin token; todos devuelven 401. Doce operaciones administrativas se prueban con ciudadano y técnico; todas devuelven 403. El mapa público responde sin sesión únicamente con casos sintéticos y los campos permitidos. Cierre de API **81/81** en MongoMemoryServer temporal. No se encontró una ruta privada sin protección en este inventario; HTTPS de piloto y recorridos físicos siguen pendientes. [Criterio](../specs/features/perfil-cuenta.md); [matriz CP-114](TEST-MATRIX.md). Próximo: obtener el error exacto que ve Android y completar la selección/envío de fotos en iPhone cuando el usuario pueda probarlo.
+
 ## Baja lógica segura de técnicos — CP-113 (16/10/2026)
 
 La API ya no permite desactivar a un técnico vinculado a una cuadrilla activa o con incidencias pendientes/en atención: devuelve 409 con pasos de resolución y deja `active` intacto. Después de retirar al técnico de las cuadrillas activas y reasignar sus tareas, se permite desactivarlo y sus tokens dejan de autorizar. Integración completa **138/138** en MongoDB temporal; incluye cuadrilla activa sin tareas, tarea abierta, estado conservado tras bloqueo, reasignación y baja válida. GitHub Actions completo pasó el 17/10 para el commit `5a2dc43` ([run 38983180247](https://github.com/Rodri-Paredes/cochaYa/actions/runs/38983180247)): API, compilación web, tipos Expo y exportaciones iOS/Android. [Criterio](../specs/features/panel-administrativo.md); [matriz CP-113](TEST-MATRIX.md). Próximo: seguir cerrando brechas funcionales locales; mantener selección/envío de fotos en iPhone y Android, push real, HTTPS/infraestructura piloto, participantes y respaldo supervisado externo como pendientes de verificación externa.
@@ -250,7 +254,7 @@ Comprobado: CP-33 carga sostenida aprobada localmente; API integración 113 y su
 
 No está al 100%: CP-67/68 en iPhone/Android, la foto que anteriormente congeló Expo, push APNs/FCM, instaladores firmados, HTTPS de piloto, pruebas con participantes y operación diaria de respaldos requieren teléfono, credenciales, infraestructura o personas externas. CP-74 en desconexión real móvil y CP-70/72/73/79 en interacción Expo física también quedan pendientes.
 
-La revisión estática de RNF-04 confirma que GridFS no tiene ruta de descarga propia y que `getIncidentById` verifica autorización antes de hidratar las imágenes y evidencias. CP-77 aprobó accesos negativos a fotos e historial en integración; HTTPS de piloto sigue pendiente.
+La revisión de RNF-04 confirma que GridFS no tiene ruta de descarga propia y que `getIncidentById` verifica autorización antes de hidratar las imágenes y evidencias. CP-77 aprobó accesos negativos a fotos e historial; CP-114 recorrió las rutas protegidas HTTP y denegaciones por rol. HTTPS de piloto sigue pendiente.
 
 ## Push real Expo — 15/10/2026
 

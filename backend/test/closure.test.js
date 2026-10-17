@@ -12,12 +12,12 @@ let count=0;const check=(name,fn)=>{fn();console.log('PASS '+(++count)+': '+name
  db=await MongoMemoryServer.create();await mongoose.connect(db.getUri());
  const User=require('../models/User'),Incident=require('../models/Incident'),Category=require('../models/Category'),Notice=require('../models/Notification'),Device=require('../models/PushDevice'),Delivery=require('../models/PushDelivery');
  await Promise.all([User,Incident,Category,Notice,Device,Delivery,require('../models/Session')].map(m=>m.init()));
- const c=await User.create({name:'Ciudadano prueba',email:'c@example.test',password:'test12345'}),a=await User.create({name:'Admin prueba',email:'a@example.test',password:'test12345',role:'admin'});
- await Category.create({name:'Baches',code:'potholes'});
+ const c=await User.create({name:'Ciudadano prueba',email:'c@example.test',password:'test12345'}),a=await User.create({name:'Admin prueba',email:'a@example.test',password:'test12345',role:'admin'}),t=await User.create({name:'Técnico prueba',email:'t@example.test',password:'test12345',role:'technician'});
+ const category=await Category.create({name:'Baches',code:'potholes'});
  server=require('../server').listen(0,'127.0.0.1');await once(server,'listening');const base='http://127.0.0.1:'+server.address().port+'/api';
  const req=async(path,token,body,method=body?'POST':'GET')=>{const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});return{status:r.status,body:await r.json()};};
  const login=email=>req('/auth/login',null,{email,password:'test12345'});
- const cs=(await login(c.email)).body,as=(await login(a.email)).body;
+ const cs=(await login(c.email)).body,as=(await login(a.email)).body,ts=(await login(t.email)).body;
  const refresh=await req('/auth/refresh',null,{refreshToken:cs.refreshToken});check('Renovación válida',()=>assert.equal(refresh.status,200));
  const sid=require('jsonwebtoken').decode(cs.token).sid;
  const expired=require('jsonwebtoken').sign({id:String(c._id),sid},process.env.JWT_SECRET,{expiresIn:-1});check('Acceso vencido rechazado',()=>assert.ok(expired));assert.equal((await req('/auth/me',expired)).status,401);
@@ -30,6 +30,26 @@ let count=0;const check=(name,fn)=>{fn();console.log('PASS '+(++count)+': '+name
  const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=';
  const payload={title:'=HYPERLINK("test")',description:'Incidencia sintética de prueba local',category:'potholes',latitude:-17.3895,longitude:-66.1568,images:[photo],operationKey:'test-notice-local'};
  const created=await req('/incidents',ct,payload);assert.equal(created.status,201,JSON.stringify(created.body));const id=created.body._id;
+ const routeId=new mongoose.Types.ObjectId().toString();
+ const protectedApiProbes=[
+  ['GET','/auth/me'],['PUT','/auth/me',{name:'Nombre protegido'}],
+  ['GET','/incidents'],['POST','/incidents',{}],['GET','/incidents/submission-status?key=missing-auth-001'],
+  ['GET','/incidents/nearby?latitude=-17.39&longitude=-66.15&category=potholes'],
+  ['GET',`/incidents/${id}`],['PUT',`/incidents/${id}`,{note:'Cambio protegido'}],['DELETE',`/incidents/${id}`],
+  ['GET','/catalogs/categories'],['GET','/catalogs/teams'],['POST','/catalogs/categories',{}],['PUT',`/catalogs/categories/${category._id}`,{active:false}],
+  ['POST','/catalogs/users',{}],['PUT',`/catalogs/users/${t._id}`,{active:false}],['POST','/catalogs/teams',{}],['PUT',`/catalogs/teams/${routeId}`,{active:false}],
+  ['GET','/admin/users'],['GET','/admin/technicians'],['GET','/admin/dashboard'],['GET','/admin/backups/status'],['GET','/admin/export'],
+  ['GET','/notifications'],['POST','/notifications/read-all',{}],['PUT',`/notifications/${routeId}/read`,{}],
+  ['POST','/notifications/devices',{token:'ExponentPushToken[local_test]'}],['DELETE','/notifications/devices',{token:'ExponentPushToken[local_test]'}]
+ ];
+ for(const [method,path,body] of protectedApiProbes){const result=await req(path,null,body,method);check(`RNF-04 sin sesión: ${method} ${path}`,()=>assert.equal(result.status,401,JSON.stringify(result.body)));}
+ const adminOnlyApiProbes=[
+  ['GET','/admin/users'],['GET','/admin/technicians'],['GET','/admin/dashboard'],['GET','/admin/backups/status'],['GET','/admin/export'],
+  ['GET','/catalogs/teams'],['POST','/catalogs/categories',{code:'blocked_category',name:'No autorizada'}],['PUT',`/catalogs/categories/${category._id}`,{active:false}],
+  ['POST','/catalogs/users',{name:'No autorizado',email:'blocked@example.test',role:'admin',password:'test12345'}],['PUT',`/catalogs/users/${t._id}`,{active:false}],
+  ['POST','/catalogs/teams',{name:'No autorizada',members:[t._id]}],['PUT',`/catalogs/teams/${routeId}`,{active:false}]
+ ];
+ for(const [role,token] of [['ciudadano',ct],['técnico',ts.token]])for(const [method,path,body] of adminOnlyApiProbes){const result=await req(path,token,body,method);check(`RNF-04 ${role} denegado: ${method} ${path}`,()=>assert.equal(result.status,403,JSON.stringify(result.body)));}
  const hiddenMap=await req('/incidents/public-map');check('Mapa público oculta reportes ciudadanos',()=>{assert.equal(hiddenMap.status,200);assert.equal(hiddenMap.body.items.length,0);});
  await Incident.updateOne({_id:id},{$set:{demoPublic:true}});
  const demoMap=await req('/incidents/public-map');check('Mapa público solo expone campos sintéticos seguros',()=>{assert.equal(demoMap.body.items.length,1);assert.deepEqual(Object.keys(demoMap.body.items[0]),['id','title','category','categoryName','status','latitude','longitude']);assert.equal(demoMap.body.items[0].id,id);});
