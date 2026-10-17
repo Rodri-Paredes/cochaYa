@@ -1,0 +1,27 @@
+{
+  "checkId": "CP-117",
+  "date": "2026-10-17",
+  "purpose": "Prevent stale Expo token refreshes and profile writes from restoring or overwriting credentials during account changes.",
+  "implementation": [
+    "Session writes and removals are serialized.",
+    "A refresh result is persisted only for the same session generation, user, and refresh token that initiated it.",
+    "Logout blocks refreshes until a later successful login, and profile edits merge with the currently stored session.",
+    "Repeated local cleanup succeeds when the session was already removed by another operation."
+  ],
+  "localVerification": {
+    "sessionLifecycleTests": {"passed": 7, "failed": 0},
+    "sessionContractTests": {"passed": 11, "failed": 0},
+    "mobileTypecheck": "passed",
+    "expoExport": {
+      "android": "passed; 4.1 MB bundle",
+      "ios": "passed; 4.1 MB bundle"
+    },
+    "diffCheck": "passed"
+  },
+  "notVerified": [
+    "GitHub Actions for the CP-117 change.",
+    "Restoring and closing a session on a physical phone.",
+    "Android Expo Go loading and the complete phone workflows."
+  ],
+  "privacy": "No account credentials, personal data, or real user session were included."
+}

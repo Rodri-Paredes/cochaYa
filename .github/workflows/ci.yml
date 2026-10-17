@@ -45,6 +45,7 @@ jobs:
       - name: Comprobar tipos móviles
         run: |
           npm run test:session --prefix mobile
+          npm run test:session-lifecycle --prefix mobile
           npm run test:request-failure --prefix mobile
           npm run test:image-pipeline --prefix mobile
           node --test mobile/test/photo-picker-gate.test.cjs

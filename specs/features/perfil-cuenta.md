@@ -13,7 +13,7 @@ Web y Expo permiten al ciudadano y al técnico consultar y actualizar su nombre,
 - Una respuesta inválida al renovar sesión se trata como sesión vencida: no se guarda un token vacío ni se conserva una sesión que el cliente no puede validar.
 - Al reabrir web o Expo, la sesión restaurada pasa por la misma validación del contrato antes de habilitar pantallas autenticadas; una sesión incompleta o corrupta se elimina y solicita iniciar sesión otra vez.
 - Cerrar sesión limpia localmente los tokens y vuelve al acceso aunque el servidor no responda; la revocación remota y la desactivación de avisos se intentan antes, sin dejar al usuario atrapado dentro de la cuenta si falla la red.
-
+- En Expo, una renovación de acceso pendiente no puede volver a guardar credenciales después de iniciar el cierre de sesión ni reemplazar una sesión iniciada posteriormente. Las escrituras de perfil conservan el token de acceso más reciente si la renovación termina mientras se guarda el perfil. Si otra operación ya borró la sesión local, el cierre considera completada la limpieza y no muestra un error falso.
 - Cada ruta protegida de la API que consulta o modifica cuentas, incidencias, catálogos, avisos o administración rechaza una solicitud sin sesión válida con HTTP 401; los endpoints exclusivos de administración rechazan con HTTP 403 a ciudadanos y técnicos. La única lectura pública de incidencias sigue siendo el mapa sintético con su lista de campos permitidos.
 
 ## Verificación

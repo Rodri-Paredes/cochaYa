@@ -13,7 +13,7 @@ import {
   ClipboardCheck, Crosshair, Droplets, FileText, ImagePlus, Layers3, Lightbulb, LogOut, MapPin,
   Plus, RefreshCw, Search, ShieldCheck, Sparkles, Trash2, Trees, UserRound, Wrench, CircleCheck,
 } from 'lucide-react-native';
-import {parseStoredSession, request, validateSession, type Session} from './api';
+import {beginSessionLogout, clearSessionAtGeneration, parseStoredSession, persistProfileSession, persistSession, request, validateSession, type Session} from './api';
 import IncidentMap, {type MapIncident} from './IncidentMap';
 import AdminDuplicatePicker from './AdminDuplicatePicker';
 import {enablePush, disablePush, reconcilePushRegistration} from './push';
@@ -287,7 +287,7 @@ export default function App() {
   const login = () => run(async () => {
     const value = await request<Session>(authMode === 'register' ? '/auth/register' : '/auth/login', {email, password, ...(authMode === 'register' ? {name} : {})});
     validateSession(value);
-    await SecureStore.setItemAsync('session', JSON.stringify(value)); setUser(value); setPassword(''); setTaskFilter('all'); setTaskSearch(''); setScreen('home'); setAdminPage(1); setAdminPeriod({from: '', to: ''}); setAdminFromDraft(''); setAdminToDraft(''); await load(value, 1, 'all', '', {from: '', to: ''});
+    if (!await persistSession(value)) throw Error('La sesión cambió antes de guardarse. Vuelve a ingresar.'); setUser(value); setPassword(''); setTaskFilter('all'); setTaskSearch(''); setScreen('home'); setAdminPage(1); setAdminPeriod({from: '', to: ''}); setAdminFromDraft(''); setAdminToDraft(''); await load(value, 1, 'all', '', {from: '', to: ''});
   });
   const taskDraft = selected ? drafts[selected._id] || {note: '', evidence: []} : {note: '', evidence: []};
   const adminDraftChanges = buildAdminChanges(adminBaseline.current, {assignee: adminAssignee, team: adminTeamChoice, priority: adminPriority});
@@ -296,13 +296,14 @@ export default function App() {
   };
   const logout = () => run(async () => {
     let refreshToken: string | undefined;
-    try {refreshToken = JSON.parse(await SecureStore.getItemAsync('session') || '{}').refreshToken;} catch {}
+    try {refreshToken = parseStoredSession(await SecureStore.getItemAsync('session') || '').refreshToken;} catch {}
+    const clearGeneration = beginSessionLogout();
     let pushRevocationFailed = false;
     let sessionRevocationFailed = false;
     let localClearFailed = false;
     try {await disablePush();} catch {pushRevocationFailed = true; await SecureStore.deleteItemAsync('pushToken').catch(() => {});}
     try {await request('/auth/logout', {refreshToken});} catch {sessionRevocationFailed = true;}
-    try {await SecureStore.deleteItemAsync('session');} catch {localClearFailed = true;}
+    try {await clearSessionAtGeneration({expectedGeneration: clearGeneration, userId: user!._id, refreshToken});} catch {localClearFailed = true;}
     setUser(null); setItems([]); setNotices([]); setSelected(undefined); setPhotos([]); setDrafts({}); setTaskFilter('all'); setTaskSearch(''); setAdminPeriod({from: '', to: ''}); setAdminFromDraft(''); setAdminToDraft(''); setAdminPeriodOpen(false); setAdminPeriodError(''); setPassword(''); setAuthMode('landing'); setScreen('home');
     if (localClearFailed) setError('Se cerró la pantalla, pero no se pudo borrar la sesión guardada. Vuelve a intentarlo.');
     else if (pushRevocationFailed || sessionRevocationFailed) setError('Sesión cerrada en este dispositivo. No se pudo confirmar la desactivación remota; inténtalo cuando vuelva la conexión.');
@@ -315,8 +316,9 @@ export default function App() {
     if (currentPassword && !newPassword) throw Error('Escribe la nueva contraseña que quieres utilizar.');
     if (newPassword && newPassword.length < 8) throw Error('La nueva contraseña debe tener al menos 8 caracteres.');
     const updated = await request<Pick<Session, 'name' | 'email' | 'role'>>('/auth/me', {name: cleanName, ...(newPassword ? {currentPassword, newPassword} : {})}, 'PUT');
-    const next = {...user!, ...updated};
-    await SecureStore.setItemAsync('session', JSON.stringify(next)); setUser(next);
+    const next = await persistProfileSession(user!._id, updated);
+    if (!next) throw Error('La sesión cambió mientras guardábamos el perfil. Vuelve a ingresar.');
+    setUser(next);
     setProfileName(updated.name); setCurrentPassword(''); setNewPassword(''); setMessage('Perfil actualizado.');
   }, 'Guardando tu perfil');
   async function choosePhoto(camera: boolean, target: 'report' | 'evidence') {

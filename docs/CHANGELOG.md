@@ -1,5 +1,14 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-17 — Evitar restauración tardía de sesión Expo (CP-117)
+
+- Las renovaciones de token quedan asociadas a la generación y cuenta que las inició. Un cierre de sesión o ingreso posterior descarta el resultado viejo; guardar el perfil conserva el token más reciente y la limpieza local es idempotente.
+- Ciclo de sesión 7/7, contrato 11/11, typecheck y exportación Expo Android/iOS aprobados localmente. La verificación física y CI de esta actualización quedan pendientes. [Evidencia CP-117](evidencias/2026-10-17/auth/session-lifecycle.json).
+
+## 2026-10-17 — Mostrar QR Expo Go en puerto alternativo (CP-118)
+
+- El puerto 8081 ya estaba ocupado y no se detuvo su proceso. Expo quedó activo en modo Expo Go por `exp://192.168.0.38:8082`; Metro, bundle Android y API responden HTTP 200. Falta confirmar Android con este QR nuevo. [Evidencia CP-118](evidencias/2026-10-17/runtime/android-qr.json).
+
 ## 2026-10-17 — Evitar reutilizar una API local desactualizada (CP-116)
 
 - La API publica una huella SHA-256 de sus fuentes y manifiestos; no incluye configuración, datos ni secretos. El lanzador compara el servicio activo con el código actual y, ante discrepancia, informa sin detener el proceso que pertenece a otra terminal.

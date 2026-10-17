@@ -6,6 +6,7 @@
   "scripts": {
     "start": "expo start",
     "test:session": "node test/session-validation.test.cjs",
+    "test:session-lifecycle": "node test/session-lifecycle.test.cjs",
     "test:request-failure": "node test/request-failure.test.cjs",
     "test:image-pipeline": "node test/image-upload-pipeline.test.cjs",
     "test:notification-open": "node test/notification-open.test.cjs",
