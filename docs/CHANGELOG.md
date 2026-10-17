@@ -1,5 +1,10 @@
 # Registro de cambios de cochaYa!
 
+## 2026-10-17 — Reiniciar la demo con el código actualizado (CP-115)
+
+- La API activa desde el 13/10 precedía la moderación de imágenes del 16/10. Se reinició ordenadamente el lanzador de cochaYa! desde el código vigente y se conservó la carpeta persistente de MongoDB; luego Metro se reinició con caché limpia y generó un QR nuevo.
+- API/web y Metro responden HTTP 200; los bundles de iOS/Android contienen la API LAN actual y el timeout CP-110. La confirmación de Expo Go en Android, la galería y el envío de fotos siguen pendientes de teléfono. [Evidencia](evidencias/2026-10-17/runtime/refresh.json).
+
 ## 2026-10-17 — Recorrer las rutas protegidas de la API (CP-114)
 
 - La suite de cierre prueba 27 métodos protegidos sin sesión (todos 401), 12 operaciones administrativas con ciudadano y técnico (todas 403) y el mapa público con su respuesta limitada a casos sintéticos.

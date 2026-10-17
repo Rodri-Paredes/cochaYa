@@ -1,0 +1,32 @@
+{
+  "checkId": "CP-115",
+  "date": "2026-10-17",
+  "purpose": "Reload the local demo after finding that its API process predates the current photo-moderation code.",
+  "before": {
+    "launcherStarted": "2026-10-13T11:04:04-04:00",
+    "apiStarted": "2026-10-13T11:04:06-04:00",
+    "moderationSourceModified": "2026-10-16T17:31:16-04:00"
+  },
+  "action": "Sent SIGTERM to the cochaYa! launcher process, which stopped only its owned MongoDB/API/web children; restarted docs/start-local.cjs using the existing .local/mongodb directory. The older Metro was verified serving current code, then restarted with --clear to provide a fresh QR.",
+  "after": {
+    "launcherPid": 1040857,
+    "apiPid": 1041203,
+    "webPid": 1041297,
+    "apiRoot": {"status": 200, "body": {"message": "cochaYa! API disponible", "version": "1.1.0"}},
+    "webRoot": {"status": 200},
+    "metroStatus": {"status": 200, "body": "packager-status:running"},
+    "metroPid": 1051544,
+    "expoGoUrl": "exp://192.168.0.38:8081",
+    "androidBundle": {"status": 200, "bytes": 9286098, "currentApiUrlPresent": true, "photoPickerTimeoutPresent": true},
+    "iosBundle": {"status": 200, "bytes": 9275118, "currentApiUrlPresent": true, "photoPickerTimeoutPresent": true}
+  },
+  "deviceStatus": {
+    "iphoneExpoGo": "User previously confirmed the app opens.",
+    "androidExpoGo": "User reports the app does not load; exact device error remains unknown.",
+    "photoSelectionAndSubmission": "Not physically confirmed."
+  },
+  "limitations": [
+    "HTTP health and bundle checks do not prove the Android app opens or that a photo is classified correctly.",
+    "No user photo or sensitive data was included in this evidence."
+  ]
+}
