@@ -30,9 +30,7 @@
     "apiBaseInProcessEnvironment": "http://192.168.0.38:5004/api",
     "deepLink": "exp://192.168.0.38:8081",
     "physicalDeviceConnectionVerified": true,
-    "userConfirmedExpoGoLoadsOn": [
-      "iPhone"
-    ],
+    "userConfirmedExpoGoLoadsOn": ["iPhone"],
     "androidLoadConfirmed": false,
     "photoSelectionConfirmed": false
   }

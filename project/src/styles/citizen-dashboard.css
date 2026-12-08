@@ -53,3 +53,43 @@
 @media(max-width:900px){.citizen-hero{align-items:flex-start;flex-direction:column;gap:20px;padding:26px}.citizen-hero-actions{display:flex;flex-wrap:wrap}.citizen-dashboard-grid{grid-template-columns:minmax(0,1fr) minmax(220px,.72fr)}}
 @media(max-width:640px){.citizen-dashboard{gap:15px}.citizen-hero{min-height:0;gap:18px;border-radius:20px;padding:23px 20px}.citizen-hero h2{font-size:26px}.citizen-hero p{font-size:13px}.citizen-hero-actions{display:grid;width:100%;grid-template-columns:1fr}.citizen-metrics{gap:8px}.citizen-metric{min-height:100px;align-items:flex-start;flex-direction:column;gap:8px;border-radius:16px;padding:12px}.citizen-metric-icon{width:32px;height:32px;border-radius:10px}.citizen-metric-icon svg{width:16px;height:16px}.citizen-metric strong{font-size:21px}.citizen-metric div>span{margin-top:4px;font-size:10px}.citizen-dashboard-grid{grid-template-columns:1fr;gap:12px}.citizen-section{border-radius:18px;padding:17px}.citizen-map-card{min-height:185px;border-radius:18px}.citizen-error{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.citizen-dashboard *{scroll-behavior:auto!important;transition:none!important}}
+
+/* CP-157: citizen workspace follows the same civic visual system as operations. */
+.citizen-dashboard{gap:18px}
+.citizen-hero{min-height:188px;border:1px solid #dce4e9;border-left:4px solid #1b5ed7;border-radius:9px;background:#fff;color:#183247;padding:30px 32px}
+.citizen-hero::after{display:none}
+.citizen-eyebrow{color:#47647c;font-size:12px;font-weight:600;letter-spacing:0}
+.citizen-hero h2{max-width:18ch;margin:9px 0;color:#153249;font-size:clamp(26px,2.5vw,34px);font-weight:600;letter-spacing:-.045em}
+.citizen-hero p{color:#536a7b;font-size:14px;line-height:1.55}
+.citizen-hero-actions{min-width:215px}
+.citizen-primary-action,.citizen-secondary-action{min-height:44px;border-radius:6px;font-size:13px;font-weight:600;transition:background-color .15s ease}
+.citizen-primary-action{background:#1b5ed7;color:#fff}
+.citizen-primary-action:hover{background:#164eac;color:#fff;transform:none}
+.citizen-secondary-action{border:1px solid #c9d8e4;background:#fff;color:#1c4c83}
+.citizen-secondary-action:hover{background:#f3f7fb}
+.citizen-metrics{overflow:hidden;gap:0;border:1px solid #dce4e9;border-radius:9px;background:#fff}
+.citizen-metric{min-height:102px;gap:12px;border:0;border-radius:0;padding:18px 22px}
+.citizen-metric+.citizen-metric{border-left:1px solid #e3e9ed}
+.citizen-metric-icon{width:34px;height:34px;border-radius:6px}
+.citizen-metric strong{color:#153249;font-size:30px;font-weight:600}
+.citizen-metric div>span{color:#60778a;font-size:12px}
+.citizen-section,.citizen-map-card{border-color:#dce4e9;border-radius:9px;box-shadow:none}
+.citizen-section-heading h2{color:#153249;font-size:19px;font-weight:600}
+.citizen-eyebrow-light{color:#416a96}
+.citizen-report-pin,.citizen-refresh,.citizen-map-icon{border-radius:6px}
+.citizen-report-info strong{font-size:14px;font-weight:600}
+.citizen-report-info small{font-size:12px}
+.citizen-map-card{background:#e8f0f2}
+.citizen-map-card::before{opacity:.34}
+.citizen-map-title{font-weight:600}
+@media(max-width:640px){
+ .citizen-dashboard{gap:14px}
+ .citizen-hero{padding:20px;border-radius:8px}
+ .citizen-hero h2{font-size:26px}
+ .citizen-hero p{font-size:13px}
+ .citizen-metric{min-height:100px;align-items:flex-start;flex-direction:column;gap:8px;padding:11px}
+ .citizen-metric-icon{width:30px;height:30px}
+ .citizen-metric strong{font-size:23px}
+ .citizen-metric div>span{font-size:11px;line-height:1.3}
+ .citizen-section,.citizen-map-card{border-radius:8px}
+}

@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-05T16:05:36.150Z",
+  "backupCreatedAt": "2026-11-05T16:05:35.719Z",
+  "collections": 4,
+  "documents": 4,
+  "durationMs": 299.8482170000002,
+  "scheduledFile": "cochaya-backup-20261105T160535681Z.ejson",
+  "backupDirectoryMode": "0700",
+  "backupFileMode": "0600",
+  "coordination": [
+    "notifications-paused",
+    "writes-paused",
+    "notifications-resumed"
+  ],
+  "checks": [
+    "El programador creó una copia real desde MongoDB temporal aislado",
+    "Carpeta 0700 y archivo EJSON 0600",
+    "Pausa y reanudación del trabajador interno de avisos alrededor de la copia",
+    "Reporte e historial recuperados desde la copia programada",
+    "Fotografía GridFS recuperada byte a byte",
+    "Contraseña cifrada operativa e índice geoespacial recuperado",
+    "Destino no vacío y URI remota rechazados"
+  ],
+  "limitations": "La prueba usa MongoDB temporal de recuperación, no la base ni el sistema de archivos de respaldo del usuario. No demuestra almacenamiento fuera del host, supervisión diaria ni RPO/RTO de piloto."
+}

@@ -1,5 +1,289 @@
 # Registro de cambios de cochaYa!
 
+## 2026-12-07 — Corrección final de la defensa privada (PD-02)
+
+- Se corrigió la portada con el título completo de la tesis, se restauró la redacción formal del objetivo general y de los seis específicos y se eliminó la palabra descartada de la presentación.
+- Se incorporaron requisitos funcionales y no funcionales, un diagrama de casos de uso con actores y asociaciones y logotipos auténticos de las tecnologías en el marco teórico. La metodología identifica el tablero GitHub Projects como incorporado retrospectivamente.
+- El PDF nuevo de 40 diapositivas conserva capturas reales de producto, iPhone, tablero y pruebas HTTP. Se revisó la maquetación; la evidencia citada mantiene sus límites y no se atribuyen nuevas pruebas del software.
+
+## 2026-12-06 — Presentación de defensa privada (PD-01)
+
+- Se preparó un PDF 16:9 de 39 diapositivas con mayor variedad visual, logo institucional, objetivos repartidos, tres justificaciones, diagramas de lectura ampliada y menos pantallas repetidas del prototipo.
+- Se añadieron capturas reales de GitHub Projects y solicitudes HTTP, evidencia de permisos, alcance explícito de las pruebas y método de estimación de Bs 31.746. Las recomendaciones tratan mejoras funcionales del producto.
+- Se renderizaron e inspeccionaron todas las diapositivas en hojas de contacto y las críticas a tamaño completo; el original de 42 diapositivas quedó intacto. No se hicieron pruebas nuevas del software.
+
+## 2026-12-03 — Rediseño visual web (CP-157)
+
+- Se sustituyó la apariencia de tarjetas repetidas por un sistema de trabajo urbano: tipografía Fira Sans local en WOFF2, menú oscuro, encabezados con jerarquía, bordes discretos y controles consistentes. Ciudadano, técnico, administración y vistas públicas comparten la nueva dirección.
+- Indicadores presenta los cuatro datos en una franja, filtros compactos, categorías, mapa de calor y tabla diaria con niveles de lectura distintos. Los tiempos de cierre inferiores a una hora se muestran sin un `0.00 d` engañoso.
+- Se corrigieron el selector de roles móvil, los metadatos iniciales en inglés y el favicon heredado de Vite; la pestaña identifica cochaYa! en español.
+- Auditoría Firefox de 40 combinaciones a 1366/390 px: cero desbordamientos y errores de consola. Regresión de Mis reportes, mapas, catálogos, indicadores e informe PDF aprobada. Capturas y resultados en `docs/evidencias/2026-12-03-cp157/`. Expo nativo no fue objeto de esta revisión visual.
+
+## 2026-12-02 — Experiencia transversal en web (CP-156)
+
+- Se revisaron 40 combinaciones de rutas públicas y de los tres roles a 1366 y 390 px. No se observaron desbordamientos horizontales ni errores de consola en el recorrido completo.
+- Administración muestra primero los casos en pantallas estrechas; al elegir uno, lleva a su gestión. El respaldo local queda en una sección desplegable secundaria.
+- Las acciones del técnico conservan texto en móvil y sus filtros no aparentan métricas vacías. Registrar incidencia usa un título coherente con el menú y pistas propias de cada categoría. El menú móvil cierra con Escape y declara el control que abre.
+- TypeScript web y Expo, compilación web y ESLint dirigido aprobados (un aviso existente de Fast Refresh). La revisión visual se hizo en navegador, no en iPhone o Android nativos. Evidencia en `docs/evidencias/2026-12-02-cp156/`.
+- El 03/12 se repitió la regresión de Mis reportes, mapas de ubicación, catálogos, indicadores e informe PDF en Firefox con la API y MongoDB de demostración: todos los controles pasaron y la consola quedó sin errores. Resultado en `docs/evidencias/2026-12-02-cp156/regresion/resultado.json`.
+
+## 2026-12-02 — Lectura y navegación de Mis reportes (CP-155)
+
+- Se separaron los filtros de categoría y estado que se superponían en móvil; búsqueda y acciones ahora conservan una disposición clara a 390 px.
+- El detalle muestra el estado explicado y la última actualización, sitúa el evento más reciente primero, amplía las fotografías y ofrece el mapa centrado en la ubicación del reporte.
+- Firefox real verificó lista, detalle y mapa a 390/1366 px sin errores de consola; typecheck, ESLint y build web aprobaron. Capturas en `docs/evidencias/2026-12-02-cp155/`.
+
+## 2026-12-02 — Ubicación directa de la tarea técnica (CP-154)
+
+- «Ver mapa» desde la ficha técnica centra la incidencia a zoom 17, muestra solo su punto y permite volver al detalle. El botón del encabezado conserva el mapa de la página actual.
+- Firefox real comprobó ambos recorridos sin errores de consola; typecheck, ESLint de archivos modificados y build web aprobaron. Evidencia en `docs/evidencias/2026-12-02-cp154/`.
+
+## 2026-12-02 — Consulta y gestión web acotadas (CP-153)
+
+- Mis reportes y tareas técnicas consultan resúmenes paginados con filtros de categoría; sus mapas se abren dentro de la vista y muestran los puntos de la página. El detalle autorizado se solicita al seleccionarlo.
+- Administración separa Usuarios, Categorías y Cuadrillas; permite generar contraseñas iniciales, designar jefe dentro del equipo y eliminar una categoría sin incidencias. La API informa correctamente el estado activo de los técnicos ofrecidos para cuadrillas.
+- Indicadores desglosa los registros al seleccionar un día. El informe técnico reúne cuadrillas, asignaciones y avances por período y se puede guardar como PDF mediante la impresión del navegador.
+- Firefox real, API/Mongo temporal (151/151), TypeScript, compilación web y ESLint verificaron el cambio. Se imprimió y revisó un PDF A4 de una página; las capturas, el PDF y el resultado están en `docs/evidencias/2026-11-30-cp153/`.
+
+## 2026-11-30 — Inicio de Expo con IP de red actual (CP-152)
+
+- `docs/start-expo-lan.cjs` detecta la interfaz LAN predeterminada, configura el QR de Expo y la URL de API móvil con la misma IP y permite reiniciar Metro al cambiar de Wi-Fi sin editar código.
+- La demo local, web y API respondieron por LAN; Metro sirvió el bundle iOS con la API actual. La conexión en la red universitaria y la apertura en el teléfono se comprobarán allí.
+
+## 2026-11-19 — Revisión inicial de tribunal (DOC-19)
+
+- Copia de trabajo con marco teórico ampliado, diccionario de datos, seguridad, Scrum/Kanban, portada y conclusiones ajustadas.
+- Ampliaciones de diagrama; render 209 páginas, 247 referencias de índice verificadas. Citas automáticas de Word aún no implementadas ni verificadas; documento no es entrega final.
+
+## 2026-11-13 — Ampliación del tablero y capturas (DOC-18)
+
+- Se añadieron 12 tarjetas retrospectivas de tareas ya comprobadas, con referencia a sus pruebas y alcance. Tablero privado: 34 tareas, sin retirar las 22 anteriores.
+- Se capturó el tablero real y una tarjeta y se actualizó una copia de la tesis; render de 196 páginas y 231 referencias verificadas sin diferencias.
+
+## 2026-11-13 — Carga de Registrar incidente (CP-151)
+
+- Se incorporó la pantalla de reporte a la carga inicial de la web para que abrir «Registrar incidencia» no dependa de una importación diferida.
+- Brave por HTTP/IP no exponía `crypto.randomUUID`; el formulario ahora genera una clave idempotente compatible y abre correctamente por LAN.
+
+## 2026-11-11 — Capturas de tareas en capítulo II (DOC-17)
+
+- Se pusieron tres capturas reales de tarjetas junto al tablero del capítulo II y se conservaron en el anexo.
+- Numeración y referencias actualizadas; documento renderizado, 231 referencias sin diferencias.
+
+## 2026-11-11 — Detalles de tareas de GitHub Projects (DOC-16)
+
+- Se incorporaron tres capturas reales de tarjetas en los estados completado, verificación y pendiente al anexo D.5.
+- Nuevo Word renderizado en 194 páginas; 231 referencias de índice verificadas sin diferencias. Sin nuevas pruebas de software.
+
+## 2026-11-11 — Vista real en GitHub Projects (DOC-15)
+
+- Se creó la vista Board con tres columnas en español y se alinearon las 22 tarjetas con su estado documentado.
+- Captura real de GitHub incluida en nueva copia del Word, con fuente y fecha en la figura 2.23 y el anexo D.
+
+## 2026-11-11 — Script de importación a GitHub Projects (DOC-14)
+
+- Importador con vista previa, comprobación de acceso, privacidad y tarjetas identificadas para reejecución.
+- Verificadas 22 filas y estados; GitHub Projects requiere ampliar autorización. No hubo escrituras remotas.
+
+## 2026-11-11 — Tablero del backlog (DOC-13)
+
+- Tablero local con tres columnas, búsqueda, criterios y evidencia de cada tarea. Fuente: backlog real del repositorio.
+- Captura real incorporada en figura 2.23 del Word; procedencia y ejecución explicadas en anexo D.
+
+## 2026-11-11 — Capturas reales y anexos integrados (DOC-12)
+
+- Se reemplazaron las láminas de gestión reconstruidas por capturas reales de fuentes del repositorio, con procedencia explícita.
+- Se incorporaron respuestas API, persistencia MongoDB y registros originales en los anexos B/C; fuentes de gestión en D. Eliminada la dependencia documental del ZIP.
+- Word conservado en una nueva entrega; 192 páginas renderizadas y 231 referencias de índice verificadas sin diferencias. Sin nuevas pruebas funcionales.
+
+## 2026-11-11 — Redacción de evidencia móvil (DOC-11)
+
+- Se reformuló el alcance móvil en el Word final conforme a las capturas y se enlazó la persistencia con las pruebas técnicas independientes. Se mantuvieron formato, fotos, figuras e índices. Corrección de fechas de referencia y voz académica. Sin nuevas pruebas funcionales.
+
+## 2026-11-11 — Capturas de envío en iPhone (E-MOV-01 / DOC-10)
+
+- Se incorporaron las dos capturas originales entregadas por el usuario, con modelo y versiones comunicadas, al capítulo III y al registro de pruebas; también se añadieron al anexo de evidencias.
+- Se revisaron las 158 páginas en vista general y las páginas intervenidas, y se comprobaron 228 referencias de índice sin diferencias. La imagen no verifica por sí sola persistencia ni sustituye la evaluación móvil completa.
+
+## 2026-11-11 — Preparar Expo para evidencia en iPhone (CP-150)
+
+- Se iniciaron MongoDB, API, web y Metro para Expo Go SDK 58 por LAN; se comprobó el paquete iOS HTTP 200 con la API configurada. La prueba física y la captura permanecen pendientes.
+
+## 2026-11-11 — Evidencias técnicas y seguimiento ampliados (DOC-09)
+
+- Se preparó una revisión documental con relaciones de clases y MongoDB conectadas, y una vista de cambios fechados de Git junto al tablero retrospectivo.
+- Se repitió la prueba aislada y se conservaron respuestas, documentos MongoDB y referencias GridFS sin credenciales. El ZIP incluye código y una variante portable que se reprodujo desde una extracción con dependencias locales. Queda pendiente la evidencia física del iPhone y no se atribuyen reuniones o sprints no documentados.
+
+## 2026-11-11 — Observaciones adicionales del tutor (DOC-08)
+
+- Se corrigió una copia de la V2: modelos de dominio y datos, componentes, despliegue, explicación de la herramienta HTTP y evidencia de gestión reconstruida. Se aclararon sus limitaciones y las de la prueba física.
+- Se repitió la cohorte con las tres categorías del alcance en MongoDB temporal y se conservaron las respuestas con redacciones de seguridad. Render de 155 páginas y 226 referencias de índice verificadas; falta documentación histórica de las iteraciones y captura del iPhone.
+
+## 2026-11-09 — Recuperar conexión de Expo tras cambio de red
+
+- La computadora cambió de IP y Expo conservaba la dirección anterior. Se reinició solo Metro con la IP LAN vigente, se comprobó la API en el bundle iOS y el usuario confirmó que vuelve a abrir y cargar reportes en el iPhone. La base y los demás servicios se conservaron.
+
+## 2026-11-09 — Pasos claros de ubicación y atención técnica (CP-148)
+
+- Expo exige confirmar el punto antes de buscar reportes cercanos y muestra el error de búsqueda junto al control. La consulta GPS se detiene tras 20 s y ofrece usar el mapa; una respuesta tardía no modifica las coordenadas.
+- Web y Expo aclaran que los avances guardados permanecen en el historial y qué foto y descripción se requieren para resolver. Firefox/API sintética verificó guardado de avance y resolución; pasaron 7 pruebas de búsqueda, 5 de tiempos, typecheck móvil, build web y bundle iOS. Faltan las comprobaciones en iPhone.
+
+## 2026-11-09 — Asignación sin motivo manual (CP-147)
+
+- Web y Expo permiten asignar y cambiar prioridad sin solicitar una justificación escrita. El cliente registra una descripción neutral compatible con la API actual; rechazo, duplicidad y cierre siguen pidiendo motivo. No se reinició el servicio ni se modificó el reporte del usuario.
+- Firefox/API sintética verificó selección, confirmación, fallo y reintento; integración API 139/139 en Mongo aislado confirmó historial y visibilidad para técnico; suite móvil 8/8 y typechecks aprobados. Pendientes interacción con el caso de presentación y prueba móvil física.
+
+## 2026-11-09 — Asignación visible y fotos grandes (CP-145/146)
+
+- Administración web muestra la asignación abierta, permite escoger técnico antes de escribir el motivo y exige confirmación explícita; mantiene el borrador ante error. Firefox con API sintética probó selección sin envío, fallo/reintento y guardado; en la sesión real solo se inspeccionaron los controles.
+- Web prepara localmente fotos de más de 5 MB en reportes y evidencias; Expo admite originales hasta 50 MB y mantiene la compresión al enviar. La API conserva su límite de 5 MB y moderación. Firefox probó imágenes sintéticas grandes en los dos formularios; Expo Android emulado aceptó una imagen sintética de 5.769.325 bytes como evidencia tras recargar. No se envió desde el emulador ni se validó aún en iPhone.
+
+## 2026-11-09 — Actualización automática de bandejas (CP-144)
+
+- Administración y técnicos consultan listas autorizadas cada 10 segundos mientras la vista está activa, en web y Expo. La actualización preserva los formularios y el detalle; una falla conserva la lista y muestra un aviso. La asignación administrativa continúa siendo necesaria para que un técnico vea un reporte.
+- Firefox con API sintética observó un reporte nuevo en administración y una asignación nueva en técnico sin perder borradores; se comprobó fallo y recuperación en técnico. Build web, typecheck web/móvil, pruebas de sondeo y bundle iOS pasaron. Pendiente recorrido con dos sesiones reales y prueba táctil Expo en iPhone; no es push ni actualización instantánea.
+
+## 2026-11-09 — Presentación web e iPhone y teclado Expo (CP-142/143)
+
+- Se verificaron web y API HTTP 200, Metro local y LAN, bundle iOS HTTP 200 con API de red y acceso de los tres perfiles de demostración. Pasaron los typechecks web y móvil y las comprobaciones móviles de renderizado de cercanos, búsqueda, envío y consulta de confirmación. La disponibilidad de red debe confirmarse en el teléfono.
+- Tras la aceptación de licencia, se ejecutó Expo Go 58 en emulador Android 35 y se ajustó el login para desplazar el campo enfocado con teclado. El correo quedó visible en la prueba observada; la contraseña, el botón, el cierre y el comportamiento iPhone permanecen pendientes de revisión.
+
+## 2026-11-05 — Preparación de pruebas móviles autónomas (CP-142)
+
+- Se instaló la skill oficial de Expo para simuladores, se comprobó que el simulador remoto no está habilitado para la cuenta y se prepararon herramientas Android/Java aisladas en `.local`. No se detectó teléfono Android o iPhone por USB.
+- La instalación del emulador quedó pendiente de aceptación de la licencia de Google; no se ejecutaron pruebas nativas y se conserva la aplicación de presentación.
+
+## 2026-11-05 — Recorrido entre roles y recuperación aislada (CP-141)
+
+- Se verificó un caso sintético desde creación por API hasta asignación, atención, avance y cierre por web, con resolución por API; se comprobó su historial, foto y aviso en la cuenta ciudadana. No se usó la base de presentación.
+- Pasaron almacenamiento GridFS, persistencia tras reiniciar API y recuperación de respaldo en MongoDB temporal; las limitaciones de operación real siguen abiertas. La comprobación estática móvil ahora revisa texto literal en contenedores nativos de todos los archivos TSX principales.
+
+## 2026-11-05 — Revisión de flujos y punto de reporte web (CP-140)
+
+- Mover el punto del mapa invalida su confirmación y las coincidencias previas; se requiere confirmar el nuevo punto antes de consultar o enviar. Se reemplazó la dirección ficticia y el campo no persistido por coordenadas.
+- Se aclararon las etiquetas del panel ciudadano, el significado de «En proceso» y el singular accesible del contador del mapa. Revisión web manual y pruebas de API en base aislada: 139 de integración y 81 de cierre; no sustituyen pruebas completas en dispositivos ni push real.
+
+## 2026-11-05 — Error al mostrar coincidencias cercanas (CP-139)
+
+- Se eliminó un espacio literal que React Native interpretaba como texto fuera de `Text` y se añadió una comprobación estática de JSX para la vista a CI. TypeScript y 7 pruebas de búsqueda pasaron; bundle iOS HTTP 200. Confirmación física pendiente.
+
+## 2026-11-05 — Más información de reportes cercanos en Expo (CP-138)
+
+- La coincidencia ahora presenta estado y fecha y se despliega dentro del formulario. Para un reporte de la propia cuenta carga la descripción y la primera foto desde el detalle autorizado, con espera y reintento; los casos ajenos mantienen las restricciones existentes.
+- TypeScript, 7 pruebas de búsqueda, 5 de envío y el bundle iOS aprobaron. La interfaz y la foto necesitan verificación física en iPhone.
+
+## 2026-11-05 — Confirmación indebida al obtener ubicación (CP-137)
+
+- Se corrigió una regresión de CP-136: el modal de éxito solo muestra «Reporte recibido» cuando realmente existe una confirmación. TypeScript, 5 pruebas existentes de envío y el bundle iOS aprobaron; la revisión de la animación en iPhone está pendiente.
+
+## 2026-11-05 — Apertura de Mis reportes tras enviar en Expo (CP-136)
+
+- La confirmación y la carga usan una sola ventana nativa; «Mis reportes» abre la lista sin una nueva espera bloqueante y restablece los filtros. La actualización continúa en segundo plano y la creación confirmada se conserva como resumen liviano.
+- Pasaron 5 pruebas de envío, 4 de consulta de estado y TypeScript; Metro entregó el bundle iOS con la corrección. El usuario confirmó que la lista abre y responde en iPhone; falta comprobar por separado el caso nuevo y su detalle.
+
+## 2026-11-05 — Compatibilidad Expo Go en iPhone (CP-135)
+
+- Se actualizó la aplicación móvil a Expo SDK 58 y módulos compatibles, preservando los cambios existentes. Se ajustaron tipos de React Native para mantener el desplazamiento y el control del estado de la app.
+- TypeScript, comprobación de dependencias y 22 casos enfocados pasaron; los bundles iOS/Android respondieron HTTP 200. El usuario confirmó que la app abre en iPhone; los demás recorridos y push real no se dan por verificados.
+
+## 2026-11-04 — Iniciar entorno para presentación (CP-134)
+
+- Se iniciaron MongoDB de demostración, API, web y Expo Go; al cambiar la red se actualizó Metro para `192.168.0.38` y se comprobó la respuesta de los servicios. Queda pendiente que el usuario confirme la apertura en su teléfono.
+
+## 2026-11-04 — Carátula y consistencia de la revisión del tutor (DOC-07)
+
+- Se creó una revisión Word nueva, conservando las anteriores, con carátula ajustada al modelo; siglas ordenadas, bibliografía con sangría y cursivas, referencia NIST actualizada y título del perfil cotejado con el original.
+- Se ampliaron las clases de dominio, se corrigió el flujo de asignación y la representación de permisos, y se actualizó la fila de indicadores del apéndice. Se eliminó una página casi vacía y se recalcularon la numeración y los índices.
+- La inspección general y de páginas modificadas no sustituye la revisión individual completa ni acredita las evidencias de iPhone, las prácticas Scrum o los participantes todavía pendientes. [Auditoría](documentos/AUDITORIA-TUTOR-2026-11-04.md).
+
+## 2026-11-03 — Correcciones del tutor y evidencia de API (DOC-06)
+
+- Se preparó una nueva versión integrada de la tesis sin modificar la versión anterior: límites, siglas, análisis mixto, seguridad, bibliografía, modelos y ciclos de estado se contrastaron con el código. Se incorporaron diagramas y ejemplos de contratos HTTP reales.
+- Se capturaron resultados HTTP con datos sintéticos y MongoDB temporal, recuperación y el panel con cinco casos controlados. La competencia de asignación entre dos administradores devolvió una respuesta 200 y otra 409; se verificó un único evento. El fixture fotográfico utilizó moderación simulada.
+- Integración: 139 comprobaciones; unitarias: 51 casos aprobados. La tasa de cierre de cohorte se calcula manualmente; la ejecución móvil completa, evidencia de iPhone y registros de eventos Scrum permanecen pendientes. Se añadió el resumen del presupuesto pragmático por Bs 31.746.
+- El documento se renderizó; se revisaron las páginas en vista general y las páginas modificadas de detalle, además de las referencias de página. Se conserva el proyecto privado. Ver [DOC-06](TEST-MATRIX.md) y [contexto](CONTEXTO-PARA-IA.md).
+
+## 2026-10-27 — Completar la carta de aprobación del tutor (DOC-05)
+
+- Se creó `docs/entrega/Carta_Aprobacion_Documento_Tutor_Reyes_Paredes.docx` a partir de la plantilla institucional, sin modificar el archivo original de Descargas.
+- Se actualizaron la fecha, el título completo del proyecto, el postulante y el tutor. El cuerpo quedó en singular y se corrigió su concordancia, conservando Times New Roman 12, márgenes, alineaciones, negritas y bloque de firma.
+- La comparación estructural confirmó una página y una sección con la misma geometría; únicamente cambiaron `word/document.xml` y los campos de autor de `docProps/core.xml`. La inspección visual final no encontró cortes ni desbordamientos.
+
+## 2026-10-27 — Ajustar la tesis al modelo docente y ampliar capturas (DOC-04)
+
+- Se corrigió el formato de la versión para tutor usando medidas del PDF: carta, Arial 11, jerarquía de negritas/cursivas, portada, separadores, índices y numeración superior. Figuras y cuadros/tablas se numeran por capítulo.
+- El capítulo III incorpora 16 capturas reales archivadas, ocho más que DOC-03, con fuentes, fechas, explicación y alcance. Se actualizó el registro técnico sin presentar pruebas pendientes como aprobadas.
+- Se conserva el capítulo IV pragmático, su presupuesto y diez expresiones matemáticas editables. Se compactó su conclusión para evitar cuatro líneas aisladas en otra página.
+- Render final de 119 páginas revisado visualmente; 188 referencias de página, 192 destinos y 96 encabezados verificados, sin discrepancias ni enlaces internos rotos. Fuente integrada anterior intacta; no cambia software. [Registro y fuentes](documentos/REVISION-MODELO-2026-10-27.md).
+
+## 2026-10-27 — Preparar el avance académico para tutor (DOC-03)
+
+- Se creó `docs/entrega/Proyecto_de_Grado_Reyes_Paredes_Para_Tutor.docx`, conservando intacto el archivo fuente. Las figuras 11–18 del capítulo III se sustituyeron por capturas reales de las vistas web con fechas y datos sintéticos identificados; se actualizaron los pies y los índices.
+- Se renderizaron y revisaron visualmente las 104 páginas, incluidos el capítulo III, la figura de indicadores, recuperación, formato e índices. La evidencia refleja el estado real del software y mantiene explícitos los pendientes que no se pueden declarar aprobados con una captura.
+- No cambia software. El DOCX es un avance preparado para tutor; las pruebas nativas, la validación con participantes y los indicadores pendientes siguen abiertos. Ver [DOC-03](TEST-MATRIX.md) y [contexto portable](CONTEXTO-PARA-IA.md).
+
+## 2026-10-21 — Dejar Expo Go listo para revisión física (CP-133)
+
+- Se reutilizaron los servicios locales y se abrió Metro en `exp://192.168.0.38:8081`, configurado para llamar a la API por LAN. Metro y API respondieron; los bundles iOS y Android terminaron con HTTP 200 (8.780.747 y 8.791.500 bytes).
+- Esto verifica disponibilidad de servidor/paquetes, no el uso en teléfono. Falta escanear el QR vigente desde Expo Go en la misma Wi-Fi y comprobar la pantalla. [Evidencia](evidencias/2026-10-21/expo-preview.json).
+
+## 2026-10-21 — Hacer útil la portada como guía del servicio (CP-132)
+
+- La portada ahora explica qué ofrece cochaYa! en Cochabamba, conserva el mapa/feed público y amplía categorías con ejemplos, requisitos reales para reportar y significado de estados. Se quitaron el copy promocional y los números decorativos; las acciones existentes siguen funcionando y el explorador completo permanece en `/mapa`.
+- Typecheck, ESLint dirigido, build, **3/3 pruebas** de datos/filtros y respuestas HTTP 200 de `/` y `/mapa` aprobaron; el API devolvió cuatro reportes sintéticos. La inspección visual en escritorio y móvil queda pendiente tras recargar la página.
+
+
+## 2026-10-19 — Recuperar la portada útil y sumar consulta pública (CP-131)
+
+- La raíz vuelve a explicar el servicio y conserva categorías y pasos. Al lado, un mapa público comparte sus datos con una lista compacta de reportes recientes; el botón “Ver reportes” lleva al explorador con filtros en `/mapa`.
+- Se conservan estados de carga, error con reintento y lista vacía, rutas de sesión, cobertura y campos públicos autorizados. Typecheck, ESLint dirigido, build de producción y pruebas del contrato/filtros **3/3** aprobaron. Falta inspección visual manual en escritorio y móvil.
+
+## 2026-10-19 — Abrir en un explorador cívico, no en una landing (CP-130)
+
+- La ruta `/` ahora muestra una aplicación pública de consulta: mapa amplio, lista de reportes, búsqueda, filtros por categoría/estado y selección sincronizada entre filas y marcadores. `/mapa` usa la misma pantalla. Acceso y reporte se dirigen según la sesión.
+- Solo se aceptan los campos de mapa público y coordenadas dentro de la cobertura rectangular de demostración; categorías conocidas se presentan en español. Carga, error/reintento y lista vacía tienen estados separados. No hay secciones promocionales en el inicio.
+- Typecheck, ESLint dirigido y tres pruebas del parser/filtros aprobaron; build de producción aprobado. La demo respondió HTTP 200 en `/` y `/mapa`; el mismo parser aplicado a la API devolvió cuatro registros sintéticos válidos con etiquetas de categoría en español. Inspección visual manual en escritorio y móvil aún pendiente.
+
+## 2026-10-19 — Mejorar la lectura de categorías y pasos (CP-129)
+
+- Se ampliaron los títulos, descripciones y nombres de categoría; los iconos ahora tienen una base azul suave para distinguirlos. Los tres pasos forman una franja azul noche con números, títulos y descripciones legibles. También aumentó el texto del pie.
+- Typecheck, ESLint, build y `git diff --check` aprobaron. La hoja de estilos actualizada, la portada y la API responden HTTP 200. La revisión visual tras recargar el navegador queda pendiente.
+
+## 2026-10-19 — Rediseñar la portada como consola cívica (CP-128)
+
+- Se reemplazó la composición promocional por un espacio de trabajo: panel azul noche con ubicación, explicación, acceso y aviso académico junto a un mapa público más amplio. El área cartográfica usa una textura de curvas sutil; las categorías y los pasos permanecen como referencias compactas.
+- Móvil apila acciones y mapa; los botones se adaptan a pantallas estrechas. Se conservaron rutas y datos de demostración. Typecheck, ESLint dirigido y build aprobaron; el módulo actualizado y la web responden HTTP 200. Falta revisión visual del navegador en escritorio/móvil.
+
+## 2026-10-19 — Llevar la portada al inicio del servicio ciudadano (CP-127)
+
+- Se redujo el titular y el texto promocional, se integró el aviso académico en una franja compacta, y el mapa público pasa a ser el foco principal. Categorías y pasos se presentan como índices sencillos, sin bloque de registro repetido.
+- El mapa ya no enseña un contador que podía indicar cero mientras cargaba. Se conservaron rutas, leyenda, cobertura y datos sintéticos. Typecheck, ESLint dirigido y build web aprobaron. Después se inició la demo: `/`, `/mapa` y el API respondieron HTTP 200; visual de escritorio/móvil queda pendiente.
+
+## 2026-10-18 — Abrir una vista pública amplia desde “Explorar el mapa” (CP-126)
+
+- Los enlaces “Mapa” y “Explorar el mapa” ahora abren `/mapa`, una pantalla pública dedicada con controles para acercar y desplazar, marcadores con popups y una acción clara para volver a la portada. No requiere sesión y mantiene la cobertura y los datos sintéticos públicos.
+- Firefox comprobó los dos enlaces, acceso sin sesión, cuatro puntos y popups, vista a 1366/390 px y ausencia de errores JavaScript dentro de una regresión de **58 comprobaciones**. Typecheck, ESLint y build web aprobaron. Servicios locales iniciados y mapa abierto en el navegador con cuatro marcadores. [CP-126](evidencias/2026-10-18T224747759Z/tema/resultado.json); [mapa escritorio](evidencias/2026-10-18T224747759Z/tema/public-mapa-1366.png); [mapa móvil](evidencias/2026-10-18T224747759Z/tema/public-mapa-390.png).
+
+## 2026-10-18 — Mejorar el mapa y abrir reportes desde sus marcadores (CP-125)
+
+- La vista de mapa ahora tiene resumen del área, cantidad de reportes, leyenda por estado, controles y estados claros de carga/error/vacío. Los marcadores cambian de color según el estado; al tocarlos, el mapa se acerca y muestra título, categoría, fecha y una acción para abrir el detalle autorizado en Mis reportes.
+- Se ajustó el contraste del botón del popup para que Leaflet no oculte su etiqueta. Firefox con API sintética aprobó **54 comprobaciones** en 1366/390 px, incluido el destino del reporte y el texto visible; sin errores JavaScript. Typecheck, ESLint y build web aprobaron. Falta validar con cuenta real y en Safari/Chrome móviles. [CP-125](evidencias/2026-10-18T213107918Z/tema/resultado.json); [captura móvil](evidencias/2026-10-18T213107918Z/tema/citizen-city-map-popup-390.png).
+
+## 2026-10-18 — Mejorar la consulta de Mis reportes (CP-124)
+
+- La lista ahora muestra un reporte por fila con estado, categoría y fecha, sin repetir códigos extensos. En escritorio, el detalle se abre junto a la lista; en móvil ocupa una vista enfocada con una acción para volver. Se conservan fotos, descripción, Historial, filtros, consultas autorizadas y opción de reintento.
+- Firefox y API sintética aprobaron **52 comprobaciones**: escritorio, móvil 390×844, respuesta atrasada, identificador no autorizado y recuperación ante errores; no hubo errores JavaScript. Typecheck, ESLint y build aprobaron. Pendiente validar en teléfono y con cuenta real. [CP-124](evidencias/2026-10-18T210745196Z/tema/resultado.json).
+
+## 2026-10-17 — Conectar el login web por LAN y adaptarlo al teclado móvil (CP-123)
+
+- La web usa `/api` en el mismo origen y Vite reenvía las solicitudes al puerto configurado de la API; abrir cochaYa! desde el teléfono ya no apunta al `localhost` del propio teléfono. El formulario mide `VisualViewport`, mantiene el campo activo y el botón accesibles con scroll, reduce suavemente el contenido secundario mientras aparece el teclado y recupera la presentación al cerrarlo.
+- El acceso de demostración llegó a `/dashboard`; por la IP LAN, login respondió 200 y una llamada de credenciales ficticias llegó a API (401 esperado). Firefox simuló teclado en 390×844 y 360×740: **14/14** comprobaciones, sin desbordamiento ni errores JavaScript. También aprobaron 3 pruebas unitarias, typecheck, ESLint y build web. La comprobación física en Safari iPhone y Chrome Android sigue pendiente. [CP-123](evidencias/2026-10-17/auth/login-viewport.json).
+
+## 2026-10-17 — Evitar el cierre de Expo Go Android por push remoto (CP-122)
+
+- `expo-notifications` se carga solo fuera de Expo Go, porque su inicializador registra un listener de token push que SDK 53+ no admite en Expo Go Android. Los avisos internos continúan disponibles; una compilación de desarrollo conserva registro y recepción push.
+- El guard pasó 2/2, la prueba de permisos, el typecheck y la exportación Android aprobaron. El usuario debe recargar Expo Go en Android para confirmar el inicio físico. [Evidencia CP-122](evidencias/2026-10-17/notifications/expo-go-guard.json).
+
 ## 2026-10-17 — Preparar un QR Expo Go vigente para Android (CP-121)
 
 - El puerto 8081 ya estaba usando esta app; se conservó y se dejó una nueva sesión Expo Go en 8083. Metro y bundle Android respondieron HTTP 200, y la API contestó por LAN.
@@ -603,3 +887,33 @@ Las evidencias y pendientes detallados viven en [TEST-MATRIX.md](TEST-MATRIX.md)
 
 - “Asignadas” y “En atención” aplican el filtro, quitan la búsqueda previa y desplazan la vista hasta la lista correspondiente; si queda vacía, se muestra la opción de volver a todas. Las tarjetas anuncian su función accesible.
 - Typecheck y exportación Expo Android/iOS aprobaron. Falta comprobar el toque y los estados vacíos con una cuenta técnica en teléfono.
+
+## 2026-11-11 — Backlog importado a GitHub
+
+Importación autorizada completada y verificada: 22 tarjetas en el proyecto privado 3 de Rodri-Paredes. Pendiente configurar vista Board y capturar para Word.
+## 2026-11-20 — Citas para observaciones de tribunal
+
+Se incorporaron fuentes estructuradas y campos de cita al documento de revisión de tribunal, conservando el contenido visible y el índice. La actualización interactiva en Microsoft Word y la revisión APA definitiva requieren comprobación; la bibliografía permanece como texto.
+## 2026-11-20 — Correcciones parciales de referencias
+
+Se ordenaron dos pares de referencias y se completaron los nombres de la fuente NIST en una copia nueva; falta revisión APA integral y comprobación interactiva en Word.
+## 2026-11-22 — Observaciones adicionales del tribunal
+
+Corrección documental de redacción seleccionada, alcance del tablero, transporte de imágenes, denominaciones y evaluación de viabilidad. La nueva versión conserva las correcciones previas y señala las limitaciones reales de implementación y operación.
+## 2026-11-22 — Revisión ortotipográfica del documento
+
+Correcciones puntuales de redacción, separaciones en títulos y tablas y una afirmación de seguridad no respaldada por la implementación. Se conservaron las evidencias y los campos existentes.
+## 2026-11-22 — Comprobación de citas y referencias
+
+Revisión estructural de campos y fuentes; corrección del orden de referencias NYC311 y de la presentación de cinco entradas bibliográficas. La actualización en Word de escritorio continúa sin comprobarse y la bibliografía es textual.
+
+## 2026-11-25 — Revisión de referencias para defensa
+
+Se corrigió la atribución de The Kanban Guide (2020) en la cita, la bibliografía y la fuente de Word, de acuerdo con la edición histórica publicada, y se verificaron estructura y paginación de la copia de entrega.
+
+## 25/11/2026 — Carátula DOCX
+
+Ajuste tipográfico en portada con Arial, escala y espaciado explícitos y ajuste entre pares de letras. Se conserva texto editable y el contenido del documento. Comprobación local de 210 páginas y 248 referencias; contraste final en Word web bloqueado por límite de uso de revisión automática.
+## 05/12/2026 — Revisión del documento para la tutora
+
+Se preparó `docs/entrega/revision-tutora-04-12/DOCUMENTO_PG - REYES PAREDES ANGEL.docx` a partir de la copia editable vinculada al PDF anotado. Se ajustaron portada, formato, introducción, metodología, marco teórico, citas, tablas, diagramas, conclusiones, referencias e índices conforme a las observaciones, sin convertir las evaluaciones pendientes en resultados. Se exportó y revisó el PDF homónimo de 192 páginas. Los 249 destinos del índice coinciden con la paginación final; se conservaron 66 figuras y 54 tablas. Las copias listas para compartir están en `Downloads/Entrega_tutora_05-12-2026/`. No se modificó el software ni se cargó la documentación privada a un repositorio público.

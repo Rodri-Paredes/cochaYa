@@ -48,3 +48,16 @@ test('devuelve el resultado si cámara o galería responden antes del límite', 
   const result = await withPhotoPickerTimeout(Promise.resolve({uri: 'file://photo.jpg'}), 100, 'selector vencido');
   assert.deepEqual(result, {uri: 'file://photo.jpg'});
 });
+
+test('si la ubicación vence, una posición tardía no se aplica al formulario', async () => {
+  let finishLocation;
+  const location = new Promise(resolve => {finishLocation = resolve;});
+  let appliedPoint;
+  await assert.rejects(async () => {
+    const point = await withPhotoPickerTimeout(location, 5, 'ubicación vencida');
+    appliedPoint = point;
+  }, /ubicación vencida/);
+  finishLocation({latitude: -17.39, longitude: -66.15});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(appliedPoint, undefined);
+});

@@ -2,6 +2,13 @@ const IMAGE_PROFILES = Object.freeze([
   Object.freeze({maxSide: 1600, compress: 0.72}),
   Object.freeze({maxSide: 1200, compress: 0.56}),
 ]);
+const MAX_SOURCE_BYTES = 50 * 1024 * 1024;
+
+function validateSourceSize(size) {
+  if (typeof size === 'number' && size > MAX_SOURCE_BYTES) {
+    throw new Error('La foto original supera 50 MB. Elige una imagen más ligera.');
+  }
+}
 const SOURCE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']);
 const SOURCE_MIME_BY_EXTENSION = Object.freeze({
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
@@ -72,4 +79,4 @@ async function encodeWithProfiles({uri, dimensions, maxBytes, prepare, remove}) 
   }
 }
 
-module.exports = {IMAGE_PROFILES, resizeDimensions, encodeWithProfiles, removeUriUnlessSource, resolveSupportedSourceMime, withTimeout};
+module.exports = {IMAGE_PROFILES, MAX_SOURCE_BYTES, validateSourceSize, resizeDimensions, encodeWithProfiles, removeUriUnlessSource, resolveSupportedSourceMime, withTimeout};

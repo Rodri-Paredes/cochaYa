@@ -1,0 +1,91 @@
+// Recorrido de solo lectura con Firefox real y la demo local persistente.
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+const profile=await mkdtemp(join(tmpdir(),'cochaya-cp153-'));
+const browser=spawn('firefox',['--headless','--no-remote','--profile',profile,'--remote-debugging-port','9243'],{stdio:'ignore'});
+const base='http://127.0.0.1:5004/api';
+const web='http://127.0.0.1:5178';
+const output=process.env.COCHAYA_EVIDENCE_DIR || 'docs/evidencias/2026-11-30-cp153';
+await mkdir(output,{recursive:true});
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const login=async email=>{const response=await fetch(base+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:'password123'})});assert.equal(response.status,200,`Acceso ${email}`);return response.json();};
+let ws;
+try{
+ for(let n=0;n<100;n++){try{ws=new WebSocket('ws://127.0.0.1:9243/session');await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});break;}catch{await pause(100);}}
+ assert.equal(ws?.readyState,1,'Firefox no inició');
+ let sequence=0;const pending=new Map(),errors=[];
+ ws.onmessage=event=>{const message=JSON.parse(event.data);if(message.id&&pending.has(message.id)){pending.get(message.id)(message);pending.delete(message.id);}if(message.method==='log.entryAdded'&&message.params.type==='javascript'&&message.params.level==='error')errors.push(message.params.text);};
+ const bidi=(method,params={})=>new Promise((resolve,reject)=>{const id=++sequence;const timer=setTimeout(()=>reject(Error(`${method} agotó el tiempo`)),15000);pending.set(id,message=>{clearTimeout(timer);message.type==='error'?reject(Error(message.message)):resolve(message.result);});ws.send(JSON.stringify({id,method,params}));});
+ await bidi('session.new',{capabilities:{}});
+ const {context}=await bidi('browsingContext.create',{type:'tab'});
+ await bidi('session.subscribe',{events:['log.entryAdded']});
+ const decode=value=>value.type==='object'?Object.fromEntries(value.value.map(([key,item])=>[key,decode(item)])):value.type==='array'?value.value.map(decode):value.value;
+ const evaluate=async expression=>{const result=await bidi('script.evaluate',{expression,target:{context},awaitPromise:true});if(result.type==='exception')throw Error(result.exceptionDetails.text);return decode(result.result);};
+ const until=async expression=>{for(let n=0;n<150;n++){if(await evaluate(expression))return;await pause(100);}throw Error(`No apareció: ${expression}\n${await evaluate('document.body.innerText')}\n${errors.join('\n')}`);};
+ const navigate=async route=>bidi('browsingContext.navigate',{context,url:web+route,wait:'complete'});
+ const session=async email=>{const user=await login(email);await navigate('/login');await until(`!!document.querySelector('input[type=email]')`);await evaluate(`localStorage.setItem('cochacity_user',${JSON.stringify(JSON.stringify(user))});localStorage.setItem('cochacity_token',${JSON.stringify(user.token)});`);};
+ const shot=async name=>{const result=await bidi('browsingContext.captureScreenshot',{context,origin:'viewport',format:{type:'image/png'}});await writeFile(`${output}/${name}.png`,Buffer.from(result.data,'base64'));};
+ await bidi('browsingContext.setViewport',{context,viewport:{width:1366,height:900},devicePixelRatio:1});
+
+ await session('maria.garcia@email.com');await navigate('/my-reports');await until(`document.querySelectorAll('.reports-list-item').length===20 && document.body.innerText.includes('Página 1 de 2')`);
+ await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Ver mapa').click()`);await until(`!!document.querySelector('[role=dialog] .leaflet-container')`);await pause(1800);await shot('mis-reportes-mapa');
+ await evaluate(`document.querySelector('[role=dialog] button.absolute').click()`);await until(`!document.querySelector('[role=dialog]')`);
+ await evaluate(`document.querySelector('.reports-list-item').click()`);
+ await until(`!!document.querySelector('.reports-current-state') && !!document.querySelector('.reports-location button')`);
+ assert.ok(await evaluate(`[...document.querySelectorAll('.reports-timeline time')].map(t=>Date.parse(t.dateTime)).every((value,index,array)=>index===0||array[index-1]>=value)`),'El historial no muestra primero la actualización reciente');
+ await shot('mis-reportes-detalle-1366');
+ await evaluate(`document.querySelector('.reports-location button').click()`);await until(`!!document.querySelector('[role=dialog] .leaflet-container')`);
+ assert.equal(await evaluate(`document.querySelectorAll('[role=dialog] .leaflet-interactive').length`),1,'La ubicación ciudadana debe mostrar solo el reporte');
+ await until(`!!document.querySelector('[role=dialog] .leaflet-tile-pane img[src*="/17/"]')`);
+ await evaluate(`[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.trim()==='Ver detalle del reporte').click()`);
+ await until(`!document.querySelector('[role=dialog]')`);
+ await bidi('browsingContext.setViewport',{context,viewport:{width:390,height:844},devicePixelRatio:1});
+ await navigate('/my-reports');await until(`!!document.querySelector('.reports-filter-row') && !!document.querySelector('.reports-list-item')`);
+ assert.ok(await evaluate(`(()=>{const [a,b]=[...document.querySelectorAll('.reports-filter-row label')].map(x=>x.getBoundingClientRect());return a.right<=b.left && a.width>=140 && b.width>=140 && document.documentElement.scrollWidth<=window.innerWidth+1})()`),'Los filtros móviles se superponen o desbordan');
+ await shot('mis-reportes-lista-390');
+ await evaluate(`document.querySelector('.reports-list-item').click()`);await until(`!!document.querySelector('.reports-current-state')`);
+ assert.ok(await evaluate(`document.querySelector('.reports-photo-grid a')?.getBoundingClientRect().width>230`),'La fotografía móvil queda demasiado pequeña');
+ await shot('mis-reportes-detalle-390');
+ await evaluate(`document.querySelector('.reports-back').click()`);await until(`!!document.querySelector('.reports-list-panel') && getComputedStyle(document.querySelector('.reports-list-panel')).display!=='none'`);
+ await bidi('browsingContext.setViewport',{context,viewport:{width:1366,height:900},devicePixelRatio:1});
+ console.log('PASS Mis reportes: filtros móviles, detalle, historial y ubicación');
+
+ await session('carlos.mendoza@cochacity.gov');await navigate('/technician');await until(`!!document.querySelector('.tech-task-list')`);
+ assert.ok(await evaluate(`!!document.querySelector('select[aria-label="Filtrar categoría"]')||[...document.querySelectorAll('label')].some(l=>l.textContent.includes('Categoría')&&l.querySelector('select'))`));
+ assert.ok(await evaluate(`document.querySelectorAll('.tech-task').length<=20`));
+ await until(`!!document.querySelector('.tech-location-strip button')`);
+ const taskTitle=await evaluate(`document.querySelector('.tech-detail-head h2').textContent`);
+ await evaluate(`document.querySelector('.tech-location-strip button').click()`);
+ await until(`!!document.querySelector('[role=dialog] .leaflet-container')`);
+ assert.equal(await evaluate(`document.querySelectorAll('[role=dialog] .leaflet-interactive').length`),1,'El mapa de la tarea debe mostrar solo su punto');
+ assert.ok(await evaluate(`document.querySelector('[role=dialog]').innerText.includes(${JSON.stringify(taskTitle)})`),'El mapa no identifica la tarea');
+ await until(`!!document.querySelector('[role=dialog] .leaflet-tile-pane img[src*="/17/"]')`);
+ await pause(900);await shot('tecnico-tarea-ubicacion');
+ await evaluate(`[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.trim()==='Ver detalle del reporte').click()`);
+ await until(`!document.querySelector('[role=dialog]')`);
+ await evaluate(`[...document.querySelectorAll('.tech-heading button')].find(b=>b.textContent.trim()==='Ver mapa').click()`);
+ await until(`!!document.querySelector('[role=dialog] .leaflet-container')`);
+ assert.equal(await evaluate(`!![...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.trim()==='Ver detalle del reporte')`),false,'El mapa general conservó el foco en la tarea');
+ await until(`!!document.querySelector('[role=dialog] .leaflet-tile-pane img[src*="/14/"]')`);
+ await pause(900);await shot('tecnico-mapa');
+ console.log('PASS Técnico: página, mapa centrado en tarea y mapa general');
+
+ await session('admin@cochacity.bo');await navigate('/catalogs/users');await until(`document.body.innerText.includes('Página 1 de')`);assert.ok(await evaluate(`document.body.innerText.includes('Generar')`));await shot('usuarios');
+ await navigate('/catalogs/categories');await until(`document.body.innerText.includes('Código de categoría')`);assert.ok(await evaluate(`document.body.innerText.includes('Eliminar')`));
+ await navigate('/catalogs/teams');await until(`document.body.innerText.includes('Jefe de cuadrilla')`);assert.equal(await evaluate(`document.body.innerText.includes('(inactivo)')`),false,'Técnicos activos se rotularon como inactivos');await shot('cuadrillas');
+ await navigate('/analytics');await until(`!![...document.querySelectorAll('section')].find(s=>s.querySelector('h2')?.textContent==='Registros por día')?.querySelector('tbody button')`);
+ await evaluate(`[...document.querySelectorAll('section')].find(s=>s.querySelector('h2')?.textContent==='Registros por día').querySelector('tbody button').click()`);
+ await until(`document.body.innerText.includes('Reportes del ')`);await evaluate(`document.querySelector('section[aria-label^="Reportes registrados el"]')?.scrollIntoView()`);await pause(250);await shot('indicadores-dia');
+ await navigate('/activity-report');await until(`document.body.innerText.includes('Actividad técnica') && document.body.innerText.includes('Guardar como PDF')`);await shot('informe-tecnico');
+ const printed=await bidi('browsingContext.print',{context,background:true});const pdf=Buffer.from(printed.data,'base64');assert.equal(pdf.subarray(0,5).toString(),'%PDF-');await writeFile(`${output}/informe-tecnico.pdf`,pdf);
+ await bidi('browsingContext.setViewport',{context,viewport:{width:390,height:844},devicePixelRatio:1});
+ await navigate('/catalogs/teams');await until(`document.body.innerText.includes('Jefe de cuadrilla')`);assert.ok(await evaluate(`document.documentElement.scrollWidth<=window.innerWidth+1`),'Cuadrillas desborda a 390 px');await shot('cuadrillas-movil');
+ console.log('PASS Administración: secciones, jefe e informe');
+ assert.equal(errors.length,0,errors.join('\n'));
+ await writeFile(`${output}/resultado.json`,JSON.stringify({at:new Date().toISOString(),environment:'Firefox real, API y MongoDB de demostración locales; solo lectura',checks:['mis-reportes-filtros-390','mis-reportes-detalle-390-1366','mis-reportes-historial','mis-reportes-ubicacion','tecnico-foco-en-tarea','tecnico-mapa-general','administracion','indicadores-dia','pdf','responsive-390'],consoleErrors:errors},null,2));
+ await bidi('session.end');
+}finally{ws?.close();browser.kill('SIGTERM');await rm(profile,{recursive:true,force:true});}

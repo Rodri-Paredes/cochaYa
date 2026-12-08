@@ -169,7 +169,7 @@ async function ensureHttpService({name, url, recognizes, isCurrent, command, arg
     const web = await ensureHttpService({
       name: 'Web', url: `${webUrl}/`, recognizes: isCochaYaWeb,
       command: process.execPath, args: ['node_modules/vite/bin/vite.js', '--host', '0.0.0.0', '--port', String(webPort), '--strictPort'],
-      cwd: resolve(root, 'project'), env: {...process.env, VITE_API_URL: `${apiUrl}/api`},
+      cwd: resolve(root, 'project'), env: {...process.env, COCHAYA_API_PORT: String(apiPort), VITE_API_URL: '/api'},
     });
     console.log(`cochaYa! local listo: web ${web}, API ${api}, MongoDB ${mongo}; ${webUrl}`);
   } catch (error) {

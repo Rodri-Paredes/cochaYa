@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Eye, EyeOff, Lightbulb, LockKeyhole, Mail, MapPin, UserRound, Wrench, Building2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import OperationDialog from '../components/common/OperationDialog';
 import { login } from '../lib/api';
+import { isAuthKeyboardOpen } from '../lib/authViewport';
 import '../styles/app-theme.css';
 
 const demoRoles = [
@@ -21,12 +22,94 @@ const demoAccounts: Record<(typeof demoRoles)[number]['id'], { email: string; pa
 export default function LoginPage() {
   const navigate = useNavigate();
   const { language } = useLanguage();
+  const authRoot = useRef<HTMLElement>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<(typeof demoRoles)[number]['id']>('citizen');
   const [email, setEmail] = useState(demoAccounts.citizen.email);
   const [password, setPassword] = useState(demoAccounts.citizen.password);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const root = authRoot.current;
+    if (!root) return;
+
+    const viewport = window.visualViewport;
+    let baselineHeight = Math.max(window.innerHeight, document.documentElement.clientHeight, viewport?.height ?? 0);
+    let keyboardOpen = false;
+    let lastFocusedField: HTMLInputElement | null = null;
+    let frame: number | null = null;
+
+    const getFocusedField = () => {
+      const active = document.activeElement;
+      return active instanceof HTMLInputElement && root.contains(active) ? active : null;
+    };
+
+    const revealField = (field: HTMLInputElement) => {
+      window.requestAnimationFrame(() => {
+        if (!root.isConnected || document.activeElement !== field) return;
+        const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        field.scrollIntoView({behavior, block: 'nearest', inline: 'nearest'});
+      });
+    };
+
+    const updateViewport = () => {
+      frame = null;
+      const focusedField = getFocusedField();
+      const visibleHeight = Math.max(0, Math.min(window.innerHeight, viewport?.height ?? window.innerHeight));
+      if (!focusedField) baselineHeight = Math.max(window.innerHeight, document.documentElement.clientHeight);
+
+      root.style.setProperty('--auth-visible-height', `${Math.round(visibleHeight)}px`);
+
+      const nextKeyboardOpen = isAuthKeyboardOpen({
+        baselineHeight,
+        visibleHeight,
+        hasFocusedField: !!focusedField,
+      });
+
+      if (nextKeyboardOpen) root.dataset.keyboardOpen = 'true';
+      else delete root.dataset.keyboardOpen;
+
+      if (focusedField && nextKeyboardOpen && (!keyboardOpen || focusedField !== lastFocusedField)) {
+        revealField(focusedField);
+      }
+
+      keyboardOpen = nextKeyboardOpen;
+      lastFocusedField = focusedField;
+    };
+
+    const scheduleUpdate = () => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(updateViewport);
+    };
+
+    const handleFocusIn = (event: FocusEvent) => {
+      if (event.target instanceof HTMLInputElement && root.contains(event.target)) {
+        lastFocusedField = null;
+      }
+      scheduleUpdate();
+    };
+
+    root.addEventListener('focusin', handleFocusIn);
+    root.addEventListener('focusout', scheduleUpdate);
+    window.addEventListener('resize', scheduleUpdate, {passive: true});
+    window.addEventListener('scroll', scheduleUpdate, {passive: true});
+    viewport?.addEventListener('resize', scheduleUpdate);
+    viewport?.addEventListener('scroll', scheduleUpdate);
+    scheduleUpdate();
+
+    return () => {
+      root.removeEventListener('focusin', handleFocusIn);
+      root.removeEventListener('focusout', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('scroll', scheduleUpdate);
+      viewport?.removeEventListener('resize', scheduleUpdate);
+      viewport?.removeEventListener('scroll', scheduleUpdate);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      root.style.removeProperty('--auth-visible-height');
+      delete root.dataset.keyboardOpen;
+    };
+  }, []);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -49,7 +132,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="app-auth app-auth-login">
+    <main ref={authRoot} className="app-auth app-auth-login">
       <header className="app-auth-header">
         <Link to="/" className="app-public-brand" aria-label="cochaYa!, inicio">
           <span className="app-public-brand-mark"><MapPin size={19} strokeWidth={2.2} /></span>

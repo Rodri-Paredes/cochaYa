@@ -32,9 +32,9 @@ export default function CitizenDashboard() {
       <div className="citizen-dashboard">
         <section className="citizen-hero" aria-labelledby="citizen-hero-title">
           <div className="citizen-hero-copy">
-            <span className="citizen-eyebrow">COCHABAMBA · ESPACIO CIUDADANO</span>
-            <h2 id="citizen-hero-title">Tu ciudad, más cerca.</h2>
-            <p>Una foto y una ubicación bastan para reportar un problema en tu zona.</p>
+            <span className="citizen-eyebrow">Cochabamba · espacio ciudadano</span>
+            <h2 id="citizen-hero-title">Reporta un problema urbano</h2>
+            <p>Describe el problema, añade una foto y señala su ubicación para enviar tu reporte.</p>
           </div>
           <div className="citizen-hero-actions">
             <Link to="/report" className="citizen-primary-action"><Plus size={18} aria-hidden="true" />Registrar incidencia</Link>
@@ -51,7 +51,7 @@ export default function CitizenDashboard() {
           </article>
           <article className="citizen-metric">
             <span className="citizen-metric-icon is-amber"><Clock3 size={19} aria-hidden="true" /></span>
-            <div><strong>{loading ? '—' : inProgress}</strong><span>En atención</span></div>
+            <div><strong>{loading ? '—' : inProgress}</strong><span>Recibidos y en proceso</span></div>
           </article>
           <article className="citizen-metric">
             <span className="citizen-metric-icon is-green"><Check size={19} aria-hidden="true" /></span>
@@ -62,7 +62,7 @@ export default function CitizenDashboard() {
         <div className="citizen-dashboard-grid">
           <section className="citizen-section citizen-recent" aria-labelledby="citizen-recent-title">
             <div className="citizen-section-heading">
-              <div><span className="citizen-eyebrow citizen-eyebrow-light">SEGUIMIENTO</span><h2 id="citizen-recent-title">Reportes recientes</h2></div>
+              <div><span className="citizen-eyebrow citizen-eyebrow-light">Seguimiento</span><h2 id="citizen-recent-title">Reportes recientes</h2></div>
               <button type="button" className="citizen-refresh" onClick={load} disabled={loading} aria-label="Actualizar reportes"><RotateCw size={17} aria-hidden="true" /></button>
             </div>
             {loading ? <p className="citizen-empty">Cargando tus reportes…</p> : recent.length ? <div className="citizen-report-list">

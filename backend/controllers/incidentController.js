@@ -28,7 +28,7 @@ const getIncidents = async (req, res) => {
     }
     if (req.user.role === 'citizen') filter.reportedBy = req.user._id;
     if (req.user.role === 'technician') { const teams = await Team.find({members:req.user._id}).select('_id'); const scope = {$or:[{assignedTo:req.user._id},{assignedTeam:{$in:teams.map(t=>t._id)}}]}; filter.$and=[scope]; }
-    if (req.query.status) filter.status = String(req.query.status);
+    if (req.query.status) filter.status = req.query.status === 'done' && req.user.role === 'technician' ? {$in:['resolved','closed']} : String(req.query.status);
     if (req.query.category) filter.category = String(req.query.category);
     const summary=req.query.view==='summary';
     let query=populateIncident(Incident.find(filter).sort({createdAt:-1,_id:-1}));

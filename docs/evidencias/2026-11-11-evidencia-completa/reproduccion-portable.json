@@ -1,0 +1,10 @@
+{
+  "fecha": "2026-11-11T14:57:59.593Z",
+  "resultado": "Proceso completado con código 0: 27 solicitudes HTTP y 1 consulta de persistencia.",
+  "entorno": "ZIP extraído en /tmp; dependencias existentes enlazadas localmente; PLAYWRIGHT_MODULE indicado. No se volvió a ejecutar npm ci.",
+  "total": 5,
+  "cerradas": 2,
+  "mediaDias": 1.5,
+  "incidenciasPersistidas": 1,
+  "eventosAsignacion": 1
+}

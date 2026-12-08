@@ -1,0 +1,12 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const cp = require('node:child_process');
+const { chromium } = require('/home/rodriparedes/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const root=path.resolve(__dirname,'..');
+const dir=path.join(__dirname,'evidencias/2026-11-11-gestion');fs.mkdirSync(dir,{recursive:true});
+const args=['show','-s','--date=short','--format=%ad  %h  %s','dabe400','620ad6c','94bb111','a969d8d','31c4736','ac7aad3'];
+const raw=cp.execFileSync('git',args,{cwd:root,encoding:'utf8'});
+const command='git '+args.map(a=>a.includes(' ')?"'"+a+"'":a).join(' ');
+fs.writeFileSync(path.join(dir,'git-hitos-original.txt'),'$ '+command+'\n'+raw);
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});try{const page=await browser.newPage({viewport:{width:1500,height:950},deviceScaleFactor:1});await page.setContent(`<meta charset="utf-8"><style>body{font:26px Arial;color:#17283e;margin:50px;} h1{font-size:35px}p{line-height:1.4}pre{font:25px/1.8 monospace;white-space:pre-wrap;background:#eef2f6;padding:30px;border:1px solid #bac5d1}small{font-size:22px;color:#526579}</style><h1>Registro verificable de cambios del proyecto</h1><p>Salida real de Git, consultada el 11 de noviembre de 2026.</p><pre>${esc('$ '+command+'\n'+raw)}</pre><p><small>Los identificadores corresponden a cambios registrados en el repositorio. Estas fechas no demuestran reuniones ni sprints formales.</small></p>`);await page.screenshot({path:path.join(dir,'seguimiento-git.png'),fullPage:true});}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

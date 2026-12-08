@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-17T19:46:57.555Z",
+  "web": "http://127.0.0.1:5178",
+  "browser": "Firefox headless con viewport reducido para simular teclado; no sustituye Safari/Chrome en teléfonos",
+  "checks": [
+    "Login sin desbordamiento horizontal a 390×844",
+    "Teclado simulado conserva visible el campo de correo y libera espacio a 390px",
+    "Botón Ingresar accesible con teclado abierto a 390px",
+    "Cierre del teclado restaura el diseño tras editar correo a 390px",
+    "Teclado simulado conserva visible el campo de contraseña y libera espacio a 390px",
+    "Botón Ingresar accesible con teclado abierto a 390px",
+    "Cierre del teclado restaura el diseño tras editar contraseña a 390px",
+    "Login sin desbordamiento horizontal a 360×740",
+    "Teclado simulado conserva visible el campo de correo y libera espacio a 360px",
+    "Botón Ingresar accesible con teclado abierto a 360px",
+    "Cierre del teclado restaura el diseño tras editar correo a 360px",
+    "Teclado simulado conserva visible el campo de contraseña y libera espacio a 360px",
+    "Botón Ingresar accesible con teclado abierto a 360px",
+    "Cierre del teclado restaura el diseño tras editar contraseña a 360px"
+  ],
+  "errors": []
+}

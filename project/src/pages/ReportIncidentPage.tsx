@@ -27,6 +27,7 @@ import { parseNearbyResults } from '../lib/nearbyResults';
 import { isOutcomeUnknown, markOutcomeUnknown } from '../lib/requestFailure.ts';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import OperationDialog from '../components/common/OperationDialog';
+import { preparePhotoForApi } from '../lib/preparePhoto';
 
 const reportStatuses = new Set(['pending', 'in_progress', 'resolved', 'closed', 'rejected', 'duplicate']);
 function isSubmissionReceipt(value: unknown): value is {_id: string; title: string; status: string; createdAt: string} {
@@ -38,6 +39,21 @@ function isSubmissionReceipt(value: unknown): value is {_id: string; title: stri
     && typeof receipt.createdAt === 'string' && Number.isFinite(Date.parse(receipt.createdAt));
 }
 
+function createOperationKey() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function categoryHint(code: string, name: string) {
+  const value = `${code} ${name}`.toLocaleLowerCase('es-BO');
+  if (/agua|water|drenaje|alcantarill/.test(value)) return 'Fugas de agua y problemas de drenaje';
+  if (/bache|pothole|paviment/.test(value)) return 'Daños en calles y pavimento';
+  if (/basura|garbage|residuo/.test(value)) return 'Residuos en espacios públicos';
+  if (/luminaria|street_light|alumbrado/.test(value)) return 'Luminarias y alumbrado público';
+  if (/verde|green_area|parque|jardín/.test(value)) return 'Parques, jardines y áreas verdes';
+  return 'Otro problema de mantenimiento urbano';
+}
+
 export default function ReportIncidentPage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -45,12 +61,14 @@ export default function ReportIncidentPage() {
   const [selectedPriority] = useState<string>('medium');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [location, setLocation] = useState('Av. Libertador, Zona Norte (Cochabamba)');
+  const [location, setLocation] = useState('Selecciona y confirma un punto en el mapa.');
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number }>({
     lat: -17.3895,
     lng: -66.1568,
   });
   const [images, setImages] = useState<string[]>([]);
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
+  const preparingPhotosRef = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [locationConfirmed, setLocationConfirmed] = useState(false);
   const [nearby, setNearby] = useState<{_id:string;title:string}[]>([]);
@@ -58,7 +76,7 @@ export default function ReportIncidentPage() {
   const [nearbySearched, setNearbySearched] = useState(false);
   const [nearbyError, setNearbyError] = useState('');
   const nearbyRequestId = useRef(0);
-  const [operationKey, setOperationKey] = useState(() => crypto.randomUUID());
+  const [operationKey, setOperationKey] = useState(createOperationKey);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState('');
@@ -67,7 +85,7 @@ export default function ReportIncidentPage() {
 
   const [categories,setCategories] = useState<{id:string;label:string;description:string}[]>([]);
   const [categoriesLoading,setCategoriesLoading] = useState(true);
-  const loadCategories = () => { setCategoriesLoading(true); api<{code:string;name:string;active:boolean}[]>('/catalogs/categories').then(items=>setCategories(items.filter(c=>c.active).map(c=>({id:c.code,label:c.name,description:'Mantenimiento de áreas públicas'})))).catch(e=>setError(e.message)).finally(()=>setCategoriesLoading(false)); };
+  const loadCategories = () => { setCategoriesLoading(true); api<{code:string;name:string;active:boolean}[]>('/catalogs/categories').then(items=>setCategories(items.filter(c=>c.active).map(c=>({id:c.code,label:c.name,description:categoryHint(c.code,c.name)})))).catch(e=>setError(e.message)).finally(()=>setCategoriesLoading(false)); };
   useEffect(loadCategories,[]);
   useEffect(() => () => { nearbyRequestId.current += 1; }, []);
   const priorities = [
@@ -79,13 +97,17 @@ export default function ReportIncidentPage() {
 
   const handleImageUpload = () => fileInput.current?.click();
   const readPhotos = async (files: FileList | null) => {
-    if (!files) return;
+    if (!files || preparingPhotosRef.current) return;
+    const selected = Array.from(files).slice(0, 3-images.length);
+    if (fileInput.current) fileInput.current.value = '';
+    if (!selected.length) return;
+    preparingPhotosRef.current = true; setPreparingPhotos(true); setError('');
     try {
-      const values = await Promise.all(Array.from(files).slice(0, 3-images.length).map(file => {
-        if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 5*1024*1024) throw new Error('Usa PNG/JPEG/WebP de hasta 5 MB');
-        return new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('No se pudo leer la fotografía'));reader.readAsDataURL(file);});
-      })); setImages(old=>[...old,...values]);
+      const values: string[] = [];
+      for (const file of selected) values.push(await preparePhotoForApi(file));
+      setImages(old=>[...old,...values].slice(0, 3));
     } catch(e) { setError((e as Error).message); }
+    finally { preparingPhotosRef.current = false; setPreparingPhotos(false); }
   };
   const invalidateNearby = () => {
     nearbyRequestId.current += 1;
@@ -103,6 +125,7 @@ export default function ReportIncidentPage() {
     setNearbyError('');
     try {
       if (!criteria.category) throw new Error('Selecciona una categoría');
+      if (!locationConfirmed) throw new Error('Confirma la ubicación en el mapa antes de consultar coincidencias.');
       const query = new URLSearchParams({latitude: String(criteria.lat), longitude: String(criteria.lng), category: criteria.category, radius: '30'});
       const results = parseNearbyResults(await api<unknown>(`/incidents/nearby?${query}`));
       if (requestId !== nearbyRequestId.current) return;
@@ -120,8 +143,14 @@ export default function ReportIncidentPage() {
     setCoordinates({ lat, lng });
     setLocation(address);
   };
+  const handleLocationChange = () => {
+    invalidateNearby();
+    setLocationConfirmed(false);
+    setLocation('Confirma el nuevo punto seleccionado en el mapa.');
+  };
 
   const handleSubmit = async () => {
+    if (preparingPhotosRef.current) return;
     if (!selectedCategory || title.trim().length < 10 || description.trim().length < 10 || !locationConfirmed || !images.length) { setError('Selecciona categoría, escribe título y descripción de al menos 10 caracteres cada uno, añade una fotografía y confirma la ubicación.'); return; }
     setIsSubmitting(true);
     setError('');
@@ -152,13 +181,14 @@ export default function ReportIncidentPage() {
 
   const resetForm = () => {
     setIsSubmitted(false);
-    setOperationKey(crypto.randomUUID());
+    setOperationKey(createOperationKey());
     setImages([]);
     setTitle('');
     setDescription('');
     setError('');
     setReportOutcomeUnknown(false);
     setLocationConfirmed(false);
+    setLocation('Selecciona y confirma un punto en el mapa.');
     invalidateNearby();
   };
 
@@ -237,19 +267,14 @@ export default function ReportIncidentPage() {
 
               <LocationPickerMap
                 onLocationSelect={handleLocationPick}
-                initialAddress={location}
+                onLocationChange={handleLocationChange}
               />
 
               <div>
-                <Label htmlFor="location" className="text-slate-700 font-semibold mb-1.5 block text-xs uppercase tracking-wider">
-                  {t('report.address')}
-                </Label>
-                <Input
-                  id="location"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="h-11 rounded-xl bg-slate-50 border-slate-200 text-slate-900 focus:border-blue-500"
-                />
+                <p className="text-slate-700 font-semibold mb-1.5 block text-xs uppercase tracking-wider">
+                  Ubicación del reporte
+                </p>
+                <p id="location" className="text-sm text-slate-700" role="status">{location}</p>
               </div>
             </motion.div>
 
@@ -338,7 +363,7 @@ export default function ReportIncidentPage() {
             <Button
               size="lg"
               onClick={handleSubmit}
-              disabled={isSubmitting}
+              disabled={isSubmitting || preparingPhotos}
               className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-md shadow-blue-600/20 rounded-xl gap-2 h-12 text-base"
             >
               {isSubmitting ? (
@@ -390,12 +415,12 @@ export default function ReportIncidentPage() {
               </div>
 
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs font-medium text-slate-600">
-                <p className="font-bold text-slate-900 mb-0.5"><MapPin className="inline-block w-3.5 h-3.5 mr-1" aria-hidden="true" />Ubicación Marcada:</p>
+                <p className="font-bold text-slate-900 mb-0.5"><MapPin className="inline-block w-3.5 h-3.5 mr-1" aria-hidden="true" />Ubicación del reporte:</p>
                 <p className="truncate">{location}</p>
               </div>
             </div>
 
-            <Button onClick={findNearby} variant="outline" disabled={nearbyLoading}>{nearbyLoading ? 'Consultando coincidencias…' : 'Consultar coincidencias a 30 m'}</Button>
+            <Button onClick={findNearby} variant="outline" disabled={nearbyLoading || !locationConfirmed}>{nearbyLoading ? 'Consultando coincidencias…' : 'Consultar coincidencias a 30 m'}</Button>
             {nearbyLoading && <p className="text-xs text-slate-600" role="status">Buscando reportes para la categoría y ubicación actuales.</p>}
             {nearbyError && <p className="text-xs text-red-700" role="alert">{nearbyError}</p>}
             {nearbySearched && !nearbyLoading && <p className="text-xs">{nearby.length} coincidencias consultadas. La administración decide duplicidad.</p>}
@@ -419,7 +444,7 @@ export default function ReportIncidentPage() {
           </div>
         </div>
       </div>
-      <OperationDialog open={isSubmitting || categoriesLoading} title={isSubmitting ? 'Guardando tu reporte' : 'Cargando categorías'} description={isSubmitting ? 'Estamos registrando la incidencia. Esto puede tardar unos segundos.' : 'Estamos preparando las opciones disponibles.'} />
+      <OperationDialog open={isSubmitting || preparingPhotos || categoriesLoading} title={isSubmitting ? 'Guardando tu reporte' : preparingPhotos ? 'Preparando fotografías' : 'Cargando categorías'} description={isSubmitting ? 'Estamos registrando la incidencia. Esto puede tardar unos segundos.' : preparingPhotos ? 'Estamos ajustando tus fotos para enviarlas.' : 'Estamos preparando las opciones disponibles.'} />
       <Dialog open={isSubmitted} onOpenChange={open => { if (!open) setIsSubmitted(false); }}>
         <DialogContent
           aria-describedby="report-status-description"

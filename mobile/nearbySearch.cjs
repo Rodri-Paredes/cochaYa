@@ -2,7 +2,11 @@ function parseNearbyResults(value) {
   if (!Array.isArray(value) || value.some(item => !item || typeof item !== 'object' || Array.isArray(item) || typeof item._id !== 'string' || !item._id.trim() || typeof item.title !== 'string' || !item.title.trim())) {
     throw new Error('La respuesta de reportes cercanos no es válida. Vuelve a consultar.');
   }
-  return value.map(({_id, title}) => ({_id, title}));
+  return value.map(({_id, title, status, createdAt}) => ({
+    _id, title,
+    ...(typeof status === 'string' && status ? {status} : {}),
+    ...(typeof createdAt === 'string' && Number.isFinite(Date.parse(createdAt)) ? {createdAt} : {}),
+  }));
 }
 
 function createNearbySearchController(onChange) {

@@ -1,0 +1,14 @@
+4eed0ca | 2026-10-17 | test: verify idempotency key account isolation (CP-120)
+ac7aad3 | 2026-10-17 | test: verify concurrent report idempotency (CP-120)
+88ee5be | 2026-10-17 | feat(mobile): sync notices on foreground (CP-119)
+3e9a073 | 2026-10-17 | fix(mobile): guard stale invalid-session cleanup
+dafcdd4 | 2026-10-17 | fix(mobile): prevent stale session refresh writes
+eea4326 | 2026-10-17 | fix: detect stale local API before reuse
+31c4736 | 2026-10-17 | test: audit protected API route matrix
+5a2dc43 | 2026-10-16 | test(admin): cover safe technician deactivation
+eb2e719 | 2026-10-16 | fix(admin): protect active technician deactivation
+d2fb379 | 2026-10-16 | fix(admin): align analytics CSV download
+1ab219d | 2026-10-16 | fix(mobile): recover stalled photo picker
+dcae184 | 2026-10-16 | fix: upload complete Expo and workflow documentation files
+6949c4d | 2026-10-16 | feat: validate nearby report response contracts
+c10fd40 | 2026-10-16 | fix(web): resolve dev server ESM imports

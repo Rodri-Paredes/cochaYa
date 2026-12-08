@@ -2,7 +2,21 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {submitConfirmedReport, CONFIRMATION_ERROR} = require('../reportSubmission.cjs');
+const {submitConfirmedReport, summarizeConfirmedReport, CONFIRMATION_ERROR} = require('../reportSubmission.cjs');
+
+test('el reporte confirmado aparece en la lista sin retener fotos codificadas ni historial', () => {
+  const created = {_id: 'incident-1', title: 'Bache en avenida', status: 'pending', category: 'potholes', latitude: -17.39, longitude: -66.15, __v: 0, images: ['data:image/jpeg;base64,pesada'], image: 'data:image/jpeg;base64,pesada', history: [{evidence: ['data:image/jpeg;base64,pesada']}]};
+  const summary = summarizeConfirmedReport(created);
+  assert.equal(summary._id, created._id);
+  assert.equal(summary.title, created.title);
+  assert.equal(summary.status, 'pending');
+  assert.equal(summary.latitude, created.latitude);
+  assert.equal(summary.longitude, created.longitude);
+  assert.equal('images' in summary, false);
+  assert.equal('image' in summary, false);
+  assert.equal('history' in summary, false);
+  assert.equal(created.images.length, 1);
+});
 
 test('confirma por _id y no espera a que se actualicen lista y avisos', async () => {
   let confirmed;

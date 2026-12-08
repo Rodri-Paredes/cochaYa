@@ -1,0 +1,21 @@
+{
+  "created": "2026-11-11",
+  "source": "specs/backlog.md",
+  "url": "http://127.0.0.1:5188/",
+  "tasks": 22,
+  "states": {
+    "Pendiente": 7,
+    "Verificación": 10,
+    "Completado": 5
+  },
+  "checks": [
+    "22 tareas visibles",
+    "Búsqueda RNF-01: una tarea",
+    "Apertura T-07: criterio y evidencia completos",
+    "Cierre de detalle y limpieza de búsqueda"
+  ],
+  "screenshots": {
+    "tablero-detalle-real.jpg": "4fae27c99abf167851e00da3aab896062f38811f8b40c2e761c9e0c0a08323e1",
+    "tablero-real.jpg": "df1acdf8e286d648c32911c9c1fcd012d3079c6ef7301c070212999eb4c9ae87"
+  }
+}

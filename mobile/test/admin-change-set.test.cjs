@@ -1,6 +1,19 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {buildAdminChanges, reconcileAdminDraft} = require('../adminChangeSet.cjs');
+const {adminActionNote, buildAdminChanges, reconcileAdminDraft} = require('../adminChangeSet.cjs');
+
+test('asignación y prioridad usan descripciones automáticas sin motivo escrito', () => {
+  assert.equal(adminActionNote({assignedTo: 'tech-a', assignedTeam: null}, ''), 'Asignación de responsable');
+  assert.equal(adminActionNote({priority: 'high'}, ''), 'Cambio de prioridad');
+  assert.equal(adminActionNote({assignedTo: 'tech-a', priority: 'high'}, ''), 'Asignación y cambio de prioridad');
+});
+
+test('rechazar, cerrar y marcar duplicado requieren motivo explícito', () => {
+  for (const status of ['rejected', 'closed', 'duplicate']) {
+    assert.throws(() => adminActionNote({status}, ''), /motivo/);
+    assert.equal(adminActionNote({status}, '  Motivo real  '), 'Motivo real');
+  }
+});
 
 test('cambiar solo prioridad no vuelve a enviar el técnico o equipo actual', () => {
   const result = buildAdminChanges(

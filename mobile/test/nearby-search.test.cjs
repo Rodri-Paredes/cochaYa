@@ -15,9 +15,11 @@ const makeSearch = () => {
   return {controller, get state() {return state;}};
 };
 
-test('acepta una respuesta vacía y conserva solo identificador y título', () => {
+test('acepta resultados y conserva únicamente los datos públicos necesarios', () => {
   assert.deepEqual(parseNearbyResults([]), []);
   assert.deepEqual(parseNearbyResults([{_id: 'case-1', title: 'Bache', category: 'potholes', reportedBy: {name: 'Privado'}}]), [{_id: 'case-1', title: 'Bache'}]);
+  assert.deepEqual(parseNearbyResults([{_id: 'case-2', title: 'Bache cercano', status: 'pending', createdAt: '2026-11-05T12:00:00.000Z', images: ['privada'], description: 'privada'}]), [{_id: 'case-2', title: 'Bache cercano', status: 'pending', createdAt: '2026-11-05T12:00:00.000Z'}]);
+  assert.deepEqual(parseNearbyResults([{_id: 'case-3', title: 'Otro', createdAt: 'fecha inválida'}]), [{_id: 'case-3', title: 'Otro'}]);
 });
 
 test('rechaza respuestas 2xx con forma o elementos incompletos', () => {

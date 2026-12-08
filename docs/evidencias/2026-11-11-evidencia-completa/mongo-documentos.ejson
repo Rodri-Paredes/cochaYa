@@ -1,0 +1,399 @@
+{
+  "incident": {
+    "_id": {
+      "$oid": "6af48075d9faf95f1b9b4352"
+    },
+    "demoPublic": false,
+    "notificationsPending": false,
+    "operationKey": "tutor-20261111-001",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        {
+          "$numberDouble": "-66.1568"
+        },
+        {
+          "$numberDouble": "-17.3895"
+        }
+      ]
+    },
+    "title": "[DEMO] Evidencia de pruebas API",
+    "description": "Caso sintético de prueba solicitado por el tutor",
+    "category": "potholes",
+    "priority": "medium",
+    "status": "closed",
+    "latitude": {
+      "$numberDouble": "-17.3895"
+    },
+    "longitude": {
+      "$numberDouble": "-66.1568"
+    },
+    "images": [
+      "gridfs:6af48075d9faf95f1b9b4350"
+    ],
+    "image": "gridfs:6af48075d9faf95f1b9b4350",
+    "reportedBy": {
+      "$oid": "6af48073d9faf95f1b9b4303"
+    },
+    "categoryName": "Baches",
+    "history": [
+      {
+        "event": "created",
+        "teamMembers": [],
+        "status": "pending",
+        "note": "Incidencia registrada",
+        "evidence": [],
+        "changedBy": {
+          "$oid": "6af48073d9faf95f1b9b4303"
+        },
+        "_id": {
+          "$oid": "6af48075d9faf95f1b9b4353"
+        },
+        "changedAt": {
+          "$date": {
+            "$numberLong": "1794408565561"
+          }
+        }
+      },
+      {
+        "event": "assignment",
+        "team": {
+          "$oid": "6af48074d9faf95f1b9b430d"
+        },
+        "teamMembers": [
+          {
+            "$oid": "6af48074d9faf95f1b9b4307"
+          }
+        ],
+        "assignee": {
+          "$oid": "6af48074d9faf95f1b9b4307"
+        },
+        "status": "pending",
+        "note": "Asignación concurrente de prueba",
+        "evidence": [],
+        "changedBy": {
+          "$oid": "6af48074d9faf95f1b9b430a"
+        },
+        "_id": {
+          "$oid": "6af48075d9faf95f1b9b4377"
+        },
+        "changedAt": {
+          "$date": {
+            "$numberLong": "1794408565911"
+          }
+        }
+      },
+      {
+        "previousStatus": "pending",
+        "event": "transition",
+        "teamMembers": [],
+        "status": "in_progress",
+        "note": "Atención iniciada",
+        "evidence": [],
+        "changedBy": {
+          "$oid": "6af48074d9faf95f1b9b4307"
+        },
+        "_id": {
+          "$oid": "6af48075d9faf95f1b9b4395"
+        },
+        "changedAt": {
+          "$date": {
+            "$numberLong": "1794408565970"
+          }
+        }
+      },
+      {
+        "previousStatus": "in_progress",
+        "event": "progress",
+        "teamMembers": [],
+        "status": "in_progress",
+        "note": "Avance de prueba",
+        "evidence": [],
+        "changedBy": {
+          "$oid": "6af48074d9faf95f1b9b4307"
+        },
+        "_id": {
+          "$oid": "6af48076d9faf95f1b9b43b4"
+        },
+        "changedAt": {
+          "$date": {
+            "$numberLong": "1794408566019"
+          }
+        }
+      },
+      {
+        "previousStatus": "in_progress",
+        "event": "transition",
+        "teamMembers": [],
+        "status": "resolved",
+        "note": "Finalización de prueba",
+        "evidence": [
+          "gridfs:6af48076d9faf95f1b9b43e0"
+        ],
+        "changedBy": {
+          "$oid": "6af48074d9faf95f1b9b4307"
+        },
+        "_id": {
+          "$oid": "6af48076d9faf95f1b9b43e2"
+        },
+        "changedAt": {
+          "$date": {
+            "$numberLong": "1794408566079"
+          }
+        }
+      },
+      {
+        "previousStatus": "resolved",
+        "event": "transition",
+        "teamMembers": [],
+        "status": "closed",
+        "note": "Cierre de prueba",
+        "evidence": [],
+        "changedBy": {
+          "$oid": "6af48074d9faf95f1b9b430a"
+        },
+        "_id": {
+          "$oid": "6af48076d9faf95f1b9b440b"
+        },
+        "changedAt": {
+          "$date": {
+            "$numberLong": "1794408566135"
+          }
+        }
+      }
+    ],
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1794408565562"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1794408566165"
+      }
+    },
+    "__v": {
+      "$numberInt": "5"
+    },
+    "assignedTeam": {
+      "$oid": "6af48074d9faf95f1b9b430d"
+    },
+    "assignedTo": {
+      "$oid": "6af48074d9faf95f1b9b4307"
+    },
+    "closedAt": {
+      "$date": {
+        "$numberLong": "1794408566135"
+      }
+    }
+  },
+  "gridfsFile": {
+    "_id": {
+      "$oid": "6af48075d9faf95f1b9b4350"
+    },
+    "length": {
+      "$numberInt": "68"
+    },
+    "chunkSize": {
+      "$numberInt": "261120"
+    },
+    "uploadDate": {
+      "$date": {
+        "$numberLong": "1794408565558"
+      }
+    },
+    "filename": "evidencia",
+    "metadata": {
+      "mime": "image/png",
+      "createdAt": {
+        "$date": {
+          "$numberLong": "1794408565555"
+        }
+      }
+    }
+  },
+  "notifications": [
+    {
+      "_id": {
+        "$oid": "6af48075609a1aa6178c4a21"
+      },
+      "user": {
+        "$oid": "6af48073d9faf95f1b9b4303"
+      },
+      "event": {
+        "$oid": "6af48075d9faf95f1b9b4353"
+      },
+      "__v": {
+        "$numberInt": "0"
+      },
+      "body": "Incidencia registrada",
+      "createdAt": {
+        "$date": {
+          "$numberLong": "1794408565561"
+        }
+      },
+      "incident": {
+        "$oid": "6af48075d9faf95f1b9b4352"
+      },
+      "readAt": null,
+      "status": "pending",
+      "title": "[DEMO] Evidencia de pruebas API"
+    },
+    {
+      "_id": {
+        "$oid": "6af48075609a1aa6178c4a22"
+      },
+      "event": {
+        "$oid": "6af48075d9faf95f1b9b4377"
+      },
+      "user": {
+        "$oid": "6af48073d9faf95f1b9b4303"
+      },
+      "__v": {
+        "$numberInt": "0"
+      },
+      "body": "Asignación concurrente de prueba",
+      "createdAt": {
+        "$date": {
+          "$numberLong": "1794408565911"
+        }
+      },
+      "incident": {
+        "$oid": "6af48075d9faf95f1b9b4352"
+      },
+      "readAt": null,
+      "status": "pending",
+      "title": "[DEMO] Evidencia de pruebas API"
+    },
+    {
+      "_id": {
+        "$oid": "6af48075609a1aa6178c4a23"
+      },
+      "event": {
+        "$oid": "6af48075d9faf95f1b9b4377"
+      },
+      "user": {
+        "$oid": "6af48074d9faf95f1b9b4307"
+      },
+      "__v": {
+        "$numberInt": "0"
+      },
+      "body": "Asignación concurrente de prueba",
+      "createdAt": {
+        "$date": {
+          "$numberLong": "1794408565911"
+        }
+      },
+      "incident": {
+        "$oid": "6af48075d9faf95f1b9b4352"
+      },
+      "readAt": null,
+      "status": "pending",
+      "title": "[DEMO] Evidencia de pruebas API"
+    },
+    {
+      "_id": {
+        "$oid": "6af48075609a1aa6178c4a24"
+      },
+      "event": {
+        "$oid": "6af48075d9faf95f1b9b4395"
+      },
+      "user": {
+        "$oid": "6af48073d9faf95f1b9b4303"
+      },
+      "__v": {
+        "$numberInt": "0"
+      },
+      "body": "Atención iniciada",
+      "createdAt": {
+        "$date": {
+          "$numberLong": "1794408565970"
+        }
+      },
+      "incident": {
+        "$oid": "6af48075d9faf95f1b9b4352"
+      },
+      "readAt": null,
+      "status": "in_progress",
+      "title": "[DEMO] Evidencia de pruebas API"
+    },
+    {
+      "_id": {
+        "$oid": "6af48076609a1aa6178c4a25"
+      },
+      "event": {
+        "$oid": "6af48076d9faf95f1b9b43b4"
+      },
+      "user": {
+        "$oid": "6af48073d9faf95f1b9b4303"
+      },
+      "__v": {
+        "$numberInt": "0"
+      },
+      "body": "Avance de prueba",
+      "createdAt": {
+        "$date": {
+          "$numberLong": "1794408566019"
+        }
+      },
+      "incident": {
+        "$oid": "6af48075d9faf95f1b9b4352"
+      },
+      "readAt": null,
+      "status": "in_progress",
+      "title": "[DEMO] Evidencia de pruebas API"
+    },
+    {
+      "_id": {
+        "$oid": "6af48076609a1aa6178c4a26"
+      },
+      "event": {
+        "$oid": "6af48076d9faf95f1b9b43e2"
+      },
+      "user": {
+        "$oid": "6af48073d9faf95f1b9b4303"
+      },
+      "__v": {
+        "$numberInt": "0"
+      },
+      "body": "Finalización de prueba",
+      "createdAt": {
+        "$date": {
+          "$numberLong": "1794408566079"
+        }
+      },
+      "incident": {
+        "$oid": "6af48075d9faf95f1b9b4352"
+      },
+      "readAt": null,
+      "status": "resolved",
+      "title": "[DEMO] Evidencia de pruebas API"
+    },
+    {
+      "_id": {
+        "$oid": "6af48076609a1aa6178c4a27"
+      },
+      "event": {
+        "$oid": "6af48076d9faf95f1b9b440b"
+      },
+      "user": {
+        "$oid": "6af48073d9faf95f1b9b4303"
+      },
+      "__v": {
+        "$numberInt": "0"
+      },
+      "body": "Cierre de prueba",
+      "createdAt": {
+        "$date": {
+          "$numberLong": "1794408566135"
+        }
+      },
+      "incident": {
+        "$oid": "6af48075d9faf95f1b9b4352"
+      },
+      "readAt": null,
+      "status": "closed",
+      "title": "[DEMO] Evidencia de pruebas API"
+    }
+  ]
+}

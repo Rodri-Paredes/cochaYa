@@ -12,7 +12,8 @@ const vite=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127
 const firefox=spawn('firefox',['--headless','--no-remote','--profile',profile,'--remote-debugging-port','9235'],{stdio:'ignore'});
    const rows=Array.from({length:45},(_,n)=>({_id:String(n+1),title:'[DEMO] Caso '+String(n+1).padStart(2,'0'),description:'Descripción sintética de prueba',category:'potholes',status:'pending',priority:n%2?'high':'medium',latitude:-17.3895,longitude:-66.1568,reportedBy:{name:'Ciudadano DEMO'},createdAt:'2026-10-12T12:00:00Z',__v:0,history:[]}));
 
-const calls=[];let failQuery=false;let backupHealth='recent';
+const calls=[];const assignments=[];let failQuery=false;let failAssignment=false;let backupHealth='recent';
+const sampleTechnicians=[{_id:'tech-1',name:'Técnico de prueba',email:'tech@example.test',role:'technician'}];
 const fixtureApi=createServer(async(req,res)=>{
  res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Access-Control-Allow-Headers','Content-Type,Authorization');res.setHeader('Access-Control-Allow-Methods','GET,POST,PUT,OPTIONS');res.setHeader('Content-Type','application/json');
  if(req.method==='OPTIONS'){res.end();return;}
@@ -28,17 +29,18 @@ const fixtureApi=createServer(async(req,res)=>{
        return respond({enabled,health:backupHealth,running:backupHealth==='running',lastAttemptAt,lastSuccessAt,lastRunStatus:backupHealth==='failed'?'failed':backupHealth==='running'?'running':backupHealth==='disabled'?'disabled':'succeeded',nextRunAt:enabled?new Date(now+12*60*60*1000).toISOString():null,retentionDays:enabled?30:null});
      }
      if(p==='/catalogs/categories')return respond([{code:'potholes',name:'Baches',active:true}]);
+     if(p==='/catalogs/teams')return respond([]);
+     if(p==='/admin/technicians')return respond(sampleTechnicians);
      if(p==='/auth/me')return respond({_id:'admin',name:'Administración DEMO',email:'admin@example.test',role:'admin'});
      if(p==='/admin/export'){
        res.setHeader('Content-Type','text/csv; charset=utf-8');
        res.setHeader('Content-Disposition','attachment; filename="cochaYa!-incidencias.csv"');
        return res.end('\uFEFFCódigo,Título\r\n1,"[DEMO] Caso sintético"\r\n');
      }
-     if(p==='/catalogs/teams'||p==='/admin/technicians')return respond([]);
      if(p.startsWith('/notifications'))return respond({items:[],unreadCount:0});
      if(p.startsWith('/incidents/')){
        const item=rows.find(i=>i._id===p.split('/').pop());
-       if(req.method==='PUT'){let body='';for await(const chunk of req)body+=chunk;Object.assign(item,JSON.parse(body));item.__v++;return respond(item);}
+       if(req.method==='PUT'){let body='';for await(const chunk of req)body+=chunk;const data=JSON.parse(body);if(data.assignedTo){assignments.push({...data});if(failAssignment){res.statusCode=503;return respond({message:'Fallo sintético de asignación'});}data.assignedTo=sampleTechnicians.find(t=>t._id===data.assignedTo);}Object.assign(item,data);item.__v++;return respond(item);}
        if(item._id==='1')await new Promise(r=>setTimeout(r,600));
        return respond(item);
      }
@@ -63,7 +65,7 @@ try {
  await bidi('session.subscribe',{events:['log.entryAdded']});
  const decode=r=>r.type==='object'?Object.fromEntries(r.value.map(([k,v])=>[k,decode(v)])):r.type==='array'?r.value.map(decode):r.value;
  const evaluate=async expression=>{const r=await bidi('script.evaluate',{expression,target:{context},awaitPromise:true});if(r.type==='exception')throw Error(r.exceptionDetails.text);return decode(r.result);};
- const until=async expression=>{for(let n=0;n<100;n++){if(await evaluate(expression))return;await wait(100);}throw Error('No apareció: '+expression+' Estado: '+await evaluate('document.body.innerText')+' Consola: '+JSON.stringify(errors));};
+ const until=async expression=>{for(let n=0;n<180;n++){if(await evaluate(expression))return;await wait(100);}throw Error('No apareció: '+expression+' Estado: '+await evaluate('document.body.innerText')+' Consola: '+JSON.stringify(errors));};
  const click=async label=>{assert.ok(await evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(label)});if(!b||b.disabled)return false;b.click();return true;})()`),label);};
  const fill=async (selector,value)=>evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(el.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype,'value').set.call(el,${JSON.stringify(value)});el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));})()`);
  const textHas=t=>`document.body.innerText.includes(${JSON.stringify(t)})`;
@@ -81,8 +83,31 @@ try {
  await wait(1100);const revokeEvent=await evaluate(`window.__csvLifecycle.find(event=>event.type==='revoked')`);assert.equal(revokeEvent.url,'blob:cochaya-csv-test');assert.ok(revokeEvent.time-downloadEvent.time>=900,'La URL no debe revocarse antes de iniciar la descarga');check('Firefox limpia el enlace y la URL temporal después de iniciar la descarga');
  await bidi('browsingContext.navigate',{context,url:web+'/admin?incident=45',wait:'complete'});
  await until(textHas('1–20 de 45 incidencias'));await until(`document.querySelector('h2.text-xl')?.textContent==='[DEMO] Caso 45'`);await until(textHas('Copia reciente'));await until(textHas('Última copia exitosa'));await until(textHas('Próxima ejecución'));check('Panel de respaldo muestra copia reciente y próximas fechas');await captureScreen('CP-104-respaldo-escritorio');
+ if(process.env.COCHAYA_TEST_ASSIGNMENT==='1'){
+  assert.equal(await evaluate(`document.querySelector('.admin-assignment').open`),true);
+  await fill('[aria-label="Asignar técnico"]','tech-1');
+  assert.equal(assignments.length,0,'Seleccionar técnico no debe guardar automáticamente');
+  assert.equal(await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Confirmar asignación').disabled`),false);
+  failAssignment=true;await click('Confirmar asignación');await until(textHas('Fallo sintético de asignación'));
+  assert.equal(await evaluate(`document.querySelector('[aria-label="Asignar técnico"]').value`),'tech-1');
+  assert.equal(await evaluate(`document.querySelector('input[placeholder="Explica el rechazo o la duplicidad"]').value`),'');
+  failAssignment=false;await click('Confirmar asignación');await until(textHas('Cambios guardados correctamente.'));
+  assert.equal(assignments.at(-1).assignedTo,'tech-1');assert.equal(assignments.at(-1).note,'Asignación de responsable');
+  await until(`![...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='Actualizar panel administrativo').disabled`);
+  check('Asignación sin motivo manual conserva la selección al fallar y se guarda al confirmar');
+ }
+ if(process.env.COCHAYA_TEST_AUTO_SYNC==='1'){
+  await fill('input[placeholder="Explica el rechazo o la duplicidad"]','Motivo de prueba sin guardar');
+  rows.unshift({...rows[0],_id:'nueva',title:'Reporte sintético nuevo'});
+  await until(textHas('Reporte sintético nuevo'));
+  assert.ok(await evaluate(`document.body.innerText.includes('1–20 de 46 incidencias')`));
+  assert.equal(await evaluate(`document.querySelector('h2.text-xl')?.textContent`),'[DEMO] Caso 45');
+  assert.equal(await evaluate(`document.querySelector('input[placeholder="Explica el rechazo o la duplicidad"]').value`),'Motivo de prueba sin guardar');
+  check('El reporte aparece automáticamente y conserva el caso y motivo');
+  rows.shift();await click('Actualizar');await until(textHas('1–20 de 45 incidencias'));
+ }
  for(const [nextHealth,label]of [['unavailable','Fallo sintético del estado de respaldos'],['stale','Atrasado'],['failed','Último intento fallido'],['running','En curso'],['disabled','Desactivado'],['recent','Copia reciente']]){backupHealth=nextHealth;await click('Actualizar');await until(textHas(label));check(`Panel de respaldo actualiza estado: ${label}`);if(nextHealth==='disabled'){assert.ok(await evaluate(`document.querySelector('[aria-labelledby="backup-status-title"]').innerText.includes('Sin intentos registrados')`));assert.ok(await evaluate(`!document.querySelector('[aria-labelledby="backup-status-title"]').innerText.includes('Sin copia registrada')`));check('Programación desactivada conserva la fecha de una copia previa');}}
- assert.equal(await evaluate(`document.querySelector('.admin-advanced').open`),false);assert.equal(await evaluate(`document.querySelector('.admin-map-disclosure').open`),false);assert.equal(await evaluate(`document.querySelector('.admin-history').open`),false);assert.equal(await evaluate(`document.querySelector('.admin-assignment').open`),false);assert.equal(await evaluate(`document.querySelector('.admin-duplicate').open`),false);check('Vista inicial prioriza bandeja y caso; controles de consulta, gestión avanzada e historial plegados');await captureScreen('CP-53-admin-inicio-escritorio');await bidi('browsingContext.setViewport',{context,viewport:{width:390,height:844},devicePixelRatio:1});await wait(200);assert.ok(await evaluate(`document.querySelector('.admin-case-column').getBoundingClientRect().top<document.querySelector('.admin-list-column').getBoundingClientRect().top`));assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));assert.ok(await evaluate(`document.querySelector('[aria-labelledby="backup-status-title"]').getBoundingClientRect().width<=innerWidth`));assert.ok(await evaluate(textHas('Copia reciente')));await captureScreen('CP-104-respaldo-movil');check('Panel de respaldo legible en 390 px sin desbordamiento');await captureScreen('CP-53-admin-inicio-movil');check('Orden móvil prioriza caso activo y no desborda con gestión avanzada plegada');await bidi('browsingContext.setViewport',{context,viewport:{width:1366,height:950},devicePixelRatio:1});await evaluate(`document.querySelector('.admin-advanced summary').click()`);assert.equal(await evaluate(`document.querySelector('.admin-advanced').open`),true);await evaluate(`document.querySelector('.admin-advanced summary').click()`);await evaluate(`document.querySelector('.admin-map-disclosure summary').click()`);await wait(250);assert.ok(await evaluate(`document.querySelector('.admin-map-disclosure .leaflet-container').getBoundingClientRect().width>200`));check('Indicadores avanzados y mapa se despliegan y conservan dimensiones');await evaluate(`document.querySelector('.admin-map-disclosure summary').click()`);assert.equal(await evaluate(`document.querySelector('.admin-map-disclosure').open`),false);check('El mapa vuelve a plegarse después de consultarlo');check('Enlace abre detalle fuera de primera página');
+ assert.equal(await evaluate(`document.querySelector('.admin-advanced').open`),false);assert.equal(await evaluate(`document.querySelector('.admin-map-disclosure').open`),false);assert.equal(await evaluate(`document.querySelector('.admin-history').open`),false);assert.equal(await evaluate(`document.querySelector('.admin-assignment').open`),true);assert.equal(await evaluate(`document.querySelector('.admin-duplicate').open`),false);check('La asignación está visible y la consulta avanzada y el historial están plegados');await captureScreen('CP-53-admin-inicio-escritorio');await bidi('browsingContext.setViewport',{context,viewport:{width:390,height:844},devicePixelRatio:1});await wait(200);assert.ok(await evaluate(`document.querySelector('.admin-case-column').getBoundingClientRect().top<document.querySelector('.admin-list-column').getBoundingClientRect().top`));assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));assert.ok(await evaluate(`document.querySelector('[aria-labelledby="backup-status-title"]').getBoundingClientRect().width<=innerWidth`));assert.ok(await evaluate(textHas('Copia reciente')));await captureScreen('CP-104-respaldo-movil');check('Panel de respaldo legible en 390 px sin desbordamiento');await captureScreen('CP-53-admin-inicio-movil');check('Orden móvil prioriza caso activo y no desborda con gestión avanzada plegada');await bidi('browsingContext.setViewport',{context,viewport:{width:1366,height:950},devicePixelRatio:1});await evaluate(`document.querySelector('.admin-advanced summary').click()`);assert.equal(await evaluate(`document.querySelector('.admin-advanced').open`),true);await evaluate(`document.querySelector('.admin-advanced summary').click()`);await evaluate(`document.querySelector('.admin-map-disclosure summary').click()`);await wait(250);assert.ok(await evaluate(`document.querySelector('.admin-map-disclosure .leaflet-container').getBoundingClientRect().width>200`));check('Indicadores avanzados y mapa se despliegan y conservan dimensiones');await evaluate(`document.querySelector('.admin-map-disclosure summary').click()`);assert.equal(await evaluate(`document.querySelector('.admin-map-disclosure').open`),false);check('El mapa vuelve a plegarse después de consultarlo');check('Enlace abre detalle fuera de primera página');
  await click('Siguiente');await until(textHas('21–40 de 45 incidencias'));assert.ok(await evaluate(`document.querySelector('h2.text-xl')?.textContent==='[DEMO] Caso 45'`));check('Página 2 conserva detalle');
  await click('Siguiente');await until(textHas('41–45 de 45 incidencias'));check('Última página parcial');
  await fill('[aria-label="Filtrar por prioridad"]','high');await until(textHas('1–20 de 22 incidencias'));check('Filtro de prioridad reinicia página y cuenta global');
@@ -98,7 +123,7 @@ try {
  await evaluate(`(()=>{for(const el of document.querySelectorAll('input[type=date]')){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'');el.dispatchEvent(new Event('input',{bubbles:true}));}})()`);await until(textHas('1–20 de 45 incidencias'));
  await evaluate(`document.querySelectorAll('section button.w-full')[0].click()`);await wait(80);await evaluate(`document.querySelectorAll('section button.w-full')[1].click()`);await until(`document.querySelector('h2.text-xl')?.textContent==='[DEMO] Caso 02'`);await wait(700);assert.equal(await evaluate(`document.querySelector('h2.text-xl')?.textContent`),'[DEMO] Caso 02');check('Detalle atrasado no reemplaza selección reciente');
  await evaluate(`document.querySelector('.admin-duplicate summary').click()`);assert.equal(await evaluate(`document.querySelector('.admin-duplicate').open`),true);await fill('[aria-label="Buscar caso principal"]','Caso 22');await until(`document.querySelector('[aria-label="Marcar como duplicado de"]')?.textContent.includes('Caso 22')`);check('Búsqueda de duplicado se despliega y encuentra casos fuera de la página visible');
- await fill('input[placeholder="Explica asignación, prioridad o cierre"]','Caso sintético duplicado');await fill('[aria-label="Marcar como duplicado de"]','22');await until(textHas('Cambios guardados correctamente.'));await until(`document.querySelector('h2.text-xl')?.parentElement.parentElement.textContent.includes('Duplicado')`);check('Decisión guardada y detalle actualizado');
+ await fill('input[placeholder="Explica el rechazo o la duplicidad"]','Caso sintético duplicado');await fill('[aria-label="Marcar como duplicado de"]','22');await until(textHas('Cambios guardados correctamente.'));await until(`document.querySelector('h2.text-xl')?.parentElement.parentElement.textContent.includes('Duplicado')`);check('Decisión guardada y detalle actualizado');
  assert.ok(calls.filter(p=>p.startsWith('/api/incidents?')).every(p=>p.includes('page=')&&p.includes('limit=')&&p.includes('view=summary')));check('Todas las consultas de listado son resúmenes paginados');
  await until(textHas('1–20 de 45 incidencias'));await click('Siguiente');await until(textHas('21–40 de 45 incidencias'));await click('Siguiente');await until(textHas('41–45 de 45 incidencias'));
  rows.splice(40);await click('Actualizar');await until(textHas('21–40 de 40 incidencias'));check('Última página eliminada vuelve a la última disponible');

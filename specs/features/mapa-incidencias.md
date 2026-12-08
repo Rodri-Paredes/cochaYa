@@ -10,10 +10,23 @@ La cobertura rectangular operativa es latitud **-17.46 a -17.33** y longitud **-
 
 ## Criterios de aceptación
 
+**CP-154 (02/12/2026):** En la ficha técnica, abrir el mapa de una incidencia centra su coordenada y muestra solo ese marcador con un acceso directo al detalle. El botón del encabezado mantiene los marcadores de la página consultada; cambiar entre ambos modos no conserva un centro o marcador incorrecto.
+
+**CP-153 (30/11/2026):** Para ciudadanos autenticados, el mapa de sus reportes se abre desde «Mis reportes» en un diálogo y muestra solo la página visible. La ruta anterior `/map` redirige al mismo diálogo. El mapa público de demostración `/mapa` conserva su recorrido independiente y no expone reportes privados.
+
+Si el proveedor externo rechaza las teselas del mapa en ese diálogo, la pantalla informa que el fondo no está disponible y conserva visibles los puntos de la página; no presenta el fondo vacío como un mapa completo.
+
 1. Sin sesión, el mapa muestra cuatro casos `[DEMO]` y ningún autor, foto ni historial privado en la respuesta pública.
 2. En web a 1366 y 390 px, el mapa tiene marcadores, atribución OpenStreetMap, zoom mínimo activo y no causa desborde horizontal.
 3. En iPhone 17 con Expo Go, aparecen cuatro marcadores y el zoom se detiene en el límite. Confirmado por el usuario.
 4. Crear reporte o buscar coincidencias con latitud -17.50 devuelve HTTP 400. Un punto del centro de Cochabamba se acepta.
 5. Los mapas de landing, panel, administración, indicadores y selector usan la misma cobertura; los marcadores fuera del área no se dibujan.
+6. En `/map`, los marcadores distinguen visualmente los estados y su popup muestra título, estado, categoría y fecha en una jerarquía legible.
+7. El popup ofrece una acción para abrir el reporte en su detalle de cochaYa! mediante el enlace autorizado existente; la vista responsive mantiene visible el mapa y no desborda en móvil.
+8. Desde la landing, “Mapa” y “Explorar el mapa” abren `/mapa` como vista pública amplia, sin pedir autenticación; “Volver a portada” regresa a `/`. El mapa público mantiene solo datos sintéticos, sus popups y la cobertura existente.
 
-**Evidencia:** [matriz CP-37 y CP-38](../../docs/TEST-MATRIX.md), capturas en `docs/evidencias/2026-10-09/`, suite de integración de 86 comprobaciones.
+**Verificación CP-125 (18/10/2026):** los criterios 6 y 7 pasaron en Firefox con API sintética: colores por estado, título/categoría/fecha, contraste y texto de la acción, apertura del detalle autorizado en `/my-reports?incident=<id>` y ancho móvil de 390 px sin desbordamiento. No valida una sesión real ni Safari/Chrome físicos. [Captura del popup móvil](../../docs/evidencias/2026-10-18T213107918Z/tema/citizen-city-map-popup-390.png) y [resultado completo](../../docs/evidencias/2026-10-18T213107918Z/tema/resultado.json).
+
+**Verificación CP-126 (18/10/2026):** el criterio 8 pasó en Firefox: ambos enlaces de la landing abren `/mapa` sin sesión, se ven los cuatro puntos sintéticos, sus popups responden y el enlace de regreso vuelve a portada. A 390 px no hay desbordamiento. [Capturas de la vista pública](../../docs/evidencias/2026-10-18T224747759Z/tema/) y [resultado](../../docs/evidencias/2026-10-18T224747759Z/tema/resultado.json).
+
+**Evidencia anterior:** [matriz CP-37 y CP-38](../../docs/TEST-MATRIX.md), capturas en `docs/evidencias/2026-10-09/`, suite de integración de 86 comprobaciones.

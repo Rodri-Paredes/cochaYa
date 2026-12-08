@@ -1,11 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, AppState, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type ImageStyle} from 'react-native';
+import {ActivityIndicator, AppState, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type ImageStyle, type ScrollViewInstance, type TextInputInstance} from 'react-native';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
-import * as Notifications from 'expo-notifications';
+import {getNotifications} from './notifications';
+import type {NotificationResponse} from 'expo-notifications';
 import {isOutcomeUnknown} from './requestFailure.cjs';
-import {encodePhotosForApi} from './imageUploads';
+import {encodePhotosForApi, validateSelectedPhotoSize} from './imageUploads';
 import Constants from 'expo-constants';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {
@@ -18,9 +19,11 @@ import IncidentMap, {type MapIncident} from './IncidentMap';
 import AdminDuplicatePicker from './AdminDuplicatePicker';
 import {enablePush, disablePush, reconcilePushRegistration} from './push';
 import LocationMap from './LocationMap';
+import NearbyReports, {type NearbyItem} from './NearbyReports';
 import {isInCochabamba} from './cochabambaBounds';
 import {Action, Brand, C, Eyebrow, StatusPill, Surface} from './ui';
-const {submitConfirmedReport} = require('./reportSubmission.cjs') as {
+const {submitConfirmedReport, summarizeConfirmedReport} = require('./reportSubmission.cjs') as {
+  summarizeConfirmedReport: (report: Report) => Report;
   submitConfirmedReport: (options: {
     payload: {title: string; description: string; category: string; latitude: number; longitude: number; images: string[]; operationKey: string};
     create: (payload: {title: string; description: string; category: string; latitude: number; longitude: number; images: string[]; operationKey: string}) => Promise<Report>;
@@ -41,7 +44,6 @@ type AdminPeriod = {from: string; to: string};
 type Notice = {_id: string; title: string; body: string; incident: string; readAt: string | null; createdAt: string};
 type PushResponseData = {notificationId?: string; incidentId?: string};
 type Category = {code: string; name: string; active: boolean};
-type NearbyItem = {_id: string; title: string};
 type NearbyCriteria = {category: string; latitude: string; longitude: string};
 type NearbySearchState = {items: NearbyItem[]; loading: boolean; searched: boolean; error: string};
 type NearbySearchController = {
@@ -56,7 +58,8 @@ const {buildAdminPeriodBounds, buildAdminQueries, formatAdminPeriodLabel} = requ
   buildAdminQueries: (value: {page: number; filter: ListFilter; search: string; from: string; to: string}) => {list: string; metrics: string};
   formatAdminPeriodLabel: (from: string, to: string) => string;
 };
-const {buildAdminChanges, reconcileAdminDraft, snapshotAdminBaseline} = require('./adminChangeSet.cjs') as {
+const {adminActionNote, buildAdminChanges, reconcileAdminDraft, snapshotAdminBaseline} = require('./adminChangeSet.cjs') as {
+  adminActionNote: (changes: {status?: string; assignedTo?: string; assignedTeam?: string | null; priority?: string}, reason: string) => string;
   snapshotAdminBaseline: (report: Report) => {assignee: string; team: string; priority: string};
   buildAdminChanges: (baseline: {assignee: string; team: string; priority: string}, draft: {assignee: string; team: string; priority: string}) => {assignmentChanged: boolean; priorityChanged: boolean; hasChanges: boolean; changes: {assignedTo?: string; assignedTeam?: string | null; priority?: string}};
   reconcileAdminDraft: (baseline: {assignee: string; team: string; priority: string}, draft: {assignee: string; team: string; priority: string; reason: string}, report: Report) => {baseline: {assignee: string; team: string; priority: string}; draft: {assignee: string; team: string; priority: string; reason: string}};
@@ -81,6 +84,7 @@ const {startNoticePolling} = require('./noticePolling.cjs') as {
     getAppState: () => string | null;
     subscribe: (listener: (state: string) => void) => {remove: () => void};
     onRefresh: () => Promise<unknown>;
+    intervalMs?: number;
   }) => () => void;
 };
 const {createPhotoPickerGate, withPhotoPickerTimeout} = require('./photoPickerGate.cjs') as {
@@ -127,11 +131,14 @@ function Landing({open, markers, mapError, signedIn = false, isTech = false}: {o
   </>;
 }
 
-function FormInput({label, value, onChangeText, placeholder, secure = false, multiline = false, keyboardType, autoCapitalize, maxLength}: {
+function FormInput({label, value, onChangeText, placeholder, secure = false, multiline = false, keyboardType, autoCapitalize, maxLength, onFocusInput}: {
   label: string; value: string; onChangeText: (value: string) => void; placeholder?: string; secure?: boolean; multiline?: boolean;
   keyboardType?: 'email-address' | 'default' | 'numbers-and-punctuation'; autoCapitalize?: 'none' | 'sentences'; maxLength?: number;
+  onFocusInput?: (input: TextInputInstance | null) => void;
 }) {
+  const inputRef = useRef<TextInputInstance>(null);
   return <View style={s.inputGroup}><Text style={s.inputLabel}>{label}</Text><TextInput
+    ref={inputRef} onFocus={() => onFocusInput?.(inputRef.current)}
     accessibilityLabel={label} style={[s.input, multiline && s.inputMultiline]} value={value} onChangeText={onChangeText}
     placeholder={placeholder} placeholderTextColor="#9AA8BA" secureTextEntry={secure} multiline={multiline}
     keyboardType={keyboardType} autoCapitalize={autoCapitalize} maxLength={maxLength} textAlignVertical={multiline ? 'top' : 'center'}/></View>;
@@ -152,18 +159,22 @@ export default function App() {
   const [reportOutcomeUnknown, setReportOutcomeUnknown] = useState(false);
   const [publicMarkers, setPublicMarkers] = useState<MapIncident[]>([]); const [publicMapError, setPublicMapError] = useState(false);
   const [items, setItems] = useState<Report[]>([]); const [selected, setSelected] = useState<Report>();
+  const [feedSyncError, setFeedSyncError] = useState(false);
   const [adminPage, setAdminPage] = useState(1); const [adminTotal, setAdminTotal] = useState(0); const [adminMetrics, setAdminMetrics] = useState<AdminMetrics>(); const [technicians, setTechnicians] = useState<Technician[]>([]);
   const [adminPeriodOpen, setAdminPeriodOpen] = useState(false); const [adminFromDraft, setAdminFromDraft] = useState(''); const [adminToDraft, setAdminToDraft] = useState(''); const [adminPeriod, setAdminPeriod] = useState<AdminPeriod>({from: '', to: ''}); const [adminPeriodError, setAdminPeriodError] = useState('');
   const [adminTeams, setAdminTeams] = useState<AdminTeam[]>([]); const [adminAssignee, setAdminAssignee] = useState(''); const [adminTeamChoice, setAdminTeamChoice] = useState(''); const [adminPriority, setAdminPriority] = useState('medium'); const [adminReason, setAdminReason] = useState('');
   const adminBaseline = useRef({assignee: '', team: '', priority: 'medium'});
   const [duplicateTarget, setDuplicateTarget] = useState('');
   const adminListRequest = useRef(0); const adminDetailRequest = useRef(0);
-  const pageScroll = useRef<ScrollView>(null); const taskListOffset = useRef(0);
+  const feedRequest = useRef(0);
+  const pageScroll = useRef<ScrollViewInstance>(null); const taskListOffset = useRef(0);
+  const pageScrollOffset = useRef(0); const authScrollBeforeKeyboard = useRef<number | null>(null);
+  const focusedAuthInput = useRef<TextInputInstance | null>(null); const keyboardTop = useRef<number | null>(null);
   const [taskFilter, setTaskFilter] = useState<ListFilter>('all'); const [taskSearch, setTaskSearch] = useState('');
   const [notices, setNotices] = useState<Notice[]>([]); const [unread, setUnread] = useState(0); const [noticePage, setNoticePage] = useState(1); const [noticeTotal, setNoticeTotal] = useState(0); const [noticeUnreadOnly, setNoticeUnreadOnly] = useState(false);
   const [noticeSyncError, setNoticeSyncError] = useState('');
   const noticeListRequest = useRef(0);
-  const handledPushResponses = useRef(new Set<string>()); const pendingPushResponse = useRef<Notifications.NotificationResponse | undefined>(undefined);
+  const handledPushResponses = useRef(new Set<string>()); const pendingPushResponse = useRef<NotificationResponse | undefined>(undefined);
   const [categories, setCategories] = useState<Category[]>([]);
   const [title, setTitle] = useState(''); const [description, setDescription] = useState(''); const [category, setCategory] = useState('potholes');
   const [photos, setPhotos] = useState<string[]>([]); const [lat, setLat] = useState('-17.3895'); const [lng, setLng] = useState('-66.1568');
@@ -174,7 +185,37 @@ export default function App() {
   const [operationKey, setOperationKey] = useState(() => `${Date.now()}-${Math.random()}`);
   const [drafts, setDrafts] = useState<Record<string, {note: string; evidence: string[]}>>({});
 
+  const revealFocusedAuthInput = () => {
+    const top = keyboardTop.current;
+    if (top === null) return;
+    focusedAuthInput.current?.measureInWindow((_x, y, _width, height) => {
+      const overlap = Math.max(0, y + height + 20 - top);
+      const aboveViewport = Math.min(0, y - 24);
+      if (overlap || aboveViewport) pageScroll.current?.scrollTo({y: Math.max(0, pageScrollOffset.current + overlap + aboveViewport), animated: true});
+    });
+  };
+  const focusAuthInput = (input: TextInputInstance | null) => {
+    if (authScrollBeforeKeyboard.current === null) authScrollBeforeKeyboard.current = pageScrollOffset.current;
+    focusedAuthInput.current = input;
+    requestAnimationFrame(revealFocusedAuthInput);
+  };
+  useEffect(() => {
+    if (user || previewLanding || authMode === 'landing') return;
+    const show = Keyboard.addListener('keyboardDidShow', event => {
+      keyboardTop.current = event.endCoordinates.screenY;
+      requestAnimationFrame(revealFocusedAuthInput);
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
+      keyboardTop.current = null;
+      focusedAuthInput.current = null;
+      if (authScrollBeforeKeyboard.current !== null) pageScroll.current?.scrollTo({y: authScrollBeforeKeyboard.current, animated: true});
+      authScrollBeforeKeyboard.current = null;
+    });
+    return () => {show.remove(); hide.remove(); keyboardTop.current = null; focusedAuthInput.current = null; authScrollBeforeKeyboard.current = null;};
+  }, [user, previewLanding, authMode]);
+
   async function run(fn: () => Promise<unknown>, label = 'Actualizando la información') {
+    feedRequest.current++;
     setBusyTitle(label); setBusy(true); setError(''); setMessage('');
     try {await fn();} catch (e) {setError(e instanceof Error ? e.message : 'No se pudo completar la operación'); if (!await SecureStore.getItemAsync('session')) setUser(null);} finally {setBusy(false);}
   }
@@ -195,6 +236,7 @@ export default function App() {
     }
   }
   async function load(session = user, page = adminPage, filter = taskFilter, search = taskSearch, period = adminPeriod, refreshNoticeFeed = true) {
+    const feedId = ++feedRequest.current;
     if (session?.role === 'admin') {
       const requestId = ++adminListRequest.current;
       const query = buildAdminQueries({page, filter, search, from: period.from, to: period.to});
@@ -202,14 +244,16 @@ export default function App() {
         request<{items: Report[]; total: number}>(`/incidents?${query.list}`),
         request<AdminMetrics>(`/admin/dashboard${query.metrics ? `?${query.metrics}` : ''}`), request<Technician[]>('/admin/technicians'), request<AdminTeam[]>('/catalogs/teams'),
       ]);
-      if (requestId !== adminListRequest.current) return;
+      if (requestId !== adminListRequest.current || feedId !== feedRequest.current) return;
       setItems(feed.items); setAdminTotal(feed.total); setAdminPage(page); setAdminMetrics(metrics); setTechnicians(activeTechnicians); setAdminTeams(activeTeams.filter(team => team.active));
     } else {
       const [catalog, reports] = await Promise.all([
         request<Category[]>('/catalogs/categories'), request<Report[]>('/incidents?view=summary'),
       ]);
+      if (feedId !== feedRequest.current) return;
       setCategories(catalog.filter(c => c.active)); setItems(reports);
     }
+    setFeedSyncError(false);
     if (refreshNoticeFeed) await loadNotices();
   }
   async function commitAdminPeriod(from: string, to: string) {
@@ -268,12 +312,50 @@ export default function App() {
   }, [user]);
   useEffect(() => startNoticePolling({
     enabled: !!user && screen === 'notices',
-    getAppState: () => AppState.currentState,
+    getAppState: () => AppState.currentState ?? null,
     subscribe: listener => AppState.addEventListener('change', listener),
     onRefresh: () => loadNotices(noticePage, noticeUnreadOnly),
   }), [user, screen, noticePage, noticeUnreadOnly]);
   useEffect(() => {
-    const openFromPush = (response: Notifications.NotificationResponse) => {
+    if (!user || !['admin', 'technician'].includes(user.role) || screen !== 'home' || busy) return;
+    let active = true;
+    let inFlight = false;
+    const stop = startNoticePolling({
+      enabled: true,
+      intervalMs: 10000,
+      getAppState: () => AppState.currentState ?? null,
+      subscribe: listener => AppState.addEventListener('change', listener),
+      onRefresh: async () => {
+        if (inFlight) return;
+        inFlight = true;
+        const feedId = ++feedRequest.current;
+        try {
+          if (user.role === 'admin') {
+            const query = buildAdminQueries({page: adminPage, filter: taskFilter, search: taskSearch, from: adminPeriod.from, to: adminPeriod.to});
+            const [feed, metrics] = await Promise.all([
+              request<{items: Report[]; total: number}>(`/incidents?${query.list}`),
+              request<AdminMetrics>(`/admin/dashboard${query.metrics ? `?${query.metrics}` : ''}`),
+            ]);
+            if (!active || feedId !== feedRequest.current) return;
+            const lastPage = Math.max(1, Math.ceil(feed.total / 20));
+            if (adminPage > lastPage) {setAdminPage(lastPage); return;}
+            setItems(feed.items); setAdminTotal(feed.total); setAdminMetrics(metrics);
+          } else {
+            const reports = await request<Report[]>('/incidents?view=summary');
+            if (!active || feedId !== feedRequest.current) return;
+            setItems(reports);
+          }
+          setFeedSyncError(false);
+        } catch {if (active && feedId === feedRequest.current) setFeedSyncError(true);}
+        finally {inFlight = false;}
+      },
+    });
+    return () => {active = false; stop();};
+  }, [user, screen, busy, adminPage, taskFilter, taskSearch, adminPeriod]);
+  useEffect(() => {
+    const Notifications = getNotifications();
+    if (!Notifications) return;
+    const openFromPush = (response: NotificationResponse) => {
       const responseId = response.notification.request.identifier;
       if (handledPushResponses.current.has(responseId)) return;
       const data = response.notification.request.content.data as PushResponseData;
@@ -355,7 +437,7 @@ export default function App() {
     if (!result.assets.length) return;
     const imageUri = result.assets[0]?.uri;
     if (!imageUri) throw Error('No se recibió una foto. Elige otra imagen o vuelve a abrir la galería.');
-    if (result.assets[0]?.fileSize && result.assets[0].fileSize > 5 * 1024 * 1024) throw Error('La imagen supera 5 MB. Elige una foto más ligera e inténtalo otra vez.');
+    validateSelectedPhotoSize(result.assets[0]?.fileSize);
     const image = imageUri;
     if (target === 'report') setPhotos(current => [...current, image]); else editTaskDraft({evidence: [...taskDraft.evidence, image]});
   }
@@ -375,12 +457,13 @@ export default function App() {
   const gps = () => run(async () => {
     const permission = await Location.requestForegroundPermissionsAsync();
     if (permission.status !== 'granted') throw Error('Permiso denegado. Marca el punto en el mapa o introduce coordenadas.');
-    const point = await Location.getCurrentPositionAsync({accuracy: Location.Accuracy.High});
+    const point = await withPhotoPickerTimeout(Location.getCurrentPositionAsync({accuracy: Location.Accuracy.High}), 20_000, 'No pudimos obtener tu ubicación a tiempo. Marca el punto manualmente en el mapa.');
     if (!isInCochabamba(point.coords.latitude, point.coords.longitude)) throw Error('Estás fuera del área de cobertura de Cochabamba. Marca un punto dentro de la ciudad.');
     clearNearby(); setLat(String(point.coords.latitude)); setLng(String(point.coords.longitude)); setConfirmed(false);
-  });
+  }, 'Buscando tu ubicación');
   const clearNearby = () => { nearbySearch.current?.invalidate(); setError(''); };
   const searchNearby = () => {
+    if (!confirmed) {setError('Confirma el punto antes de buscar reportes cercanos.'); return;}
     const criteria = {category, latitude: lat, longitude: lng};
     void run(() => nearbySearch.current!.search(criteria, current => {
       const query = `latitude=${encodeURIComponent(current.latitude)}&longitude=${encodeURIComponent(current.longitude)}&category=${encodeURIComponent(current.category)}&radius=30`;
@@ -399,7 +482,7 @@ export default function App() {
         clearNearby();
         setReportOutcomeUnknown(false);
         setTitle(''); setDescription(''); setPhotos([]); setConfirmed(false); setOperationKey(`${Date.now()}-${Math.random()}`);
-        setSelected(created); setItems(current => [created, ...current.filter(item => item._id !== created._id)]); setReportSent(true);
+        setSelected(undefined); setItems(current => [summarizeConfirmedReport(created), ...current.filter(item => item._id !== created._id)]); setReportSent(true);
       },
       refresh: () => load(),
     }); } catch (e) {
@@ -441,8 +524,7 @@ export default function App() {
   }
   async function manageAdmin(changes: {status?: string; assignedTo?: string; assignedTeam?: string | null; priority?: string; duplicateOf?: string}) {
     if (!selected) return;
-    const note = adminReason.trim();
-    if (note.length < 3) throw Error('Escribe el motivo antes de guardar el cambio.');
+    const note = adminActionNote(changes, adminReason);
     const updated = await request<Report>('/incidents/' + selected._id, {...changes, note, version: selected.__v}, 'PUT');
     setSelected(updated); adminBaseline.current = snapshotAdminBaseline(updated); setAdminReason(''); setAdminAssignee(adminBaseline.current.assignee); setAdminTeamChoice(adminBaseline.current.team); setAdminPriority(adminBaseline.current.priority);
     setMessage('Cambio guardado.'); await load().catch(() => {});
@@ -453,7 +535,7 @@ export default function App() {
     const result = await request<Report>('/incidents/' + selected._id, {status, note: taskDraft.note, evidence, version: selected.__v}, 'PUT');
     setSelected(result); setItems(all => all.map(item => item._id === result._id ? {...item, ...result} : item));
     setDrafts(all => ({...all, [result._id]: {note: '', evidence: []}}));
-    setMessage(status === 'in_progress' ? 'Atención iniciada. Ya puedes registrar tu trabajo.' : status === 'resolved' ? 'Tarea resuelta. Administración revisará el cierre.' : 'Avance guardado correctamente.');
+    setMessage(status === 'in_progress' ? 'Atención iniciada. Ya puedes registrar tu trabajo.' : status === 'resolved' ? 'Tarea resuelta. Administración revisará el cierre.' : 'Avance guardado. Sus fotos están en el historial. Para resolver, escribe el resultado y adjunta una foto de cierre.');
     await load().catch(() => {});
   }
   const go = (next: Screen) => {setError(''); setMessage(''); setScreen(next); if (next === 'home') run(load); if (next === 'notices') {setNoticeSyncError(''); run(() => loadNotices(1));} if (next === 'profile' && user) setProfileName(user.name);};
@@ -478,16 +560,18 @@ export default function App() {
   };
 
   return <SafeAreaProvider><SafeAreaView style={s.safe} edges={['top', 'bottom']}>
+    <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} enabled={!user && !previewLanding && authMode !== 'landing'}>
     <ScrollView ref={pageScroll} style={s.scroll} contentContainerStyle={[s.page, ((!user && authMode === 'landing') || previewLanding) && {paddingHorizontal: 0}]} keyboardShouldPersistTaps="handled"
+      onScroll={event => {pageScrollOffset.current = event.nativeEvent.contentOffset.y;}} scrollEventThrottle={16}
       refreshControl={user && screen === 'home' ? <RefreshControl refreshing={busy} onRefresh={() => run(load)} tintColor={C.blue}/> : undefined}>
       {(!user || previewLanding) ? previewLanding && user ? <Landing signedIn isTech={isTech} markers={publicMarkers} mapError={publicMapError} open={mode => {setPreviewLanding(false); setScreen(mode === 'register' ? (isTech ? 'notices' : 'report') : 'home');}}/> : authMode === 'landing' ? <Landing open={setAuthMode} markers={publicMarkers} mapError={publicMapError}/> : <View style={s.authPage}>
         <Pressable accessibilityRole="button" onPress={() => {setAuthMode('landing'); setError('');}} style={s.back}><ArrowLeft size={19} color={C.ink}/><Text style={s.backText}>Volver al inicio</Text></Pressable>
         <Brand/>
         <View style={s.authIntro}><Eyebrow>BIENVENIDO A COCHAYA!</Eyebrow><Text style={s.pageTitle}>{authMode === 'register' ? 'Crea tu cuenta' : 'Qué bueno verte de nuevo'}</Text><Text style={s.bodyText}>{authMode === 'register' ? 'Empieza a reportar y seguir el mantenimiento de tu ciudad.' : 'Ingresa para consultar reportes, avisos y tareas.'}</Text></View>
         <Surface style={{padding: 22}}>
-          {authMode === 'register' && <FormInput label="Nombre completo" value={name} onChangeText={setName} placeholder="Tu nombre"/>}
-          <FormInput label="Correo electrónico" value={email} onChangeText={setEmail} placeholder="nombre@correo.com" keyboardType="email-address" autoCapitalize="none"/>
-          <FormInput label="Contraseña" value={password} onChangeText={setPassword} placeholder="Mínimo 8 caracteres" secure/>
+          {authMode === 'register' && <FormInput label="Nombre completo" value={name} onChangeText={setName} placeholder="Tu nombre" onFocusInput={focusAuthInput}/>}
+          <FormInput label="Correo electrónico" value={email} onChangeText={setEmail} placeholder="nombre@correo.com" keyboardType="email-address" autoCapitalize="none" onFocusInput={focusAuthInput}/>
+          <FormInput label="Contraseña" value={password} onChangeText={setPassword} placeholder="Mínimo 8 caracteres" secure onFocusInput={focusAuthInput}/>
           <Action label={authMode === 'register' ? 'Crear cuenta' : 'Iniciar sesión'} icon={ArrowRight} disabled={busy} onPress={login}/>
         </Surface>
         <Pressable onPress={() => {setAuthMode(authMode === 'register' ? 'login' : 'register'); setError('');}} accessibilityRole="button" style={s.authSwitch}>
@@ -498,6 +582,7 @@ export default function App() {
         {screen === 'home' ? <View style={s.topRow}><Brand/><Pressable accessibilityRole="button" accessibilityLabel="Cerrar sesión" onPress={logout} style={s.iconButton}><LogOut size={19} color={C.muted}/></Pressable></View>
           : <Pressable accessibilityRole="button" onPress={() => go('home')} style={s.back}><ArrowLeft size={19} color={C.ink}/><Text style={s.backText}>Volver a {isTech ? 'mis tareas' : 'mis reportes'}</Text></Pressable>}
         {screen === 'home' ? <>
+          {feedSyncError && <View style={s.infoBox}><Text accessibilityRole="alert" style={s.infoText}>No se pudo actualizar la lista. Conservamos la última información y volveremos a intentar.</Text></View>}
           <View style={s.dashboardIntro}><Eyebrow>{isTech ? 'TRABAJO EN TERRENO' : isAdmin ? 'GESTIÓN MUNICIPAL' : 'TU ESPACIO CIUDADANO'}</Eyebrow><Text style={s.pageTitle}>Hola, {firstName}<Text style={{color: C.blue}}>.</Text></Text><Text style={s.bodyText}>{isTech ? 'Revisa tus tareas y documenta cada intervención.' : isAdmin ? 'Revisa, asigna y resuelve incidencias de Cochabamba.' : 'Consulta cómo avanzan tus reportes y ayuda a mejorar Cochabamba.'}</Text>{!isAdmin && <Pressable accessibilityRole="button" onPress={() => setPreviewLanding(true)} style={s.presentationLink}><Sparkles size={15} color={C.blue}/><Text style={s.presentationText}>Ver presentación de cochaYa!</Text><ChevronRight size={15} color={C.blue}/></Pressable>}</View>
           <View style={s.dashboardHero}><View style={s.dashboardHeroIcon}>{isTech ? <Wrench size={24} color={C.white}/> : isAdmin ? <ShieldCheck size={24} color={C.white}/> : <MapPin size={24} color={C.white}/>}</View><Text style={s.dashboardHeroTitle}>{isTech ? `${pending} tareas por atender` : isAdmin ? `${adminMetrics?.pending ?? 0} incidencias por revisar` : 'Tu ciudad, más cerca'}</Text><Text style={s.dashboardHeroCopy}>{isTech ? 'Abre una incidencia para iniciar, registrar avances o resolver con evidencia.' : isAdmin ? `${adminMetrics?.inProgress ?? 0} en proceso · ${adminMetrics?.resolved ?? 0} esperan validación de cierre.` : 'Una foto y una ubicación son suficientes para iniciar un reporte.'}</Text>{!isTech && !isAdmin && <Action label="Nuevo reporte" icon={Plus} variant="light" onPress={() => go('report')}/>}</View>
           <View style={s.overviewRow}>
@@ -541,8 +626,8 @@ export default function App() {
         </> : screen === 'report' ? <>
           <View style={s.screenIntro}><Eyebrow>REPORTAR INCIDENCIA</Eyebrow><Text style={s.pageTitle}>Cuéntanos qué pasó</Text><Text style={s.bodyText}>Una descripción, una foto y el punto del problema nos ayudan a ubicarlo.</Text></View>
           <Surface><View style={s.stepHeader}><View style={s.stepNumber}><Text style={s.stepNumberText}>01</Text></View><View><Text style={s.stepTitle}>Describe el problema</Text><Text style={s.stepHint}>Usa palabras claras y concretas</Text></View></View><FormInput label="Título (mínimo 10 caracteres)" value={title} onChangeText={setTitle} maxLength={120} placeholder="Ej. Bache profundo en Av. América"/><FormInput label="Descripción (mínimo 10 caracteres)" value={description} onChangeText={setDescription} maxLength={1000} placeholder="Ej. Bache frente al mercado…" multiline/><Text style={s.inputLabel}>Categoría</Text><View style={s.categoryHint}><Text style={s.stepHint}>Desliza para ver las categorías</Text><ChevronRight size={14} color={C.muted}/></View><ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryCarousel} accessibilityLabel="Categorías disponibles">{categories.map(c => <Pressable key={c.code} accessibilityRole="button" accessibilityState={{selected: category === c.code}} onPress={() => {clearNearby(); setCategory(c.code);}} style={[s.categoryChip, category === c.code && s.categoryChipActive]}><Text numberOfLines={1} style={[s.categoryChipText, category === c.code && {color: C.white}]}>{c.name}</Text></Pressable>)}</ScrollView></Surface>
-          <Surface><View style={s.stepHeader}><View style={s.stepNumber}><Text style={s.stepNumberText}>02</Text></View><View><Text style={s.stepTitle}>Añade fotos</Text><Text style={s.stepHint}>Hasta 3 fotos, máximo 5 MB cada una · {photos.length}/3</Text></View></View>{photos.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.evidenceList}>{photos.map((_, index) => <View key={`report-photo-${index}`} style={s.evidenceItem}><View style={s.evidencePlaceholder}><ImagePlus size={25} color={C.blue}/><Text style={s.evidencePlaceholderText}>Foto {index + 1}</Text></View><Pressable accessibilityRole="button" accessibilityLabel={`Quitar fotografía ${index + 1}`} disabled={busy} onPress={() => setPhotos(current => current.filter((_, i) => i !== index))} style={s.evidenceRemove}><Trash2 size={15} color={C.danger}/></Pressable></View>)}</ScrollView> : <View style={s.photoPlaceholder}><ImagePlus size={34} color={C.blue}/><Text style={s.photoPlaceholderText}>Tus fotos aparecerán aquí</Text></View>}<View style={s.buttonRow}><View style={s.buttonFlex}><Action label="Cámara" icon={Camera} variant="outline" compact disabled={busy || photoPickerOpen || photos.length >= 3} onPress={() => pickPhoto(true, 'report')}/></View><View style={s.buttonFlex}><Action label="Galería" icon={ImagePlus} variant="outline" compact disabled={busy || photoPickerOpen || photos.length >= 3} onPress={() => pickPhoto(false, 'report')}/></View></View></Surface>
-          <Surface><View style={s.stepHeader}><View style={s.stepNumber}><Text style={s.stepNumberText}>03</Text></View><View><Text style={s.stepTitle}>Confirma la ubicación</Text><Text style={s.stepHint}>Marca un punto dentro del área urbana de Cochabamba</Text></View></View><Action label="Usar mi ubicación" icon={Crosshair} variant="outline" onPress={gps} disabled={busy}/>{validPoint() && <View style={s.mapFrame}><LocationMap latitude={Number(lat)} longitude={Number(lng)} onSelect={(a, b) => {clearNearby(); setLat(String(a)); setLng(String(b)); setConfirmed(false);}}/></View>}<View style={s.coordRow}><View style={s.coordField}><FormInput label="Latitud" value={lat} onChangeText={v => {clearNearby(); setLat(v); setConfirmed(false);}}/></View><View style={s.coordField}><FormInput label="Longitud" value={lng} onChangeText={v => {clearNearby(); setLng(v); setConfirmed(false);}}/></View></View><Action label={confirmed ? 'Ubicación confirmada' : 'Confirmar punto'} icon={confirmed ? Check : MapPin} variant={confirmed ? 'light' : 'outline'} onPress={() => {if (!validPoint()) {setError('Selecciona coordenadas dentro del área de Cochabamba.'); return;} setConfirmed(true);}}/><Action label={nearbyState.loading ? 'Buscando reportes cercanos…' : 'Buscar reportes cercanos'} icon={Layers3} variant="ghost" disabled={!validPoint() || busy} onPress={searchNearby}/>{nearbyState.searched && nearbyState.items.length > 0 && <View style={s.nearbyBox}><Text style={s.nearbyTitle}>Ya hay reportes a 30 m</Text>{nearbyState.items.map(item => <Text key={item._id} style={s.nearbyItem}>• {item.title}</Text>)}</View>}{nearbyState.searched && nearbyState.items.length === 0 && <Text style={s.stepHint}>No encontramos reportes cercanos para esta categoría y ubicación.</Text>}</Surface>
+          <Surface><View style={s.stepHeader}><View style={s.stepNumber}><Text style={s.stepNumberText}>02</Text></View><View><Text style={s.stepTitle}>Añade fotos</Text><Text style={s.stepHint}>Hasta 3 fotos · las preparamos al enviar · {photos.length}/3</Text></View></View>{photos.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.evidenceList}>{photos.map((_, index) => <View key={`report-photo-${index}`} style={s.evidenceItem}><View style={s.evidencePlaceholder}><ImagePlus size={25} color={C.blue}/><Text style={s.evidencePlaceholderText}>Foto {index + 1}</Text></View><Pressable accessibilityRole="button" accessibilityLabel={`Quitar fotografía ${index + 1}`} disabled={busy} onPress={() => setPhotos(current => current.filter((_, i) => i !== index))} style={s.evidenceRemove}><Trash2 size={15} color={C.danger}/></Pressable></View>)}</ScrollView> : <View style={s.photoPlaceholder}><ImagePlus size={34} color={C.blue}/><Text style={s.photoPlaceholderText}>Tus fotos aparecerán aquí</Text></View>}<View style={s.buttonRow}><View style={s.buttonFlex}><Action label="Cámara" icon={Camera} variant="outline" compact disabled={busy || photoPickerOpen || photos.length >= 3} onPress={() => pickPhoto(true, 'report')}/></View><View style={s.buttonFlex}><Action label="Galería" icon={ImagePlus} variant="outline" compact disabled={busy || photoPickerOpen || photos.length >= 3} onPress={() => pickPhoto(false, 'report')}/></View></View></Surface>
+          <Surface><View style={s.stepHeader}><View style={s.stepNumber}><Text style={s.stepNumberText}>03</Text></View><View><Text style={s.stepTitle}>Confirma la ubicación</Text><Text style={s.stepHint}>Marca un punto dentro del área urbana de Cochabamba</Text></View></View><Action label="Usar mi ubicación" icon={Crosshair} variant="outline" onPress={gps} disabled={busy}/>{validPoint() && <View style={s.mapFrame}><LocationMap latitude={Number(lat)} longitude={Number(lng)} onSelect={(a, b) => {clearNearby(); setLat(String(a)); setLng(String(b)); setConfirmed(false);}}/></View>}<View style={s.coordRow}><View style={s.coordField}><FormInput label="Latitud" value={lat} onChangeText={v => {clearNearby(); setLat(v); setConfirmed(false);}}/></View><View style={s.coordField}><FormInput label="Longitud" value={lng} onChangeText={v => {clearNearby(); setLng(v); setConfirmed(false);}}/></View></View><Action label={confirmed ? 'Ubicación confirmada' : 'Confirmar punto'} icon={confirmed ? Check : MapPin} variant={confirmed ? 'light' : 'outline'} onPress={() => {if (!validPoint()) {setError('Selecciona coordenadas dentro del área de Cochabamba.'); return;} setConfirmed(true);}}/>{!confirmed && <Text style={s.stepHint}>Confirma el punto para buscar reportes cercanos.</Text>}<Action label={nearbyState.loading ? 'Buscando reportes cercanos…' : 'Buscar reportes cercanos'} icon={Layers3} variant="ghost" disabled={!confirmed || !validPoint() || busy} onPress={searchNearby}/>{!!nearbyState.error && <Text accessibilityRole="alert" style={s.errorText}>{nearbyState.error} Puedes volver a buscar.</Text>}{nearbyState.searched && nearbyState.items.length > 0 && <NearbyReports items={nearbyState.items} ownIds={items.map(item => item._id)}/>}{nearbyState.searched && nearbyState.items.length === 0 && <Text style={s.stepHint}>No encontramos reportes cercanos para esta categoría y ubicación.</Text>}</Surface>
           <Action label={busy ? 'Enviando reporte…' : 'Enviar reporte'} icon={ArrowRight} disabled={busy} onPress={send}/>
           {reportOutcomeUnknown && <Surface><Text style={s.stepHint}>El envío puede haberse guardado. Comprueba su estado antes de repetirlo; el formulario se conserva.</Text><Action label="Comprobar si quedó registrado" icon={Search} variant="outline" disabled={busy} onPress={checkReportSubmission}/></Surface>}
         </> : screen === 'notices' ? <>
@@ -563,31 +648,29 @@ export default function App() {
           <View style={s.screenIntro}><Eyebrow>DETALLE DEL REPORTE</Eyebrow><Text style={s.pageTitle}>{selected.title}</Text><View style={s.detailMeta}><StatusPill status={selected.status}/><Text style={s.reportCode}>#{selected._id.slice(-8).toUpperCase()}</Text>{isTech && <Text style={s.detailPriority}>Prioridad {priorityLabel[selected.priority || 'medium'] || selected.priority || 'Media'}</Text>}</View></View>
           <Action label="Actualizar caso" icon={RefreshCw} variant="outline" compact disabled={busy} onPress={() => run(() => detail(selected._id, true), 'Actualizando el caso')}/>
           <Surface><Text style={s.sectionTitle}>Qué se reportó</Text><View style={s.reportContext}><Text style={s.reportMeta}>Categoría · {selected.categoryName || selected.category || 'Incidencia'}</Text>{isTech && <Text style={s.reportMeta}>Cuadrilla · {selected.assignedTeam?.name || selected.assignedTo?.name || 'Asignación individual'}</Text>}{isAdmin && <Text style={s.reportMeta}>Reportado por · {selected.reportedBy?.name || 'Ciudadano'}</Text>}</View><Text style={s.bodyText}>{selected.description}</Text>{selected.images?.map((uri, index) => <Image key={index} source={{uri}} style={s.photo as ImageStyle}/>)}<View style={s.mapFrame}><LocationMap latitude={selected.latitude} longitude={selected.longitude}/></View><View style={s.detailCoords}><MapPin size={15} color={C.muted}/><Text style={s.detailCoordsText}>{selected.latitude.toFixed(5)}, {selected.longitude.toFixed(5)}</Text></View></Surface>
-          {isAdmin && ['pending', 'in_progress', 'resolved'].includes(selected.status) && <Surface><Eyebrow>GESTIÓN DEL CASO</Eyebrow><Text style={s.sectionTitle}>Asignación y decisión</Text><FormInput label="Motivo del cambio" value={adminReason} onChangeText={setAdminReason} placeholder="Explica la asignación o decisión" multiline/>{selected.status !== 'resolved' && <><Text style={s.inputLabel}>Cuadrilla</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryCarousel}><Pressable accessibilityRole="button" accessibilityState={{selected: !adminTeamChoice}} onPress={() => setAdminTeamChoice('')} style={[s.categoryChip, !adminTeamChoice && s.categoryChipActive]}><Text style={[s.categoryChipText, !adminTeamChoice && {color:C.white}]}>Asignación individual</Text></Pressable>{adminTeams.map(team => <Pressable key={team._id} accessibilityRole="button" accessibilityState={{selected: adminTeamChoice === team._id}} onPress={() => {setAdminTeamChoice(team._id); if (adminAssignee && !team.members.some(member => member._id === adminAssignee)) setAdminAssignee('');}} style={[s.categoryChip, adminTeamChoice === team._id && s.categoryChipActive]}><Text style={[s.categoryChipText, adminTeamChoice === team._id && {color:C.white}]}>{team.name}</Text></Pressable>)}</ScrollView><Text style={s.inputLabel}>Técnico responsable</Text><Text style={s.stepHint}>{selected.assignedTo?.name ? `Asignado actualmente a ${selected.assignedTeam?.name ? selected.assignedTeam.name + ' · ' : ''}${selected.assignedTo.name}.` : 'Elige un técnico activo; puedes cambiar solo la prioridad sin seleccionar uno.'}</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryCarousel}>{technicians.filter(person => !adminTeamChoice || adminTeams.find(team => team._id === adminTeamChoice)?.members.some(member => member._id === person._id)).map(person => <Pressable key={person._id} accessibilityRole="button" accessibilityState={{selected: adminAssignee === person._id}} onPress={() => setAdminAssignee(person._id)} style={[s.categoryChip, adminAssignee === person._id && s.categoryChipActive]}><Text style={[s.categoryChipText, adminAssignee === person._id && {color:C.white}]}>{person.name}</Text></Pressable>)}</ScrollView><Text style={s.inputLabel}>Prioridad</Text><View style={s.adminChoiceRow}>{(['low','medium','high'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{selected: adminPriority === value}} onPress={() => setAdminPriority(value)} style={[s.taskFilter, adminPriority === value && s.taskFilterActive]}><Text style={[s.taskFilterText, adminPriority === value && s.taskFilterTextActive]}>{priorityLabel[value]}</Text></Pressable>)}</View><Action label="Guardar cambios" icon={Check} disabled={busy || !adminReason.trim() || !adminDraftChanges.hasChanges || (adminDraftChanges.assignmentChanged && !adminAssignee) || (!!adminTeamChoice && !adminAssignee)} onPress={() => run(() => manageAdmin(adminDraftChanges.changes), 'Guardando gestión del caso')}/></>}{selected.status === 'pending' && <Action label="Rechazar con motivo" variant="danger" icon={CircleAlert} disabled={busy || !adminReason.trim()} onPress={() => run(() => manageAdmin({status:'rejected'}), 'Registrando decisión')}/>}{selected.status === 'resolved' && <Action label="Validar cierre" icon={Check} disabled={busy || !adminReason.trim()} onPress={() => run(() => manageAdmin({status:'closed'}), 'Validando el cierre')}/>}</Surface>}
+          {isAdmin && ['pending', 'in_progress', 'resolved'].includes(selected.status) && <Surface><Eyebrow>GESTIÓN DEL CASO</Eyebrow><Text style={s.sectionTitle}>Asignación y decisión</Text>{selected.status !== 'resolved' && <><Text style={s.inputLabel}>Cuadrilla</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryCarousel}><Pressable accessibilityRole="button" accessibilityState={{selected: !adminTeamChoice}} onPress={() => setAdminTeamChoice('')} style={[s.categoryChip, !adminTeamChoice && s.categoryChipActive]}><Text style={[s.categoryChipText, !adminTeamChoice && {color:C.white}]}>Asignación individual</Text></Pressable>{adminTeams.map(team => <Pressable key={team._id} accessibilityRole="button" accessibilityState={{selected: adminTeamChoice === team._id}} onPress={() => {setAdminTeamChoice(team._id); if (adminAssignee && !team.members.some(member => member._id === adminAssignee)) setAdminAssignee('');}} style={[s.categoryChip, adminTeamChoice === team._id && s.categoryChipActive]}><Text style={[s.categoryChipText, adminTeamChoice === team._id && {color:C.white}]}>{team.name}</Text></Pressable>)}</ScrollView><Text style={s.inputLabel}>Técnico responsable</Text><Text style={s.stepHint}>{selected.assignedTo?.name ? `Asignado actualmente a ${selected.assignedTeam?.name ? selected.assignedTeam.name + ' · ' : ''}${selected.assignedTo.name}.` : 'Elige un técnico activo; puedes cambiar solo la prioridad sin seleccionar uno.'}</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categoryCarousel}>{technicians.filter(person => !adminTeamChoice || adminTeams.find(team => team._id === adminTeamChoice)?.members.some(member => member._id === person._id)).map(person => <Pressable key={person._id} accessibilityRole="button" accessibilityState={{selected: adminAssignee === person._id}} onPress={() => setAdminAssignee(person._id)} style={[s.categoryChip, adminAssignee === person._id && s.categoryChipActive]}><Text style={[s.categoryChipText, adminAssignee === person._id && {color:C.white}]}>{person.name}</Text></Pressable>)}</ScrollView><Text style={s.inputLabel}>Prioridad</Text><View style={s.adminChoiceRow}>{(['low','medium','high'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{selected: adminPriority === value}} onPress={() => setAdminPriority(value)} style={[s.taskFilter, adminPriority === value && s.taskFilterActive]}><Text style={[s.taskFilterText, adminPriority === value && s.taskFilterTextActive]}>{priorityLabel[value]}</Text></Pressable>)}</View><Action label="Guardar cambios" icon={Check} disabled={busy || !adminDraftChanges.hasChanges || (adminDraftChanges.assignmentChanged && !adminAssignee) || (!!adminTeamChoice && !adminAssignee)} onPress={() => run(() => manageAdmin(adminDraftChanges.changes), 'Guardando gestión del caso')}/></>}<FormInput label={selected.status === 'resolved' ? 'Motivo del cierre' : 'Motivo para rechazo o duplicado'} value={adminReason} onChangeText={setAdminReason} placeholder={selected.status === 'resolved' ? 'Explica la validación del cierre' : 'Explica el rechazo o la duplicidad'} multiline/>{selected.status === 'pending' && <Action label="Rechazar con motivo" variant="danger" icon={CircleAlert} disabled={busy || !adminReason.trim()} onPress={() => run(() => manageAdmin({status:'rejected'}), 'Registrando decisión')}/>}{selected.status === 'resolved' && <Action label="Validar cierre" icon={Check} disabled={busy || !adminReason.trim()} onPress={() => run(() => manageAdmin({status:'closed'}), 'Validando el cierre')}/>}</Surface>}
           {isAdmin && selected.status === 'pending' && <>
             <AdminDuplicatePicker key={`${selected._id}:${selected.category || ''}`} incidentId={selected._id} category={selected.category || ''} selectedId={duplicateTarget} onSelect={setDuplicateTarget}/>
             {!!duplicateTarget && <Surface><Text style={s.stepHint}>Indica el motivo y confirma que este reporte corresponde al caso principal seleccionado.</Text><Action label="Marcar como duplicado" icon={Layers3} variant="outline" disabled={busy || !adminReason.trim()} onPress={() => run(() => manageAdmin({status:'duplicate', duplicateOf: duplicateTarget}), 'Registrando duplicado')}/></Surface>}
           </>}
 
-          {isTech && ['pending', 'in_progress'].includes(selected.status) && <Surface><Eyebrow>ATENCIÓN TÉCNICA</Eyebrow><Text style={s.sectionTitle}>{selected.status === 'pending' ? 'Inicia la atención' : 'Registra tu intervención'}</Text><FormInput label="Observación" value={taskDraft.note} onChangeText={value => editTaskDraft({note: value})} placeholder="Explica qué hiciste en el lugar…" multiline/>{selected.status === 'pending' ? <Action label="Iniciar atención" icon={ArrowRight} disabled={busy} onPress={() => run(() => update('in_progress'))}/> : <><Text style={s.stepHint}>Añade hasta 3 fotos; para resolver necesitas describir el trabajo y adjuntar al menos una.</Text><View style={s.buttonRow}><View style={s.buttonFlex}><Action label="Cámara" icon={Camera} variant="outline" compact disabled={busy || photoPickerOpen || taskDraft.evidence.length >= 3} onPress={() => pickPhoto(true, 'evidence')}/></View><View style={s.buttonFlex}><Action label="Galería" icon={ImagePlus} variant="outline" compact disabled={busy || photoPickerOpen || taskDraft.evidence.length >= 3} onPress={() => pickPhoto(false, 'evidence')}/></View></View>{!!taskDraft.evidence.length && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.evidenceList}>{taskDraft.evidence.map((_, index) => <View key={`${selected._id}-${index}`} style={s.evidenceItem}><View style={s.evidencePlaceholder}><ImagePlus size={25} color={C.blue}/><Text style={s.evidencePlaceholderText}>Foto {index + 1}</Text></View><Pressable accessibilityRole="button" accessibilityLabel={`Quitar fotografía ${index + 1}`} onPress={() => editTaskDraft({evidence: taskDraft.evidence.filter((_, i) => i !== index)})} style={s.evidenceRemove}><Trash2 size={15} color={C.danger}/></Pressable></View>)}</ScrollView>}<Action label="Guardar avance" variant="outline" disabled={busy || !taskDraft.note.trim()} onPress={() => run(() => update())}/><Action label="Resolver con evidencia" icon={Check} disabled={busy || !taskDraft.note.trim() || !taskDraft.evidence.length} onPress={() => run(() => update('resolved'))}/></>}</Surface>}
+          {isTech && ['pending', 'in_progress'].includes(selected.status) && <Surface><Eyebrow>ATENCIÓN TÉCNICA</Eyebrow><Text style={s.sectionTitle}>{selected.status === 'pending' ? 'Inicia la atención' : 'Registra tu intervención'}</Text><FormInput label="Observación" value={taskDraft.note} onChangeText={value => editTaskDraft({note: value})} placeholder="Explica qué hiciste en el lugar…" multiline/>{selected.status === 'pending' ? <Action label="Iniciar atención" icon={ArrowRight} disabled={busy} onPress={() => run(() => update('in_progress'))}/> : <><Text style={s.stepHint}>Para guardar un avance, describe el trabajo. Para resolver, describe el resultado y adjunta una foto de cierre; las fotos de avances están en el historial.</Text><View style={s.buttonRow}><View style={s.buttonFlex}><Action label="Cámara" icon={Camera} variant="outline" compact disabled={busy || photoPickerOpen || taskDraft.evidence.length >= 3} onPress={() => pickPhoto(true, 'evidence')}/></View><View style={s.buttonFlex}><Action label="Galería" icon={ImagePlus} variant="outline" compact disabled={busy || photoPickerOpen || taskDraft.evidence.length >= 3} onPress={() => pickPhoto(false, 'evidence')}/></View></View>{!!taskDraft.evidence.length && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.evidenceList}>{taskDraft.evidence.map((_, index) => <View key={`${selected._id}-${index}`} style={s.evidenceItem}><View style={s.evidencePlaceholder}><ImagePlus size={25} color={C.blue}/><Text style={s.evidencePlaceholderText}>Foto {index + 1}</Text></View><Pressable accessibilityRole="button" accessibilityLabel={`Quitar fotografía ${index + 1}`} onPress={() => editTaskDraft({evidence: taskDraft.evidence.filter((_, i) => i !== index)})} style={s.evidenceRemove}><Trash2 size={15} color={C.danger}/></Pressable></View>)}</ScrollView>}<Action label="Guardar avance" variant="outline" disabled={busy || !taskDraft.note.trim()} onPress={() => run(() => update())}/><Action label="Resolver con evidencia" icon={Check} disabled={busy || !taskDraft.note.trim() || !taskDraft.evidence.length} onPress={() => run(() => update('resolved'))}/></>}</Surface>}
           <Surface><View style={s.timelineHeading}><View style={s.timelineIcon}><Clock3 size={20} color={C.blue}/></View><View><Eyebrow>SEGUIMIENTO</Eyebrow><Text style={s.sectionTitle}>Historial</Text></View></View>{selected.history?.map((entry, index) => <View key={`${entry.changedAt}-${index}`} style={s.timelineItem}><View style={s.timelineMarker}/><View style={s.timelineContent}><Text style={s.timelineTitle}>{statusLabel[entry.status] || entry.status}</Text><Text style={s.bodyText}>{entry.note || 'Sin observación'}</Text><Text style={s.timelineDate}>{entry.changedBy?.name || 'Usuario'} · {localDateTime(entry.changedAt)}</Text>{entry.evidence?.map((uri, n) => <Image key={n} source={{uri}} style={s.timelinePhoto as ImageStyle}/>)}</View></View>)}{!selected.history?.length && <Text style={s.bodyText}>Todavía no hay movimientos registrados.</Text>}</Surface>
         </> : null}
       </View>}
     </ScrollView>
-    {error && error !== noticeSyncError ? <View accessibilityRole="alert" style={s.errorBox}><CircleAlert size={18} color={C.danger}/><Text style={s.errorText}>{error}</Text></View> : null}
+    </KeyboardAvoidingView>
+    {error && error !== noticeSyncError && !(screen === 'report' && error === nearbyState.error) ? <View accessibilityRole="alert" style={s.errorBox}><CircleAlert size={18} color={C.danger}/><Text style={s.errorText}>{error}</Text></View> : null}
     {message ? <View style={s.successBox}><Check size={18} color={C.green}/><Text style={s.successText}>{message}</Text></View> : null}
     {user && !previewLanding && <View style={s.nav}><Pressable accessibilityRole="button" onPress={() => go('home')} style={s.navItem}><FileText size={22} color={screen === 'home' || screen === 'detail' ? C.blue : C.muted}/><Text style={[s.navText, (screen === 'home' || screen === 'detail') && s.navTextActive]}>{isTech ? 'Tareas' : isAdmin ? 'Incidencias' : 'Reportes'}</Text></Pressable>{!isTech && !isAdmin && <Pressable accessibilityRole="button" onPress={() => go('report')} style={s.navItem}><View style={s.navPlus}><Plus size={22} color={C.white}/></View><Text style={[s.navText, screen === 'report' && s.navTextActive]}>Nuevo</Text></Pressable>}<Pressable accessibilityRole="button" onPress={() => go('notices')} style={s.navItem}><View><Bell size={22} color={screen === 'notices' ? C.blue : C.muted}/>{unread > 0 && <View style={s.navDot}/>}</View><Text style={[s.navText, screen === 'notices' && s.navTextActive]}>Avisos</Text></Pressable><Pressable accessibilityRole="button" onPress={() => go('profile')} style={s.navItem}><UserRound size={22} color={screen === 'profile' ? C.blue : C.muted}/><Text style={[s.navText, screen === 'profile' && s.navTextActive]}>Perfil</Text></Pressable></View>}
-    <Modal visible={busy} transparent animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
-      <View style={s.modalBackdrop}><View accessibilityRole="progressbar" accessibilityLabel={busyTitle} style={s.modalCard}>
+    <Modal visible={busy || reportSent} transparent animationType="fade" statusBarTranslucent onRequestClose={() => {if (!busy) setReportSent(false);}}>
+      <View style={s.modalBackdrop}>{busy ? <View accessibilityRole="progressbar" accessibilityLabel={busyTitle} style={s.modalCard}>
         <ActivityIndicator size="large" color={C.blue}/><Text style={s.modalTitle}>{busyTitle}</Text><Text style={s.modalCopy}>Espera un momento mientras terminamos.</Text>
-      </View></View>
-    </Modal>
-    <Modal visible={reportSent} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setReportSent(false)}>
-      <View style={s.modalBackdrop}><View accessibilityViewIsModal style={s.modalCard}>
+      </View> : reportSent ? <View accessibilityViewIsModal style={s.modalCard}>
         <View style={s.modalSuccessIcon}><CircleCheck size={30} color={C.green}/></View><Text style={s.modalTitle}>Reporte recibido</Text>
         <Text style={s.modalCopy}>Tu incidencia quedó registrada. Puedes consultar su avance desde Mis reportes.</Text>
-        <View style={s.modalActions}><Pressable accessibilityRole="button" onPress={resetReport} style={s.modalSecondary}><Text style={s.modalSecondaryText}>Crear otro</Text></Pressable><Pressable accessibilityRole="button" onPress={() => {setReportSent(false); go('home');}} style={s.modalPrimary}><Text style={s.modalPrimaryText}>Mis reportes</Text></Pressable></View>
-      </View></View>
+        <View style={s.modalActions}><Pressable accessibilityRole="button" onPress={resetReport} style={s.modalSecondary}><Text style={s.modalSecondaryText}>Crear otro</Text></Pressable><Pressable accessibilityRole="button" onPress={() => {setReportSent(false); setTaskFilter('all'); setTaskSearch(''); setScreen('home');}} style={s.modalPrimary}><Text style={s.modalPrimaryText}>Mis reportes</Text></Pressable></View>
+      </View> : null}</View>
     </Modal>
   </SafeAreaView></SafeAreaProvider>;
 }

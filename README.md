@@ -162,14 +162,13 @@ Arranca MongoDB en el puerto 27019, API en 5004 y web en 5178. Espera disponibil
 
 Para una ejecución aislada, el lanzador admite `COCHAYA_MONGO_PORT`, `COCHAYA_API_PORT`, `COCHAYA_WEB_PORT` y `COCHAYA_LOCAL_STATE_DIR`. Los tres puertos deben ser enteros distintos entre 1024 y 65535. Las carpetas de estado y base deben tener permisos privados 0700 y la clave JWT queda protegida con 0600. En `.local/` el lanzador corrige permisos demasiado abiertos; una carpeta personalizada ya existente con permisos abiertos se rechaza sin modificarla. Los valores normales de la demo no cambian.
 
-Para el iPhone o Android, conecta teléfono y equipo al mismo Wi‑Fi. La dirección actual de este equipo se mostró como `192.168.0.38`; verifica que siga vigente al iniciar. Ejecuta:
+Para el iPhone o Android, conecta teléfono y equipo al mismo Wi‑Fi. Desde la raíz, con `node docs/start-local.cjs` activo en otra terminal, ejecuta:
 
 ```bash
-cd mobile
-EXPO_PUBLIC_API_URL=http://192.168.0.38:5004/api npx expo start --go --lan --port 8081
+node docs/start-expo-lan.cjs
 ```
 
-Inicia sesión con la misma cuenta Expo en Expo CLI (`npx expo login --browser`) y en Expo Go del iPhone; [SDK 57 lo exige para proyectos de desarrollo en iOS](https://expo.dev/changelog/expo-go-57-login). En Expo Go, vuelve a Inicio y toca el avatar de la esquina superior derecha para entrar. Si aparece “logged in to Expo CLI ... but not signed in to Expo Go”, la sesión que falta es la del teléfono. Abre Expo Go y escanea el [QR de la sesión local](docs/evidencias/2026-10-08/QR-Expo-Go-iPhone.png), o abre `exp://192.168.0.38:8081`. Prueba con la cuenta ciudadana o técnica de la tabla anterior. La prueba con el teléfono todavía debe registrar resultado, modelo y versión real.
+El comando detecta la IP de la red actual y la usa tanto en el QR de Expo Go como en la URL de la API. Si cambia el Wi‑Fi al llegar a la universidad, detén solo Expo con Ctrl+C, repite el comando y escanea el QR nuevo; conserva `docs/start-local.cjs` activo. `node docs/start-expo-lan.cjs --print` muestra las direcciones sin iniciar Metro. Si hay varias redes, puedes elegir una IPv4 del equipo mediante `COCHAYA_LAN_IP=... node docs/start-expo-lan.cjs`. El Wi‑Fi debe permitir comunicación entre el teléfono y este equipo; si bloquea conexiones entre dispositivos, usa un punto de acceso propio. La apertura desde un teléfono se confirma en el propio dispositivo.
 
 Las notificaciones internas se guardan por evento y admiten lectura. El envío push tiene cola, reintentos y consulta de recibos; el cliente presenta la notificación y abre el caso al tocarla. El proyecto `@rodriparedes/cochacity-demo` ya está enlazado. Sigue pendiente la entrega física porque faltan configurar APNs/FCM y probar las compilaciones de desarrollo. Revisa [Preparar notificaciones push reales](docs/PUSH-SETUP.md) para los pasos, sin guardar secretos en el repositorio. Expo Go SDK 57 no recibe push remoto; se necesita un cliente de desarrollo instalado. No confundas un ticket recibido por Expo con entrega final al dispositivo.
 

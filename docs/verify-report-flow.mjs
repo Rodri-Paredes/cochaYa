@@ -130,7 +130,7 @@ try{
   check('Carrusel de categorías funciona a 390 px sin overflow de pantalla');
   await fill('#title','Bache en avenida América');
   await fill('#description','Bache profundo frente al mercado central');
-  await evaluate(`(()=>{const c=document.createElement('canvas');c.width=160;c.height=100;const x=c.getContext('2d');x.fillStyle='#63758b';x.fillRect(0,0,160,100);window.syntheticPhoto=c.toDataURL('image/png');const b=Uint8Array.from(atob(window.syntheticPhoto.split(',')[1]),c=>c.charCodeAt(0));const dt=new DataTransfer();dt.items.add(new File([b],'foto-sintetica.png',{type:'image/png'}));const input=document.querySelector('input[aria-label="Adjuntar fotografías"]');input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await evaluate(`(()=>{const c=document.createElement('canvas');${process.env.COCHAYA_TEST_LARGE_PHOTO==='1' ? "c.width=1600;c.height=1200;const x=c.getContext('2d'),img=x.createImageData(c.width,c.height);let seed=1234567;for(let i=0;i<img.data.length;i+=4){for(let k=0;k<3;k++){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;img.data[i+k]=seed&255;}img.data[i+3]=255;}x.putImageData(img,0,0);" : "c.width=160;c.height=100;const x=c.getContext('2d');x.fillStyle='#63758b';x.fillRect(0,0,160,100);"}window.syntheticPhoto=c.toDataURL('image/png');const b=Uint8Array.from(atob(window.syntheticPhoto.split(',')[1]),c=>c.charCodeAt(0));window.syntheticPhotoBytes=b.length;const dt=new DataTransfer();dt.items.add(new File([b],'foto-sintetica.png',{type:'image/png'}));const input=document.querySelector('input[aria-label="Adjuntar fotografías"]');input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await until(`!!document.querySelector('img[alt="Foto de reporte"]')`);
   assert.equal(await click('Confirmar ubicación'),true);
   holdSubmit=true;await click('Enviar Reporte');await until(has('Guardando tu reporte'));
@@ -140,6 +140,13 @@ try{
   await until(has('Reporte recibido'));
   assert.equal(await evaluate(`document.body.innerText.includes('private-synthetic-id')`),false);
   assert.deepEqual(submissions[0].images.length,1);assert.equal(submissions[0].category,'potholes');
+  if(process.env.COCHAYA_TEST_LARGE_PHOTO==='1'){
+    assert.ok(await evaluate('window.syntheticPhotoBytes')>5*1024*1024,'La foto sintética debe superar 5 MB');
+    const image=submissions[0].images[0];
+    assert.ok(image.startsWith('data:image/jpeg;base64,'));
+    assert.ok(Buffer.from(image.split(',')[1],'base64').length<=5*1024*1024);
+    check('Reporte comprime una foto sintética de más de 5 MB antes de enviarla');
+  }
   check('Confirmación oculta el ID y la API recibe categoría y foto');
   await click('Crear otro reporte');await until(`!!document.querySelector('#title')`);
   await fill('#title','Luminaria sin servicio');await fill('#description','Luminaria apagada en la esquina');
@@ -176,7 +183,7 @@ try{
   check('Rechazo cierra la carga y conserva texto/foto para reintentar');
   submitMode='ok';await click('Enviar Reporte');await until(has('Reporte recibido'));assert.equal(submissions.at(-1).operationKey,retryAfterRejectionKey);
   assert.deepEqual(errors,[]);check('Reintento exitoso sin excepciones JavaScript');
-  const out='docs/evidencias/2026-10-16/nearby-contract';await mkdir(out,{recursive:true});
+  const out=process.env.COCHAYA_REPORT_EVIDENCE_DIR||'docs/evidencias/2026-10-16/nearby-contract';await mkdir(out,{recursive:true});
   await writeFile(out+'/resultado.json',JSON.stringify({at:new Date().toISOString(),environment:'Build web de producción servido por Vite Preview con API sintética; no prueba teléfono ni clasificador real.',browser:session.capabilities.browserVersion,checks,submissions:submissions.length,statusChecks:statusChecks.length,errors},null,2));
   await bidi('session.end');
 }finally{ws?.close();fixtureApi.close();vite?.kill();firefox?.kill();await wait(500);await rm(profile,{recursive:true,force:true});}

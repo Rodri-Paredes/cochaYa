@@ -57,6 +57,7 @@ jobs:
           npm run test:admin-change-set --prefix mobile
           npm run test:admin-period --prefix mobile
           npm run test:nearby-search --prefix mobile
+          npm run test:nearby-render --prefix mobile
           npm run test:report-submission --prefix mobile
           npm run test:submission-status --prefix mobile
           npm run typecheck --prefix mobile

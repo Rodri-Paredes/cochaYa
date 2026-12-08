@@ -91,9 +91,9 @@ const translations: Record<Language, Record<string, string>> = {
     'btn.submit_another': 'Enviar Otro Reporte',
 
     // Report Incident Page
-    'report.title': 'Reportar Incidente',
+    'report.title': 'Registrar incidencia',
     'report.subtitle': 'Ayúdanos a mejorar Cochabamba reportando problemas urbanos',
-    'report.select_category': 'Selecciona una Categoría',
+    'report.select_category': 'Selecciona una categoría',
     'report.incident_details': 'Detalles del Incidente',
     'report.field_title': 'Título (mínimo 10 caracteres)',
     'report.field_title_ph': 'Ej. Bache profundo en Av. América',

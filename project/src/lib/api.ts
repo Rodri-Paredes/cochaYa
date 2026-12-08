@@ -1,6 +1,6 @@
 import {markOutcomeUnknown, timeoutFailureMessage} from './requestFailure.ts';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 export type SessionUser = { _id: string; name: string; email: string; role: 'citizen' | 'technician' | 'admin'; token: string; refreshToken: string };
 export const getToken = () => localStorage.getItem('cochacity_token');
 export const clearSession = () => { localStorage.removeItem('cochacity_token'); localStorage.removeItem('cochacity_user'); };

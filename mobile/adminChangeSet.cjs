@@ -17,6 +17,20 @@ function buildAdminChanges(baseline, draft) {
   return {assignmentChanged, priorityChanged, hasChanges: assignmentChanged || priorityChanged, changes};
 }
 
+function adminActionNote(changes, reason) {
+  if (changes.status) {
+    const note = (reason || '').trim();
+    if (note.length < 3) throw new Error('Escribe el motivo antes de guardar la decisión.');
+    return note;
+  }
+  const assignment = changes.assignedTo !== undefined || changes.assignedTeam !== undefined;
+  const priority = changes.priority !== undefined;
+  if (assignment && priority) return 'Asignación y cambio de prioridad';
+  if (assignment) return 'Asignación de responsable';
+  if (priority) return 'Cambio de prioridad';
+  throw new Error('No hay cambios para guardar.');
+}
+
 function reconcileAdminDraft(baseline, draft, report) {
   const changes = buildAdminChanges(baseline, draft);
   const refreshedBaseline = snapshotAdminBaseline(report);
@@ -31,4 +45,4 @@ function reconcileAdminDraft(baseline, draft, report) {
   };
 }
 
-module.exports = {buildAdminChanges, reconcileAdminDraft, snapshotAdminBaseline};
+module.exports = {adminActionNote, buildAdminChanges, reconcileAdminDraft, snapshotAdminBaseline};

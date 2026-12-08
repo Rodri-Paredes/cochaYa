@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
-import { MapPin, Navigation, Check } from 'lucide-react';
+import { MapPin, Navigation } from 'lucide-react';
 import { Button } from '../ui/button';
 import { useLanguage } from '../../context/LanguageContext';
 import {COCHABAMBA_BOUNDS, isInCochabamba} from '../../lib/cochabambaBounds';
@@ -31,7 +31,7 @@ const pickerIcon = L.divIcon({
 
 interface LocationPickerMapProps {
   onLocationSelect: (lat: number, lng: number, address: string) => void;
-  initialAddress?: string;
+  onLocationChange: () => void;
 }
 
 function MapClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
@@ -53,32 +53,26 @@ function MapCenterController({ center }: { center: [number, number] }) {
 
 export default function LocationPickerMap({
   onLocationSelect,
-  initialAddress,
+  onLocationChange,
 }: LocationPickerMapProps) {
   const { language } = useLanguage();
   // Default to Cochabamba center (Av. Heroínas / Plaza 14)
   const defaultPos: [number, number] = [-17.3895, -66.1568];
   const [position, setPosition] = useState<[number, number]>(defaultPos);
   const [currentAddress, setCurrentAddress] = useState<string>(
-    initialAddress || 'Av. Heroínas, Zona Central, Cochabamba'
+    'Punto seleccionado: -17.38950, -66.15680'
   );
 
-  const getApproximateAddress = (lat: number, lng: number) => {
-    // Generate clear address text based on coordinates
-    let zone = 'Zona Central';
-    if (lat > -17.3800) zone = 'Zona Norte (Queru Queru / Cala Cala)';
-    else if (lat < -17.4000) zone = 'Zona Sud (Jaihuayco / La Coronilla)';
-    else if (lng > -66.1450) zone = 'Zona Este (San Pedro / Muyurina)';
-    else if (lng < -66.1700) zone = 'Zona Oeste (Sarco / Chimba)';
-
-    return `Ubicación Seleccionada (${lat.toFixed(4)}, ${lng.toFixed(4)}), ${zone}`;
+  const formatSelectedPoint = (lat: number, lng: number) => {
+    return `Punto seleccionado: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
   };
 
   const handlePickLocation = (lat: number, lng: number) => {
+    onLocationChange();
     if (!isInCochabamba(lat, lng)) {setGpsError('Selecciona un punto dentro del área de cobertura de Cochabamba.'); return;}
     setGpsError('');
     setPosition([lat, lng]);
-    const addr = getApproximateAddress(lat, lng);
+    const addr = formatSelectedPoint(lat, lng);
     setCurrentAddress(addr);
 
   };
@@ -147,6 +141,7 @@ export default function LocationPickerMap({
               dragend: (e) => {
                 const marker = e.target;
                 const pos = marker.getLatLng();
+                if (!isInCochabamba(pos.lat, pos.lng)) marker.setLatLng(position);
                 handlePickLocation(pos.lat, pos.lng);
               },
             }}
@@ -157,7 +152,7 @@ export default function LocationPickerMap({
 <Button type="button" onClick={() => onLocationSelect(position[0],position[1],currentAddress)}>Confirmar ubicación</Button>
       {/* Address Confirmation Banner */}
       <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center gap-2 text-xs font-semibold text-emerald-900">
-        <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+        <MapPin className="w-4 h-4 text-emerald-600 flex-shrink-0" />
         <span className="truncate">{currentAddress}</span>
       </div>
     </div>

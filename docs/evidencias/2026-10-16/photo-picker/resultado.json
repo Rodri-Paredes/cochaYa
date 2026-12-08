@@ -3,10 +3,7 @@
   "change": "CP-110",
   "scope": "Expo photo-picker timeout and late-result recovery",
   "automated": {
-    "photoPickerGateTests": {
-      "passed": 4,
-      "failed": 0
-    },
+    "photoPickerGateTests": {"passed": 4, "failed": 0},
     "mobileCiTestSuites": "passed",
     "expoTypecheck": "passed",
     "expoIosExport": "passed",
@@ -14,9 +11,7 @@
     "gitDiffCheck": "passed"
   },
   "device": {
-    "userConfirmedExpoGoLoadsOn": [
-      "iPhone"
-    ],
+    "userConfirmedExpoGoLoadsOn": ["iPhone"],
     "androidLoadConfirmed": false,
     "photoSelectionAndSubmissionConfirmed": false
   },

@@ -51,11 +51,11 @@ try {
  await bidi('session.subscribe',{events:['log.entryAdded']});
  const decode=r=>r.type==='object'?Object.fromEntries(r.value.map(([k,v])=>[k,decode(v)])):r.type==='array'?r.value.map(decode):r.value;
  const evaluate=async expression=>{const r=await bidi('script.evaluate',{expression,target:{context},awaitPromise:true});if(r.type==='exception')throw Error(r.exceptionDetails.text);return decode(r.result);};
- const until=async expression=>{for(let n=0;n<100;n++){if(await evaluate(expression))return;await wait(100);}throw Error('No apareció: '+expression+' Estado: '+await evaluate('document.body.innerText')+' Consola: '+JSON.stringify(errors));};
+ const until=async expression=>{for(let n=0;n<180;n++){if(await evaluate(expression))return;await wait(100);}throw Error('No apareció: '+expression+' Estado: '+await evaluate('document.body.innerText')+' Consola: '+JSON.stringify(errors));};
  const click=async label=>{assert.ok(await evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(label)});if(!b||b.disabled)return false;b.click();return true;})()`),label);};
  const fill=async (selector,value)=>evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(el.tagName==='SELECT'?HTMLSelectElement.prototype:el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,'value').set.call(el,${JSON.stringify(value)});el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));})()`);
  const textHas=t=>`document.body.innerText.includes(${JSON.stringify(t)})`;
- const output='docs/evidencias/2026-10-16/technician';await mkdir(output,{recursive:true});const checks=[];
+ const output=process.env.COCHAYA_TECH_EVIDENCE_DIR||'docs/evidencias/2026-10-16/technician';await mkdir(output,{recursive:true});const checks=[];
  const check=name=>{checks.push(name);console.log('PASS '+name);};
  const shot=async name=>{const image=await bidi('browsingContext.captureScreenshot',{context,origin:'document',format:{type:'image/png'}});await writeFile(output+'/'+name+'.png',Buffer.from(image.data,'base64'));};
  await bidi('browsingContext.setViewport',{context,viewport:{width:1366,height:1000},devicePixelRatio:1});
@@ -68,22 +68,52 @@ try {
  await click('Ver todas');await fill('[aria-label="Buscar tareas"]','Luminaria');await until(`document.querySelectorAll('.tech-task').length===1`);check('Búsqueda por tarea');
  await fill('[aria-label="Buscar tareas"]','inexistente');await until(textHas('No hay coincidencias'));check('Búsqueda vacía explicada');await click('Ver todas');
  await fill('#work-note','Inspección inicial de la calzada');
+ if(process.env.COCHAYA_TEST_AUTO_SYNC==='1'){
+  rows.push({...rows[0],_id:'nueva',title:'Asignación sintética nueva'});
+  await until(textHas('Asignación sintética nueva'));
+  assert.equal(await evaluate("document.querySelector('#work-note').value"),'Inspección inicial de la calzada');
+  assert.equal(await evaluate("document.querySelector('.tech-detail h2').textContent"),'Reparación de bache en avenida América');
+  check('La nueva asignación aparece automáticamente y conserva detalle y borrador');
+  rows.pop();await click('Actualizar');await until(`document.querySelectorAll('.tech-task').length===4 && document.querySelector('#work-note')?.value==='Inspección inicial de la calzada'`);
+ }
  await evaluate(`document.querySelectorAll('.tech-task')[1].click()`);await until(`document.querySelector('.tech-detail h2')?.textContent==='Luminaria sin servicio en Cala Cala'`);
  await evaluate(`document.querySelectorAll('.tech-task')[0].click()`);await until(`document.querySelector('#work-note')?.value==='Inspección inicial de la calzada'`);check('Borrador conservado al cambiar de tarea');
  await click('Iniciar atención');await until(textHas('Atención iniciada.'));await until(`!![...document.querySelectorAll('button')].find(b=>b.textContent==='Guardar avance')`);check('Inicio de atención');
  assert.ok(await evaluate(`document.querySelector('#work-note').value===''`));check('Borrador limpio tras guardar');
  assert.ok(await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Resolver tarea')).disabled`));check('Resolución deshabilitada sin nota ni foto');
  await fill('#work-note','Trabajo sintético de reparación documentado');
- await evaluate(`(()=>{const c=document.createElement('canvas');c.width=360;c.height=220;const x=c.getContext('2d');x.fillStyle='#dbe4ed';x.fillRect(0,0,360,220);x.fillStyle='#55667a';x.fillRect(0,70,360,140);x.fillStyle='#e4bc5a';x.fillRect(0,130,360,7);x.fillStyle='#22334a';x.beginPath();x.ellipse(180,145,45,20,0,0,7);x.fill();window.testPhoto=c.toDataURL('image/png');})()`);
+ await evaluate(`(()=>{const c=document.createElement('canvas');${process.env.COCHAYA_TEST_LARGE_PHOTO==='1' ? "c.width=1600;c.height=1200;const x=c.getContext('2d'),img=x.createImageData(c.width,c.height);let seed=1234567;for(let i=0;i<img.data.length;i+=4){for(let k=0;k<3;k++){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;img.data[i+k]=seed&255;}img.data[i+3]=255;}x.putImageData(img,0,0);" : "c.width=360;c.height=220;const x=c.getContext('2d');x.fillStyle='#dbe4ed';x.fillRect(0,0,360,220);x.fillStyle='#55667a';x.fillRect(0,70,360,140);x.fillStyle='#e4bc5a';x.fillRect(0,130,360,7);x.fillStyle='#22334a';x.beginPath();x.ellipse(180,145,45,20,0,0,7);x.fill();"}window.testPhoto=c.toDataURL('image/png');})()`);
  const attach=()=>evaluate(`(()=>{const bytes=Uint8Array.from(atob(window.testPhoto.split(',')[1]),c=>c.charCodeAt(0));const dt=new DataTransfer();dt.items.add(new File([bytes],'evidencia.png',{type:'image/png'}));const input=document.querySelector('input[type=file]');input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
  await attach();await until(`!!document.querySelector('[aria-label="Quitar fotografía 1"]')`);await evaluate(`document.querySelector('[aria-label="Quitar fotografía 1"]').click()`);await until(`!document.querySelector('[aria-label="Quitar fotografía 1"]')`);check('Adjuntar y quitar evidencia');
  await attach();await until(`!!document.querySelector('[aria-label="Quitar fotografía 1"]')`);
  failSave=true;await click('Guardar avance');await until(textHas('Fallo de guardado sintético'));assert.equal(await evaluate(`document.querySelector('#work-note').value`),'Trabajo sintético de reparación documentado');assert.ok(await evaluate(`!!document.querySelector('[aria-label="Quitar fotografía 1"]')`));check('Fallo de guardado conserva nota y fotografía');failSave=false;await click('Reintentar');await until(`document.querySelector('#work-note')?.value==='Trabajo sintético de reparación documentado' && !document.querySelector('[role=alert]') && !document.querySelector('[aria-label="Actualizar tareas"]').disabled`);check('Reintento conserva borrador y recupera detalle');
  await bidi('browsingContext.setViewport',{context,viewport:{width:390,height:844},devicePixelRatio:1});await wait(250);assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));await shot('CP-43-tecnico-movil');check('Vista de 390 px sin desbordamiento');
  await evaluate(`document.querySelector('[aria-label="Abrir menú"]').click()`);assert.ok(await evaluate(`document.querySelector('.app-sidebar').classList.contains('is-open')`));await evaluate(`document.querySelector('[aria-label="Cerrar menú"]').click()`);check('Navegación móvil abre y cierra');
+ if(process.env.COCHAYA_TEST_PROGRESS_HINT==='1'){
+  await click('Guardar avance');await until(textHas('Sus fotos están en el historial'));
+  assert.equal(await evaluate(`document.querySelector('#work-note').value`),'');
+  assert.ok(await evaluate(`document.body.innerText.includes('foto de cierre')`));
+  assert.equal(await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Resolver tarea')).disabled`),true);
+  check('Después de guardar explica dónde quedó la foto y qué falta para resolver');
+  await fill('#work-note','Trabajo sintético de reparación documentado');await attach();await until(`!!document.querySelector('[aria-label="Quitar fotografía 1"]')`);
+ }
  await click('Resolver tarea');await until(textHas('Tarea resuelta.'));await until(textHas('Trabajo registrado'));assert.ok(await evaluate(`!document.querySelector('#work-note')`));check('Resolución con evidencia y formulario oculto al terminar');
+ if(process.env.COCHAYA_TEST_LARGE_PHOTO==='1'){
+  assert.ok((await evaluate(`window.testPhoto.length`)) * 3 / 4 > 5*1024*1024);
+  const evidence=rows[0].history.at(-1).evidence[0];
+  assert.ok(evidence.startsWith('data:image/jpeg;base64,'));
+  assert.ok(Buffer.from(evidence.split(',')[1],'base64').length<=5*1024*1024);
+  check('Evidencia técnica comprime una foto sintética de más de 5 MB');
+ }
  assert.ok(await evaluate(`document.querySelector('.tech-history').textContent.includes('Trabajo sintético de reparación documentado')`));check('Historial conserva observación');
  await bidi('browsingContext.setViewport',{context,viewport:{width:1366,height:1000},devicePixelRatio:1});await shot('CP-43-tecnico-resuelto');
+ if(process.env.COCHAYA_TEST_AUTO_SYNC==='1'){
+  failQuery=true;await until(textHas('No se pudieron actualizar las tareas. Conservamos'));
+  assert.ok(await evaluate(`document.querySelectorAll('.tech-task').length===4`));
+  check('Si falla la actualización se conserva la lista y se informa al usuario');
+  failQuery=false;await until(`!document.body.innerText.includes('No se pudieron actualizar las tareas. Conservamos')`);
+  check('La sincronización se recupera automáticamente');
+ }
  assert.deepEqual(errors,[]);check('Sin excepciones JavaScript');
  await writeFile(output+'/technician-ui.json',JSON.stringify({at:new Date().toISOString(),environment:'Firefox y API simulada con tareas sintéticas. No valida dispositivo nativo.',browser:session.capabilities.browserVersion,checks,errors},null,2));
  await bidi('session.end');

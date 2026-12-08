@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-21",
+  "iteration": "CP-133",
+  "expoGoUri": "exp://192.168.0.38:8081",
+  "apiBase": "http://192.168.0.38:5004/api",
+  "services": {
+    "web": "reused",
+    "api": "reused",
+    "mongodb": "reused",
+    "metro": "started"
+  },
+  "checks": {
+    "metroStatus": {
+      "http": 200,
+      "body": "packager-status:running"
+    },
+    "publicMap": {
+      "http": 200,
+      "syntheticItems": 4
+    },
+    "iosBundle": {
+      "http": 200,
+      "bytes": 8780747
+    },
+    "androidBundle": {
+      "http": 200,
+      "bytes": 8791500
+    }
+  },
+  "physicalPhoneOpen": "pending"
+}

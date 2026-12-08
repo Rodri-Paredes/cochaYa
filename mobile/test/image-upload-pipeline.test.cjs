@@ -1,6 +1,12 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {encodeWithProfiles, removeUriUnlessSource, resolveSupportedSourceMime, resizeDimensions, withTimeout} = require('../imageUploadPipeline.cjs');
+const {encodeWithProfiles, removeUriUnlessSource, resolveSupportedSourceMime, resizeDimensions, validateSourceSize, withTimeout} = require('../imageUploadPipeline.cjs');
+
+test('acepta originales superiores a 5 MB y limita los archivos muy grandes', () => {
+  assert.doesNotThrow(() => validateSourceSize(6 * 1024 * 1024));
+  assert.doesNotThrow(() => validateSourceSize(50 * 1024 * 1024));
+  assert.throws(() => validateSourceSize(50 * 1024 * 1024 + 1), /supera 50 MB/);
+});
 
 test('redimensiona sin deformar y no aumenta fotos pequeñas', () => {
   assert.deepEqual(resizeDimensions(4000, 3000, 1600), {width: 1600, height: 1200});

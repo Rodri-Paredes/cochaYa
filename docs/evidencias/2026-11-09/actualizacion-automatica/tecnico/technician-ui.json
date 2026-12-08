@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-09T14:40:28.140Z",
+  "environment": "Firefox y API simulada con tareas sintéticas. No valida dispositivo nativo.",
+  "browser": "149.0",
+  "checks": [
+    "Ficha de tarea prioriza ubicación y deja detalles secundarios plegados",
+    "Descripción, cuadrilla y fotos se despliegan a demanda",
+    "Filtro de pendientes",
+    "Búsqueda por tarea",
+    "Búsqueda vacía explicada",
+    "La nueva asignación aparece automáticamente y conserva detalle y borrador",
+    "Borrador conservado al cambiar de tarea",
+    "Inicio de atención",
+    "Borrador limpio tras guardar",
+    "Resolución deshabilitada sin nota ni foto",
+    "Adjuntar y quitar evidencia",
+    "Fallo de guardado conserva nota y fotografía",
+    "Reintento conserva borrador y recupera detalle",
+    "Vista de 390 px sin desbordamiento",
+    "Navegación móvil abre y cierra",
+    "Resolución con evidencia y formulario oculto al terminar",
+    "Historial conserva observación",
+    "Si falla la actualización se conserva la lista y se informa al usuario",
+    "La sincronización se recupera automáticamente",
+    "Sin excepciones JavaScript"
+  ],
+  "errors": []
+}

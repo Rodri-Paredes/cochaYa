@@ -1,0 +1,1 @@
+Logotipos de React, Expo, Node.js y MongoDB obtenidos el 07/12/2026 de [Simple Icons](https://simpleicons.org/). Los archivos SVG son las fuentes descargadas y los PNG son conversiones para la diapositiva 16. Las marcas pertenecen a sus respectivos titulares.
