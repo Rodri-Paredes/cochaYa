@@ -8,6 +8,7 @@ import {getSession} from '../lib/api';
 import {usePublicIncidents} from '../hooks/usePublicIncidents';
 import {CategoryBadge, IncidentMapLegend, IncidentMarker, IncidentProgress, StatusBadge} from '../components/common/IncidentMapVisuals';
 import {getStatusVisual} from '../lib/incidentMapVisuals';
+import BrandLink from '../components/common/BrandLink';
 import 'leaflet/dist/leaflet.css';
 import '../styles/public-explorer.css';
 
@@ -81,10 +82,7 @@ export default function PublicExplorerPage() {
 
   return <div className="public-explorer">
     <header className="explorer-header">
-      <Link className="explorer-brand" to="/" aria-label="cochaYa!, inicio">
-        <span className="explorer-brand-mark"><MapPin size={19} strokeWidth={2.2} /></span>
-        <span>cochaYa<span>!</span></span>
-      </Link>
+      <BrandLink className="explorer-brand"/>
       <div className="explorer-location"><MapPin size={15} /><span>Cochabamba, Bolivia</span></div>
       <div className="explorer-header-actions">
         <Link className="explorer-account-link" to={accountPath}>{accountLabel}</Link>

@@ -1,20 +1,23 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, MapPin, UserPlus } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff, MapPin, UserPlus } from 'lucide-react';
 import { api, saveSession, type SessionUser } from '../lib/api';
-import OperationDialog from '../components/common/OperationDialog';
+import BrandLink from '../components/common/BrandLink';
 import '../styles/app-theme.css';
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword,setShowPassword]=useState(false);
+  const submitting=useRef(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
 
   const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if(submitting.current)return;submitting.current=true;
     setBusy(true);
     setError('');
     try {
@@ -26,6 +29,7 @@ export default function RegisterPage() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo crear la cuenta');
     } finally {
+      submitting.current=false;
       setBusy(false);
     }
   };
@@ -33,10 +37,7 @@ export default function RegisterPage() {
   return (
     <main className="app-auth app-auth-register">
       <header className="app-auth-header">
-        <Link to="/" className="app-public-brand" aria-label="cochaYa!, inicio">
-          <span className="app-public-brand-mark"><MapPin size={19} strokeWidth={2.2} /></span>
-          <span>cochaYa<span>!</span></span>
-        </Link>
+        <BrandLink className="app-public-brand"/>
         <Link to="/" className="app-auth-back">Volver a la portada</Link>
       </header>
 
@@ -59,16 +60,16 @@ export default function RegisterPage() {
             <p>Completa tus datos para comenzar.</p>
           </div>
 
-          <form className="app-auth-form" onSubmit={handleRegister}>
+          <form className="app-auth-form" onSubmit={handleRegister} aria-busy={busy}>
             <label htmlFor="register-name">Nombre</label>
-            <div className="app-auth-input-wrap"><UserPlus size={17} aria-hidden="true" /><input id="register-name" name="name" required minLength={2} autoComplete="name" value={name} onChange={event => setName(event.target.value)} /></div>
+            <div className="app-auth-input-wrap"><UserPlus size={17} aria-hidden="true" /><input id="register-name" name="name" required minLength={2} maxLength={100} placeholder="Tu nombre y apellidos" autoComplete="name" value={name} onChange={event => setName(event.target.value)} /></div>
 
             <label htmlFor="register-email">Correo electrónico</label>
-            <div className="app-auth-input-wrap"><span className="app-auth-at" aria-hidden="true">@</span><input id="register-email" name="email" required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} /></div>
+            <div className="app-auth-input-wrap"><span className="app-auth-at" aria-hidden="true">@</span><input id="register-email" name="email" required type="email" inputMode="email" autoCapitalize="none" spellCheck={false} placeholder="tu@correo.com" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} /></div>
 
             <label htmlFor="register-password">Contraseña</label>
-            <div className="app-auth-input-wrap"><span className="app-auth-password-mark" aria-hidden="true">••</span><input id="register-password" name="password" required type="password" autoComplete="new-password" minLength={8} value={password} onChange={event => setPassword(event.target.value)} /></div>
-            <p className="app-auth-hint">Usa al menos 8 caracteres.</p>
+            <div className="app-auth-input-wrap"><span className="app-auth-password-mark" aria-hidden="true">••</span><input id="register-password" name="password" required type={showPassword?'text':'password'} autoComplete="new-password" aria-describedby="register-password-hint" minLength={8} maxLength={72} value={password} onChange={event => setPassword(event.target.value)} /><button type="button" className="app-password-toggle" aria-label={showPassword?'Ocultar contraseña':'Mostrar contraseña'} onClick={()=>setShowPassword(value=>!value)}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
+            <p className={`app-auth-hint auth-password-hint${password.length>=8?' is-valid':''}`} id="register-password-hint" aria-live="polite"><Check size={14}/>{password.length>=8?'La contraseña cumple el mínimo de 8 caracteres.':'Usa al menos 8 caracteres.'}</p>
 
             {error && <p role="alert" className="app-auth-error">{error}</p>}
             <button disabled={busy} className="app-button primary app-auth-submit" type="submit">{busy ? 'Registrando…' : 'Crear cuenta'}<ArrowRight size={17} /></button>
@@ -79,7 +80,6 @@ export default function RegisterPage() {
       </div>
 
       <footer className="app-auth-footer">cochaYa! <span>·</span> Prototipo académico de Cochabamba <span>·</span> 2026</footer>
-      <OperationDialog open={busy} title="Creando tu cuenta" description="Estamos registrando tu acceso a cochaYa!." />
     </main>
   );
 }

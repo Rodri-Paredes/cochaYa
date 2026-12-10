@@ -1,5 +1,17 @@
 # Contexto portable para continuar cochaYa!
 
+## Portada urbana oscura y acceso — CP-161 (10/12/2026)
+
+El usuario **rechazó la portada CP-160**. Dirección vigente: mapa real de Cochabamba con estética monocromática oscura inspirada en GTA V, más interacción y animación. No retomar la composición clara «Tu barrio, en el mapa». `UrbanMapHero.tsx` usa OpenStreetMap con tratamiento CSS; no usa recursos de Rockstar ni proveedor nuevo con clave. Búsqueda/filtros, selección, centrado, recorrido explícito con pausa, arrastre táctil opcional. Guía de uso por pestañas, categorías que filtran el mapa y preguntas. Respeta movimiento reducido. Atribución OSM por encima de la capa visual.
+
+El verde persistía porque `.app-public-brand svg` pintaba un fondo propio que tapaba el contenedor azul. Se eliminó esa regla y se unificó `BrandLink.tsx`/`brand.css` en portada, login, registro y explorador. No volver a solucionar el símbolo cambiando únicamente el fondo de su contenedor. Chrome comprobó fondo azul `#315f86` y SVG transparente/blanco en las cuatro rutas.
+
+Login vacío para uso personal; demostración se abre con «Probar una demostración» y luego se elige perfil y pulsa Ingresar. Registro muestra/oculta contraseña y mínimo de longitud. Guardas por ref contra doble envío, datos conservados ante error y progreso en el botón sin modal de espera. El helper de teclado existente sigue activo.
+
+Verificación: Chrome 1366/390, cero desbordes/errores, filtros, búsqueda vacía y recuperación, recorrido con cambio de caso y pausa, pestañas/flechas, menú, movimiento reducido, marca en las cuatro rutas. Registro con API interceptada: conflicto, datos preservados, envío único y éxito. Tres perfiles reales navegan a sus paneles. Typecheck, ESLint dirigido sin incidencias, build, identidades de mapa, contrato público 3/3 y helper de teclado 3/3 aprobados. Evidencias en `docs/evidencias/2026-12-10-cp161/`. API/Expo no cambiaron.
+
+Siguiente paso: revisión visual del usuario en `/`, `/login` y `/register`; el criterio estético final sigue siendo suyo. El enlace temporal anterior de Cloudflare dejó de responder al detenerse sus procesos; no asumir que continúa activo sin verificarlo.
+
 ## Iconos de categoría y portada — CP-160 (10/12/2026)
 
 Solicitud actual completada: elegir/validar la imagen de categoría y mejorar la landing con animaciones profesionales. La solución es una biblioteca de 12 iconos y 10 colores, no una carga de archivos. `Category` guarda `icon`/`color`; API/modelo validan enum y defaults mantienen categorías anteriores. `backend/lib/categoryVisuals.cjs` define opciones/valores públicos. `/api/catalogs/visuals` expone solo código, nombre, icono, color y activo sin autenticar. El mapa público conserva sus siete campos. [Decisión](../specs/decisions/2026-12-10-category-visuals.md).

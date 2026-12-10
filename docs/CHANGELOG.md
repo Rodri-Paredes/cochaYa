@@ -1,5 +1,13 @@
 # Registro de cambios de cochaYa!
 
+## 2026-12-10 — Vista urbana oscura y marca corregida (CP-161)
+
+- Se corrigió la causa del logo verde: una regla antigua pintaba directamente el SVG. Marca compartida en portada, Iniciar sesión, Crear cuenta y explorador, con símbolo transparente sobre azul tinta. Color calculado verificado en ambos anchos.
+- La nueva dirección solicitada sustituye CP-160: mapa real de Cochabamba monocromático oscuro, texto superpuesto, búsqueda, filtros, centrado, puntos seleccionables y recorrido de ejemplos con inicio/pausa explícitos. Atribución visible y arrastre táctil opcional.
+- La guía de uso pasa a pestañas interactivas y vista guiada; cámara, transiciones y aparición respetan movimiento reducido. Menú móvil conserva Escape y foco.
+- Login personal vacío y demostración bajo demanda; registro con contraseña visible/pista del mínimo, doble envío bloqueado y datos conservados ante error. Espera de acceso en el botón.
+- Chrome real 1366/390: marca, filtros, búsqueda/recuperación, recorrido, guía/teclado, acceso y movimiento reducido aprobados, sin errores ni desbordamiento. Registro controlado y tres perfiles reales aprobados. Typecheck, lint dirigido, build y regresión de mapa/contrato/teclado aprobados. [Evidencia](evidencias/2026-12-10-cp161/README.md).
+
 ## 2026-12-10 — Identidad configurable y nueva portada (CP-160)
 
 - Categorías con icono y color persistidos, biblioteca de 12 símbolos y paleta de 10 tonos, elección explícita en administración y vista previa de marcador. API/modelo validan los valores, conservan versiones y dan defaults compatibles a datos anteriores.

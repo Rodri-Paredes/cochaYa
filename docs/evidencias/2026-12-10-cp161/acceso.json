@@ -1,0 +1,31 @@
+{
+  "results": [
+    {
+      "width": 1366,
+      "registrationError": true,
+      "valuesPreserved": true,
+      "oneSubmission": true,
+      "registrationSuccess": true
+    },
+    {
+      "width": 390,
+      "registrationError": true,
+      "valuesPreserved": true,
+      "oneSubmission": true,
+      "registrationSuccess": true
+    },
+    {
+      "realDemoRole": "Ciudadano",
+      "path": "/dashboard"
+    },
+    {
+      "realDemoRole": "Técnico",
+      "path": "/technician"
+    },
+    {
+      "realDemoRole": "Administración",
+      "path": "/admin"
+    }
+  ],
+  "errors": []
+}

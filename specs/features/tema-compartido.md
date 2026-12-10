@@ -77,3 +77,13 @@ Firefox con viewport reducido como teclado simuló 390×844 y 360×740; probó a
 ## CP-159 — Azul tinta para acciones (10/12/2026)
 
 La nueva preferencia del usuario reemplaza la paleta anterior para controles: principal azul tinta `#315f86`, hover `#254b6b`, superficies claras y controles secundarios neutros. Tokens compartidos y controles personalizados deben coincidir en web y Expo. Esta decisión no reasigna los colores de categorías ni los estados del mapa. Ver `catalogos-administracion.md` para criterios y evidencia.
+
+
+## CP-161 — Marca de acceso y experiencia de entrada (10/12/2026)
+
+El usuario detectó un logo verde en Iniciar sesión/Crear cuenta y rechazó la portada CP-160. Se corrige el origen: una regla antigua aplicaba fondo verde directamente al SVG y tapaba el fondo azul del contenedor. La marca usa un único componente compartido en superficies públicas; el SVG es transparente y hereda el color.
+
+- En `/`, `/login`, `/register` y `/mapa`, verificar el color calculado del contenedor y del SVG; icono blanco sobre azul tinta sin fondo verde interior.
+- Inicio de sesión comienza sin identidad de demostración preseleccionada; las cuentas de prueba están separadas y son accesibles bajo demanda. Autocompletado personal, visibilidad de contraseña, estado de envío y errores siguen funcionando.
+- Registro permite mostrar contraseña, explica el mínimo y facilita ver si ya se cumple; mensajes y errores accesibles. Doble envío bloqueado y datos conservados ante error.
+- Mantener los perfiles de demostración, el menú público y los destinos por rol. Verificar uso en 390/1366 px, teclado, autofill, errores, registro y acceso con API controlada, y tres perfiles reales de la demo.

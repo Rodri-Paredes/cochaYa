@@ -122,3 +122,14 @@ La solicitud actual sustituye la composición anterior: azul tinta `#315f86`, ma
 - Navegación pública adaptable con menú móvil accesible, acceso, registro y enlaces reales; mapa y acciones conservan los destinos por rol. Portada sin acceso debe seguir siendo útil.
 - Mantener carga, error y reintento del mapa, avisos académicos, privacidad, atribución y cobertura. Categorías dinámicas con iconos guardados.
 - Inspeccionar portada completa, navegación, mapa y selección de categorías a 1366 y 390 px, con y sin movimiento reducido. Compilar y comprobar cero desbordes o errores de JavaScript.
+
+
+## CP-161 — Vista urbana oscura inspirada en mapa de juego
+
+El usuario rechazó CP-160 y pidió el mapa real de Cochabamba con estética tipo GTA V y una experiencia más animada. La nueva dirección sustituye la anterior: mapa monocromático oscuro, cabecera oscura, texto de entrada superpuesto, controles, selección, filtro y recorrido explícito de ejemplos. No se usan mapas ni recursos de Rockstar.
+
+- El fondo sigue siendo el mapa real de OpenStreetMap con filtro visual; atribución y cobertura de demostración permanecen visibles. Color/icono de categoría y estado siguen independientes.
+- El mapa permite buscar, filtrar, centrar y seleccionar; el recorrido de ejemplos solo empieza al pulsar su botón, se puede pausar y se detiene ante interacción/ocultación. No desplaza la página ni obliga a seguir la animación. En táctil se puede habilitar/deshabilitar arrastre para no atrapar el desplazamiento de página.
+- El recorrido de uso se presenta en pestañas interactivas, operables con flechas y botones. Los ejemplos se identifican como demostración y no incluyen datos privados ni resultados inventados.
+- Animación de cámara, cambios de panel, entrada y revelado respetan movimiento reducido. Carga, ausencia de coincidencias, error de datos/fondo y recuperación son legibles.
+- Marca pública compartida sin SVG verde, menú móvil accesible, destinos por rol y registro/acceso conservados. Verificar todo en 1366 y 390 px con captura visual y prueba real.

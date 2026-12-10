@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Eye, EyeOff, Lightbulb, LockKeyhole, Mail, MapPin, UserRound, Wrench, Building2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import OperationDialog from '../components/common/OperationDialog';
+import BrandLink from '../components/common/BrandLink';
 import { login } from '../lib/api';
 import { isAuthKeyboardOpen } from '../lib/authViewport';
 import '../styles/app-theme.css';
@@ -24,9 +24,11 @@ export default function LoginPage() {
   const { language } = useLanguage();
   const authRoot = useRef<HTMLElement>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<(typeof demoRoles)[number]['id']>('citizen');
-  const [email, setEmail] = useState(demoAccounts.citizen.email);
-  const [password, setPassword] = useState(demoAccounts.citizen.password);
+  const [selectedRole, setSelectedRole] = useState<(typeof demoRoles)[number]['id']|null>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const submitting=useRef(false);
+  const [demoOpen,setDemoOpen]=useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -113,6 +115,7 @@ export default function LoginPage() {
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if(submitting.current)return;submitting.current=true;
     setError('');
     setIsLoading(true);
     try {
@@ -121,6 +124,7 @@ export default function LoginPage() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo iniciar sesión');
     } finally {
+      submitting.current=false;
       setIsLoading(false);
     }
   };
@@ -134,10 +138,7 @@ export default function LoginPage() {
   return (
     <main ref={authRoot} className="app-auth app-auth-login">
       <header className="app-auth-header">
-        <Link to="/" className="app-public-brand" aria-label="cochaYa!, inicio">
-          <span className="app-public-brand-mark"><MapPin size={19} strokeWidth={2.2} /></span>
-          <span>cochaYa<span>!</span></span>
-        </Link>
+        <BrandLink className="app-public-brand"/>
         <Link to="/" className="app-auth-back">Volver a la portada</Link>
       </header>
 
@@ -160,7 +161,20 @@ export default function LoginPage() {
             <p>{language === 'es' ? 'Ingresa tus datos para continuar.' : 'Enter your details to continue.'}</p>
           </div>
 
-          <div className="app-demo-access">
+          <form className="app-auth-form" onSubmit={handleLogin} aria-busy={isLoading}>
+            <label htmlFor="email">{language === 'es' ? 'Correo electrónico' : 'Email address'}</label>
+            <div className="app-auth-input-wrap"><Mail size={17} aria-hidden="true" /><input id="email" name="email" type="email" autoComplete="username" required inputMode="email" autoCapitalize="none" spellCheck={false} placeholder="tu@correo.com" value={email} onChange={event => {setEmail(event.target.value);setSelectedRole(null);}} /></div>
+
+            <label htmlFor="password">{language === 'es' ? 'Contraseña' : 'Password'}</label>
+            <div className="app-auth-input-wrap"><LockKeyhole size={17} aria-hidden="true" /><input id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={event => {setPassword(event.target.value);setSelectedRole(null);}} /><button className="app-password-toggle" type="button" aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
+
+            {error && <p role="alert" className="app-auth-error">{error}</p>}
+            <button disabled={isLoading} className="app-button primary app-auth-submit" type="submit">{isLoading ? 'Validando…' : language === 'es' ? 'Ingresar' : 'Sign in'}<ArrowRight size={17} /></button>
+          </form>
+
+          <div className="auth-demo-separator"><span>¿Solo quieres conocer el sistema?</span></div>
+          <button className="auth-demo-toggle" type="button" aria-expanded={demoOpen} aria-controls="auth-demo-profiles" onClick={()=>setDemoOpen(value=>!value)}><Lightbulb size={16}/>{demoOpen?'Ocultar perfiles de prueba':'Probar una demostración'}<ArrowRight size={15}/></button>
+          {demoOpen && <div className="app-demo-access" id="auth-demo-profiles">
             <div className="app-demo-heading"><span><Lightbulb size={16} /></span><div><strong>Accesos de demostración</strong><small>Selecciona un perfil para completar el formulario.</small></div></div>
             <div className="app-demo-roles" aria-label="Perfiles de demostración">
               {demoRoles.map(({ id, label, icon: Icon }) => (
@@ -169,25 +183,12 @@ export default function LoginPage() {
                 </button>
               ))}
             </div>
-          </div>
-
-          <form className="app-auth-form" onSubmit={handleLogin}>
-            <label htmlFor="email">{language === 'es' ? 'Correo electrónico' : 'Email address'}</label>
-            <div className="app-auth-input-wrap"><Mail size={17} aria-hidden="true" /><input id="email" name="email" type="email" autoComplete="username" required value={email} onChange={event => setEmail(event.target.value)} /></div>
-
-            <label htmlFor="password">{language === 'es' ? 'Contraseña' : 'Password'}</label>
-            <div className="app-auth-input-wrap"><LockKeyhole size={17} aria-hidden="true" /><input id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /><button className="app-password-toggle" type="button" aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
-
-            {error && <p role="alert" className="app-auth-error">{error}</p>}
-            <button disabled={isLoading} className="app-button primary app-auth-submit" type="submit">{isLoading ? 'Validando…' : language === 'es' ? 'Ingresar' : 'Sign in'}<ArrowRight size={17} /></button>
-          </form>
-
+          </div>}
           <footer className="app-auth-form-footer">¿Aún no tienes una cuenta? <Link className="app-link" to="/register">Crear cuenta ciudadana</Link></footer>
         </section>
       </div>
 
       <footer className="app-auth-footer">cochaYa! <span>·</span> Prototipo académico de Cochabamba <span>·</span> 2026</footer>
-      <OperationDialog open={isLoading} title="Iniciando sesión" description="Estamos validando tus datos de acceso." />
     </main>
   );
 }
