@@ -6,11 +6,20 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "test:notice-feed": "node --experimental-strip-types test/notice-feed.test.mjs",
+    "test:notice-pagination": "node --experimental-strip-types test/notice-pagination.test.mjs",
+    "test:notice-opening": "node --experimental-strip-types test/notice-opening.test.mjs",
+    "test:request-failure": "node --experimental-strip-types test/request-failure.test.mjs",
+    "test:auth-viewport": "node --experimental-strip-types test/auth-viewport.test.mjs",
+    "test:public-explorer": "node --experimental-strip-types test/public-explorer.test.mjs",
+    "test:nearby-results": "node --experimental-strip-types test/nearby-results.test.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test:incident-map": "node --import ./test/register-typescript.mjs test/incident-map-visuals.test.mjs"
   },
   "dependencies": {
+    "@fontsource/fira-sans": "^5.3.0",
     "@hookform/resolvers": "^3.9.0",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-alert-dialog": "^1.1.1",

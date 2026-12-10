@@ -1,0 +1,1474 @@
+{
+  "capturedAt": "2026-11-03T23:15:52.487Z",
+  "environment": "MongoDB temporal aislado, API local, datos sintéticos; moderación simulada para el fixture sintético; no mide precisión del clasificador",
+  "requests": [
+    {
+      "label": "Sin sesión",
+      "method": "GET",
+      "url": "http://127.0.0.1:5199/api/incidents",
+      "status": 401,
+      "request": null,
+      "response": {
+        "message": "Inicia sesión para continuar"
+      }
+    },
+    {
+      "label": "Token inválido",
+      "method": "GET",
+      "url": "http://127.0.0.1:5199/api/incidents",
+      "status": 401,
+      "request": null,
+      "response": {
+        "message": "Sesión vencida o inválida"
+      }
+    },
+    {
+      "label": "Rol ciudadano sin permiso",
+      "method": "GET",
+      "url": "http://127.0.0.1:5199/api/admin/dashboard",
+      "status": 403,
+      "request": null,
+      "response": {
+        "message": "No tienes permisos para esta acción"
+      }
+    },
+    {
+      "label": "Datos incompletos",
+      "method": "POST",
+      "url": "http://127.0.0.1:5199/api/incidents",
+      "status": 400,
+      "request": {},
+      "response": {
+        "message": "La ubicación debe estar dentro del área de cobertura de Cochabamba"
+      }
+    },
+    {
+      "label": "Identificador inexistente",
+      "method": "GET",
+      "url": "http://127.0.0.1:5199/api/incidents/000000000000000000000001",
+      "status": 404,
+      "request": null,
+      "response": {
+        "message": "Incidencia no encontrada"
+      }
+    },
+    {
+      "label": "Listado de usuarios",
+      "method": "GET",
+      "url": "http://127.0.0.1:5199/api/admin/users",
+      "status": 200,
+      "request": null,
+      "response": [
+        {
+          "_id": "6aea6b1bd5e78a840eea9646",
+          "active": true,
+          "name": "Ana Rodríguez Pérez",
+          "email": "admin@cochacity.bo",
+          "role": "admin",
+          "createdAt": "2026-11-03T23:15:39.129Z",
+          "updatedAt": "2026-11-03T23:15:39.129Z",
+          "__v": 0
+        },
+        {
+          "_id": "6aea6b1ad5e78a840eea9643",
+          "active": true,
+          "name": "Carlos Mendoza",
+          "email": "carlos.mendoza@cochacity.gov",
+          "role": "technician",
+          "createdAt": "2026-11-03T23:15:38.995Z",
+          "updatedAt": "2026-11-03T23:15:38.995Z",
+          "__v": 0
+        },
+        {
+          "_id": "6aea6b1ad5e78a840eea963f",
+          "active": true,
+          "name": "María García López",
+          "email": "maria.garcia@email.com",
+          "role": "citizen",
+          "createdAt": "2026-11-03T23:15:38.836Z",
+          "updatedAt": "2026-11-03T23:15:38.836Z",
+          "__v": 0
+        }
+      ]
+    },
+    {
+      "label": "Listado de cuadrillas",
+      "method": "GET",
+      "url": "http://127.0.0.1:5199/api/catalogs/teams",
+      "status": 200,
+      "request": null,
+      "response": [
+        {
+          "_id": "6aea6b1bd5e78a840eea9649",
+          "name": "[DEMO] Mantenimiento urbano",
+          "active": true,
+          "members": [
+            {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "active": true,
+              "name": "Carlos Mendoza",
+              "email": "carlos.mendoza@cochacity.gov",
+              "role": "technician"
+            }
+          ],
+          "updatedBy": "6aea6b1bd5e78a840eea9646",
+          "createdAt": "2026-11-03T23:15:39.272Z",
+          "updatedAt": "2026-11-03T23:15:39.272Z",
+          "__v": 0
+        }
+      ]
+    },
+    {
+      "label": "Foto mayor de 5 MiB",
+      "method": "POST",
+      "url": "http://127.0.0.1:5199/api/incidents",
+      "status": 400,
+      "request": {
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "operationKey": "tutor-20261103-001"
+      },
+      "response": {
+        "message": "Completa título de 10 a 120 caracteres, descripción de 10 a 1000 caracteres, categoría y de 1 a 3 fotografías PNG/JPEG/WebP (máximo 5 MB cada una)"
+      }
+    },
+    {
+      "label": "Registro de incidencia",
+      "method": "POST",
+      "url": "http://127.0.0.1:5199/api/incidents",
+      "status": 201,
+      "request": {
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "operationKey": "tutor-20261103-001"
+      },
+      "response": {
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            -66.1568,
+            -17.3895
+          ]
+        },
+        "_id": "6aea6b1cd5e78a840eea968e",
+        "demoPublic": false,
+        "notificationsPending": false,
+        "operationKey": "tutor-20261103-001",
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "priority": "medium",
+        "status": "pending",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "image": "[imagen PNG sintética]",
+        "reportedBy": {
+          "_id": "6aea6b1ad5e78a840eea963f",
+          "name": "María García López",
+          "email": "maria.garcia@email.com",
+          "role": "citizen"
+        },
+        "categoryName": "Baches",
+        "history": [
+          {
+            "event": "created",
+            "teamMembers": [],
+            "status": "pending",
+            "note": "Incidencia registrada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea963f",
+              "name": "María García López",
+              "role": "citizen"
+            },
+            "_id": "6aea6b1cd5e78a840eea968f",
+            "changedAt": "2026-11-03T23:15:40.347Z"
+          }
+        ],
+        "createdAt": "2026-11-03T23:15:40.349Z",
+        "updatedAt": "2026-11-03T23:15:40.362Z",
+        "__v": 0
+      }
+    },
+    {
+      "label": "Reintento de registro",
+      "method": "POST",
+      "url": "http://127.0.0.1:5199/api/incidents",
+      "status": 200,
+      "request": {
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "operationKey": "tutor-20261103-001"
+      },
+      "response": {
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            -66.1568,
+            -17.3895
+          ]
+        },
+        "_id": "6aea6b1cd5e78a840eea968e",
+        "demoPublic": false,
+        "notificationsPending": false,
+        "operationKey": "tutor-20261103-001",
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "priority": "medium",
+        "status": "pending",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "image": "[imagen PNG sintética]",
+        "reportedBy": {
+          "_id": "6aea6b1ad5e78a840eea963f",
+          "name": "María García López",
+          "email": "maria.garcia@email.com",
+          "role": "citizen"
+        },
+        "categoryName": "Baches",
+        "history": [
+          {
+            "event": "created",
+            "teamMembers": [],
+            "status": "pending",
+            "note": "Incidencia registrada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea963f",
+              "name": "María García López",
+              "role": "citizen"
+            },
+            "_id": "6aea6b1cd5e78a840eea968f",
+            "changedAt": "2026-11-03T23:15:40.347Z"
+          }
+        ],
+        "createdAt": "2026-11-03T23:15:40.349Z",
+        "updatedAt": "2026-11-03T23:15:40.362Z",
+        "__v": 0
+      }
+    },
+    {
+      "label": "Crear segundo administrador de prueba",
+      "method": "POST",
+      "url": "http://127.0.0.1:5199/api/catalogs/users",
+      "status": 201,
+      "request": {
+        "name": "Administrador de prueba",
+        "email": "admin2@example.test",
+        "role": "admin"
+      },
+      "response": {
+        "active": true,
+        "name": "Administrador de prueba",
+        "email": "admin2@example.test",
+        "role": "admin",
+        "_id": "6aea6b1cd5e78a840eea96a3",
+        "createdAt": "2026-11-03T23:15:40.410Z",
+        "updatedAt": "2026-11-03T23:15:40.410Z",
+        "__v": 0
+      }
+    },
+    {
+      "label": "Asignación de responsable y cuadrilla",
+      "method": "PUT",
+      "url": "http://127.0.0.1:5199/api/incidents/6aea6b1cd5e78a840eea968e",
+      "status": 200,
+      "request": {
+        "assignedTo": "6aea6b1ad5e78a840eea9643",
+        "assignedTeam": "6aea6b1bd5e78a840eea9649",
+        "note": "Asignación concurrente de prueba",
+        "version": 0
+      },
+      "response": {
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            -66.1568,
+            -17.3895
+          ]
+        },
+        "_id": "6aea6b1cd5e78a840eea968e",
+        "demoPublic": false,
+        "notificationsPending": false,
+        "operationKey": "tutor-20261103-001",
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "priority": "medium",
+        "status": "pending",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "image": "[imagen PNG sintética]",
+        "reportedBy": {
+          "_id": "6aea6b1ad5e78a840eea963f",
+          "name": "María García López",
+          "email": "maria.garcia@email.com",
+          "role": "citizen"
+        },
+        "categoryName": "Baches",
+        "history": [
+          {
+            "event": "created",
+            "teamMembers": [],
+            "status": "pending",
+            "note": "Incidencia registrada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea963f",
+              "name": "María García López",
+              "role": "citizen"
+            },
+            "_id": "6aea6b1cd5e78a840eea968f",
+            "changedAt": "2026-11-03T23:15:40.347Z"
+          },
+          {
+            "event": "assignment",
+            "team": {
+              "_id": "6aea6b1bd5e78a840eea9649",
+              "name": "[DEMO] Mantenimiento urbano"
+            },
+            "teamMembers": [
+              "6aea6b1ad5e78a840eea9643"
+            ],
+            "assignee": "6aea6b1ad5e78a840eea9643",
+            "status": "pending",
+            "note": "Asignación concurrente de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1bd5e78a840eea9646",
+              "name": "Ana Rodríguez Pérez",
+              "role": "admin"
+            },
+            "_id": "6aea6b1cd5e78a840eea96b3",
+            "changedAt": "2026-11-03T23:15:40.691Z"
+          }
+        ],
+        "createdAt": "2026-11-03T23:15:40.349Z",
+        "updatedAt": "2026-11-03T23:15:40.715Z",
+        "__v": 1,
+        "assignedTeam": {
+          "_id": "6aea6b1bd5e78a840eea9649",
+          "name": "[DEMO] Mantenimiento urbano",
+          "active": true,
+          "members": [
+            "6aea6b1ad5e78a840eea9643"
+          ]
+        },
+        "assignedTo": {
+          "_id": "6aea6b1ad5e78a840eea9643",
+          "name": "Carlos Mendoza",
+          "email": "carlos.mendoza@cochacity.gov",
+          "role": "technician"
+        }
+      }
+    },
+    {
+      "label": "Conflicto de versión",
+      "method": "PUT",
+      "url": "http://127.0.0.1:5199/api/incidents/6aea6b1cd5e78a840eea968e",
+      "status": 409,
+      "request": {
+        "assignedTo": "6aea6b1ad5e78a840eea9643",
+        "assignedTeam": "6aea6b1bd5e78a840eea9649",
+        "note": "Asignación concurrente de prueba",
+        "version": 0
+      },
+      "response": {
+        "message": "Conflicto concurrente; actualiza el caso"
+      }
+    },
+    {
+      "label": "Inicio de atención",
+      "method": "PUT",
+      "url": "http://127.0.0.1:5199/api/incidents/6aea6b1cd5e78a840eea968e",
+      "status": 200,
+      "request": {
+        "status": "in_progress",
+        "note": "Atención iniciada"
+      },
+      "response": {
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            -66.1568,
+            -17.3895
+          ]
+        },
+        "_id": "6aea6b1cd5e78a840eea968e",
+        "demoPublic": false,
+        "notificationsPending": false,
+        "operationKey": "tutor-20261103-001",
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "priority": "medium",
+        "status": "in_progress",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "image": "[imagen PNG sintética]",
+        "reportedBy": {
+          "_id": "6aea6b1ad5e78a840eea963f",
+          "name": "María García López",
+          "email": "maria.garcia@email.com",
+          "role": "citizen"
+        },
+        "categoryName": "Baches",
+        "history": [
+          {
+            "event": "created",
+            "teamMembers": [],
+            "status": "pending",
+            "note": "Incidencia registrada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea963f",
+              "name": "María García López",
+              "role": "citizen"
+            },
+            "_id": "6aea6b1cd5e78a840eea968f",
+            "changedAt": "2026-11-03T23:15:40.347Z"
+          },
+          {
+            "event": "assignment",
+            "team": {
+              "_id": "6aea6b1bd5e78a840eea9649",
+              "name": "[DEMO] Mantenimiento urbano"
+            },
+            "teamMembers": [
+              "6aea6b1ad5e78a840eea9643"
+            ],
+            "assignee": "6aea6b1ad5e78a840eea9643",
+            "status": "pending",
+            "note": "Asignación concurrente de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1bd5e78a840eea9646",
+              "name": "Ana Rodríguez Pérez",
+              "role": "admin"
+            },
+            "_id": "6aea6b1cd5e78a840eea96b3",
+            "changedAt": "2026-11-03T23:15:40.691Z"
+          },
+          {
+            "previousStatus": "pending",
+            "event": "transition",
+            "teamMembers": [],
+            "status": "in_progress",
+            "note": "Atención iniciada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea96d1",
+            "changedAt": "2026-11-03T23:15:40.746Z"
+          }
+        ],
+        "createdAt": "2026-11-03T23:15:40.349Z",
+        "updatedAt": "2026-11-03T23:15:40.766Z",
+        "__v": 2,
+        "assignedTeam": {
+          "_id": "6aea6b1bd5e78a840eea9649",
+          "name": "[DEMO] Mantenimiento urbano",
+          "active": true,
+          "members": [
+            "6aea6b1ad5e78a840eea9643"
+          ]
+        },
+        "assignedTo": {
+          "_id": "6aea6b1ad5e78a840eea9643",
+          "name": "Carlos Mendoza",
+          "email": "carlos.mendoza@cochacity.gov",
+          "role": "technician"
+        }
+      }
+    },
+    {
+      "label": "Avance técnico",
+      "method": "PUT",
+      "url": "http://127.0.0.1:5199/api/incidents/6aea6b1cd5e78a840eea968e",
+      "status": 200,
+      "request": {
+        "note": "Avance de prueba"
+      },
+      "response": {
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            -66.1568,
+            -17.3895
+          ]
+        },
+        "_id": "6aea6b1cd5e78a840eea968e",
+        "demoPublic": false,
+        "notificationsPending": false,
+        "operationKey": "tutor-20261103-001",
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "priority": "medium",
+        "status": "in_progress",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "image": "[imagen PNG sintética]",
+        "reportedBy": {
+          "_id": "6aea6b1ad5e78a840eea963f",
+          "name": "María García López",
+          "email": "maria.garcia@email.com",
+          "role": "citizen"
+        },
+        "categoryName": "Baches",
+        "history": [
+          {
+            "event": "created",
+            "teamMembers": [],
+            "status": "pending",
+            "note": "Incidencia registrada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea963f",
+              "name": "María García López",
+              "role": "citizen"
+            },
+            "_id": "6aea6b1cd5e78a840eea968f",
+            "changedAt": "2026-11-03T23:15:40.347Z"
+          },
+          {
+            "event": "assignment",
+            "team": {
+              "_id": "6aea6b1bd5e78a840eea9649",
+              "name": "[DEMO] Mantenimiento urbano"
+            },
+            "teamMembers": [
+              "6aea6b1ad5e78a840eea9643"
+            ],
+            "assignee": "6aea6b1ad5e78a840eea9643",
+            "status": "pending",
+            "note": "Asignación concurrente de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1bd5e78a840eea9646",
+              "name": "Ana Rodríguez Pérez",
+              "role": "admin"
+            },
+            "_id": "6aea6b1cd5e78a840eea96b3",
+            "changedAt": "2026-11-03T23:15:40.691Z"
+          },
+          {
+            "previousStatus": "pending",
+            "event": "transition",
+            "teamMembers": [],
+            "status": "in_progress",
+            "note": "Atención iniciada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea96d1",
+            "changedAt": "2026-11-03T23:15:40.746Z"
+          },
+          {
+            "previousStatus": "in_progress",
+            "event": "progress",
+            "teamMembers": [],
+            "status": "in_progress",
+            "note": "Avance de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea96f0",
+            "changedAt": "2026-11-03T23:15:40.791Z"
+          }
+        ],
+        "createdAt": "2026-11-03T23:15:40.349Z",
+        "updatedAt": "2026-11-03T23:15:40.812Z",
+        "__v": 3,
+        "assignedTeam": {
+          "_id": "6aea6b1bd5e78a840eea9649",
+          "name": "[DEMO] Mantenimiento urbano",
+          "active": true,
+          "members": [
+            "6aea6b1ad5e78a840eea9643"
+          ]
+        },
+        "assignedTo": {
+          "_id": "6aea6b1ad5e78a840eea9643",
+          "name": "Carlos Mendoza",
+          "email": "carlos.mendoza@cochacity.gov",
+          "role": "technician"
+        }
+      }
+    },
+    {
+      "label": "Cierre técnico sin foto",
+      "method": "PUT",
+      "url": "http://127.0.0.1:5199/api/incidents/6aea6b1cd5e78a840eea968e",
+      "status": 400,
+      "request": {
+        "status": "resolved",
+        "note": "Sin evidencia"
+      },
+      "response": {
+        "message": "Finalizar requiere observación y evidencia"
+      }
+    },
+    {
+      "label": "Cierre técnico con foto",
+      "method": "PUT",
+      "url": "http://127.0.0.1:5199/api/incidents/6aea6b1cd5e78a840eea968e",
+      "status": 200,
+      "request": {
+        "status": "resolved",
+        "note": "Finalización de prueba",
+        "evidence": [
+          "[imagen PNG sintética]"
+        ]
+      },
+      "response": {
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            -66.1568,
+            -17.3895
+          ]
+        },
+        "_id": "6aea6b1cd5e78a840eea968e",
+        "demoPublic": false,
+        "notificationsPending": false,
+        "operationKey": "tutor-20261103-001",
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "priority": "medium",
+        "status": "resolved",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "image": "[imagen PNG sintética]",
+        "reportedBy": {
+          "_id": "6aea6b1ad5e78a840eea963f",
+          "name": "María García López",
+          "email": "maria.garcia@email.com",
+          "role": "citizen"
+        },
+        "categoryName": "Baches",
+        "history": [
+          {
+            "event": "created",
+            "teamMembers": [],
+            "status": "pending",
+            "note": "Incidencia registrada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea963f",
+              "name": "María García López",
+              "role": "citizen"
+            },
+            "_id": "6aea6b1cd5e78a840eea968f",
+            "changedAt": "2026-11-03T23:15:40.347Z"
+          },
+          {
+            "event": "assignment",
+            "team": {
+              "_id": "6aea6b1bd5e78a840eea9649",
+              "name": "[DEMO] Mantenimiento urbano"
+            },
+            "teamMembers": [
+              "6aea6b1ad5e78a840eea9643"
+            ],
+            "assignee": "6aea6b1ad5e78a840eea9643",
+            "status": "pending",
+            "note": "Asignación concurrente de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1bd5e78a840eea9646",
+              "name": "Ana Rodríguez Pérez",
+              "role": "admin"
+            },
+            "_id": "6aea6b1cd5e78a840eea96b3",
+            "changedAt": "2026-11-03T23:15:40.691Z"
+          },
+          {
+            "previousStatus": "pending",
+            "event": "transition",
+            "teamMembers": [],
+            "status": "in_progress",
+            "note": "Atención iniciada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea96d1",
+            "changedAt": "2026-11-03T23:15:40.746Z"
+          },
+          {
+            "previousStatus": "in_progress",
+            "event": "progress",
+            "teamMembers": [],
+            "status": "in_progress",
+            "note": "Avance de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea96f0",
+            "changedAt": "2026-11-03T23:15:40.791Z"
+          },
+          {
+            "previousStatus": "in_progress",
+            "event": "transition",
+            "teamMembers": [],
+            "status": "resolved",
+            "note": "Finalización de prueba",
+            "evidence": [
+              "[imagen PNG sintética]"
+            ],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea971e",
+            "changedAt": "2026-11-03T23:15:40.849Z"
+          }
+        ],
+        "createdAt": "2026-11-03T23:15:40.349Z",
+        "updatedAt": "2026-11-03T23:15:40.873Z",
+        "__v": 4,
+        "assignedTeam": {
+          "_id": "6aea6b1bd5e78a840eea9649",
+          "name": "[DEMO] Mantenimiento urbano",
+          "active": true,
+          "members": [
+            "6aea6b1ad5e78a840eea9643"
+          ]
+        },
+        "assignedTo": {
+          "_id": "6aea6b1ad5e78a840eea9643",
+          "name": "Carlos Mendoza",
+          "email": "carlos.mendoza@cochacity.gov",
+          "role": "technician"
+        }
+      }
+    },
+    {
+      "label": "Validación administrativa",
+      "method": "PUT",
+      "url": "http://127.0.0.1:5199/api/incidents/6aea6b1cd5e78a840eea968e",
+      "status": 200,
+      "request": {
+        "status": "closed",
+        "note": "Cierre de prueba"
+      },
+      "response": {
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            -66.1568,
+            -17.3895
+          ]
+        },
+        "_id": "6aea6b1cd5e78a840eea968e",
+        "demoPublic": false,
+        "notificationsPending": false,
+        "operationKey": "tutor-20261103-001",
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "priority": "medium",
+        "status": "closed",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "image": "[imagen PNG sintética]",
+        "reportedBy": {
+          "_id": "6aea6b1ad5e78a840eea963f",
+          "name": "María García López",
+          "email": "maria.garcia@email.com",
+          "role": "citizen"
+        },
+        "categoryName": "Baches",
+        "history": [
+          {
+            "event": "created",
+            "teamMembers": [],
+            "status": "pending",
+            "note": "Incidencia registrada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea963f",
+              "name": "María García López",
+              "role": "citizen"
+            },
+            "_id": "6aea6b1cd5e78a840eea968f",
+            "changedAt": "2026-11-03T23:15:40.347Z"
+          },
+          {
+            "event": "assignment",
+            "team": {
+              "_id": "6aea6b1bd5e78a840eea9649",
+              "name": "[DEMO] Mantenimiento urbano"
+            },
+            "teamMembers": [
+              "6aea6b1ad5e78a840eea9643"
+            ],
+            "assignee": "6aea6b1ad5e78a840eea9643",
+            "status": "pending",
+            "note": "Asignación concurrente de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1bd5e78a840eea9646",
+              "name": "Ana Rodríguez Pérez",
+              "role": "admin"
+            },
+            "_id": "6aea6b1cd5e78a840eea96b3",
+            "changedAt": "2026-11-03T23:15:40.691Z"
+          },
+          {
+            "previousStatus": "pending",
+            "event": "transition",
+            "teamMembers": [],
+            "status": "in_progress",
+            "note": "Atención iniciada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea96d1",
+            "changedAt": "2026-11-03T23:15:40.746Z"
+          },
+          {
+            "previousStatus": "in_progress",
+            "event": "progress",
+            "teamMembers": [],
+            "status": "in_progress",
+            "note": "Avance de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea96f0",
+            "changedAt": "2026-11-03T23:15:40.791Z"
+          },
+          {
+            "previousStatus": "in_progress",
+            "event": "transition",
+            "teamMembers": [],
+            "status": "resolved",
+            "note": "Finalización de prueba",
+            "evidence": [
+              "[imagen PNG sintética]"
+            ],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea971e",
+            "changedAt": "2026-11-03T23:15:40.849Z"
+          },
+          {
+            "previousStatus": "resolved",
+            "event": "transition",
+            "teamMembers": [],
+            "status": "closed",
+            "note": "Cierre de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1bd5e78a840eea9646",
+              "name": "Ana Rodríguez Pérez",
+              "role": "admin"
+            },
+            "_id": "6aea6b1cd5e78a840eea9747",
+            "changedAt": "2026-11-03T23:15:40.900Z"
+          }
+        ],
+        "createdAt": "2026-11-03T23:15:40.349Z",
+        "updatedAt": "2026-11-03T23:15:40.928Z",
+        "__v": 5,
+        "assignedTeam": {
+          "_id": "6aea6b1bd5e78a840eea9649",
+          "name": "[DEMO] Mantenimiento urbano",
+          "active": true,
+          "members": [
+            "6aea6b1ad5e78a840eea9643"
+          ]
+        },
+        "assignedTo": {
+          "_id": "6aea6b1ad5e78a840eea9643",
+          "name": "Carlos Mendoza",
+          "email": "carlos.mendoza@cochacity.gov",
+          "role": "technician"
+        },
+        "closedAt": "2026-11-03T23:15:40.900Z"
+      }
+    },
+    {
+      "label": "Detalle e historial",
+      "method": "GET",
+      "url": "http://127.0.0.1:5199/api/incidents/6aea6b1cd5e78a840eea968e",
+      "status": 200,
+      "request": null,
+      "response": {
+        "location": {
+          "type": "Point",
+          "coordinates": [
+            -66.1568,
+            -17.3895
+          ]
+        },
+        "_id": "6aea6b1cd5e78a840eea968e",
+        "demoPublic": false,
+        "notificationsPending": false,
+        "operationKey": "tutor-20261103-001",
+        "title": "[DEMO] Evidencia de pruebas API",
+        "description": "Caso sintético de prueba solicitado por el tutor",
+        "category": "potholes",
+        "priority": "medium",
+        "status": "closed",
+        "latitude": -17.3895,
+        "longitude": -66.1568,
+        "images": [
+          "[imagen PNG sintética]"
+        ],
+        "image": "[imagen PNG sintética]",
+        "reportedBy": {
+          "_id": "6aea6b1ad5e78a840eea963f",
+          "name": "María García López",
+          "email": "maria.garcia@email.com",
+          "role": "citizen"
+        },
+        "categoryName": "Baches",
+        "history": [
+          {
+            "event": "created",
+            "teamMembers": [],
+            "status": "pending",
+            "note": "Incidencia registrada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea963f",
+              "name": "María García López",
+              "role": "citizen"
+            },
+            "_id": "6aea6b1cd5e78a840eea968f",
+            "changedAt": "2026-11-03T23:15:40.347Z"
+          },
+          {
+            "event": "assignment",
+            "team": {
+              "_id": "6aea6b1bd5e78a840eea9649",
+              "name": "[DEMO] Mantenimiento urbano"
+            },
+            "teamMembers": [
+              "6aea6b1ad5e78a840eea9643"
+            ],
+            "assignee": "6aea6b1ad5e78a840eea9643",
+            "status": "pending",
+            "note": "Asignación concurrente de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1bd5e78a840eea9646",
+              "name": "Ana Rodríguez Pérez",
+              "role": "admin"
+            },
+            "_id": "6aea6b1cd5e78a840eea96b3",
+            "changedAt": "2026-11-03T23:15:40.691Z"
+          },
+          {
+            "previousStatus": "pending",
+            "event": "transition",
+            "teamMembers": [],
+            "status": "in_progress",
+            "note": "Atención iniciada",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea96d1",
+            "changedAt": "2026-11-03T23:15:40.746Z"
+          },
+          {
+            "previousStatus": "in_progress",
+            "event": "progress",
+            "teamMembers": [],
+            "status": "in_progress",
+            "note": "Avance de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea96f0",
+            "changedAt": "2026-11-03T23:15:40.791Z"
+          },
+          {
+            "previousStatus": "in_progress",
+            "event": "transition",
+            "teamMembers": [],
+            "status": "resolved",
+            "note": "Finalización de prueba",
+            "evidence": [
+              "[imagen PNG sintética]"
+            ],
+            "changedBy": {
+              "_id": "6aea6b1ad5e78a840eea9643",
+              "name": "Carlos Mendoza",
+              "role": "technician"
+            },
+            "_id": "6aea6b1cd5e78a840eea971e",
+            "changedAt": "2026-11-03T23:15:40.849Z"
+          },
+          {
+            "previousStatus": "resolved",
+            "event": "transition",
+            "teamMembers": [],
+            "status": "closed",
+            "note": "Cierre de prueba",
+            "evidence": [],
+            "changedBy": {
+              "_id": "6aea6b1bd5e78a840eea9646",
+              "name": "Ana Rodríguez Pérez",
+              "role": "admin"
+            },
+            "_id": "6aea6b1cd5e78a840eea9747",
+            "changedAt": "2026-11-03T23:15:40.900Z"
+          }
+        ],
+        "createdAt": "2026-11-03T23:15:40.349Z",
+        "updatedAt": "2026-11-03T23:15:40.928Z",
+        "__v": 5,
+        "assignedTeam": {
+          "_id": "6aea6b1bd5e78a840eea9649",
+          "name": "[DEMO] Mantenimiento urbano",
+          "active": true,
+          "members": [
+            "6aea6b1ad5e78a840eea9643"
+          ]
+        },
+        "assignedTo": {
+          "_id": "6aea6b1ad5e78a840eea9643",
+          "name": "Carlos Mendoza",
+          "email": "carlos.mendoza@cochacity.gov",
+          "role": "technician"
+        },
+        "closedAt": "2026-11-03T23:15:40.900Z"
+      }
+    },
+    {
+      "label": "Avisos del ciudadano",
+      "method": "GET",
+      "url": "http://127.0.0.1:5199/api/notifications",
+      "status": 200,
+      "request": null,
+      "response": {
+        "items": [
+          {
+            "_id": "6aea6b1c009b8dd6374ac20b",
+            "user": "6aea6b1ad5e78a840eea963f",
+            "event": "6aea6b1cd5e78a840eea9747",
+            "__v": 0,
+            "body": "Cierre de prueba",
+            "createdAt": "2026-11-03T23:15:40.900Z",
+            "incident": "6aea6b1cd5e78a840eea968e",
+            "readAt": null,
+            "status": "closed",
+            "title": "[DEMO] Evidencia de pruebas API"
+          },
+          {
+            "_id": "6aea6b1c009b8dd6374ac20a",
+            "event": "6aea6b1cd5e78a840eea971e",
+            "user": "6aea6b1ad5e78a840eea963f",
+            "__v": 0,
+            "body": "Finalización de prueba",
+            "createdAt": "2026-11-03T23:15:40.849Z",
+            "incident": "6aea6b1cd5e78a840eea968e",
+            "readAt": null,
+            "status": "resolved",
+            "title": "[DEMO] Evidencia de pruebas API"
+          },
+          {
+            "_id": "6aea6b1c009b8dd6374ac209",
+            "user": "6aea6b1ad5e78a840eea963f",
+            "event": "6aea6b1cd5e78a840eea96f0",
+            "__v": 0,
+            "body": "Avance de prueba",
+            "createdAt": "2026-11-03T23:15:40.791Z",
+            "incident": "6aea6b1cd5e78a840eea968e",
+            "readAt": null,
+            "status": "in_progress",
+            "title": "[DEMO] Evidencia de pruebas API"
+          },
+          {
+            "_id": "6aea6b1c009b8dd6374ac208",
+            "user": "6aea6b1ad5e78a840eea963f",
+            "event": "6aea6b1cd5e78a840eea96d1",
+            "__v": 0,
+            "body": "Atención iniciada",
+            "createdAt": "2026-11-03T23:15:40.746Z",
+            "incident": "6aea6b1cd5e78a840eea968e",
+            "readAt": null,
+            "status": "in_progress",
+            "title": "[DEMO] Evidencia de pruebas API"
+          },
+          {
+            "_id": "6aea6b1c009b8dd6374ac206",
+            "event": "6aea6b1cd5e78a840eea96b3",
+            "user": "6aea6b1ad5e78a840eea963f",
+            "__v": 0,
+            "body": "Asignación concurrente de prueba",
+            "createdAt": "2026-11-03T23:15:40.691Z",
+            "incident": "6aea6b1cd5e78a840eea968e",
+            "readAt": null,
+            "status": "pending",
+            "title": "[DEMO] Evidencia de pruebas API"
+          },
+          {
+            "_id": "6aea6b1c009b8dd6374ac205",
+            "user": "6aea6b1ad5e78a840eea963f",
+            "event": "6aea6b1cd5e78a840eea968f",
+            "__v": 0,
+            "body": "Incidencia registrada",
+            "createdAt": "2026-11-03T23:15:40.347Z",
+            "incident": "6aea6b1cd5e78a840eea968e",
+            "readAt": null,
+            "status": "pending",
+            "title": "[DEMO] Evidencia de pruebas API"
+          }
+        ],
+        "total": 6,
+        "unread": 6,
+        "page": 1,
+        "limit": 30
+      }
+    },
+    {
+      "label": "Borrado de incidencia no admitido",
+      "method": "DELETE",
+      "url": "http://127.0.0.1:5199/api/incidents/6aea6b1cd5e78a840eea968e",
+      "status": 405,
+      "request": null,
+      "response": {
+        "message": "Las incidencias se conservan en el historial; usa rechazo motivado"
+      }
+    },
+    {
+      "label": "Persistencia en MongoDB y GridFS",
+      "method": "CONSULTA",
+      "url": "MongoDB temporal: incidents y evidence.files",
+      "status": "comprobado",
+      "request": {
+        "incidencia": "6aea6b1cd5e78a840eea968e"
+      },
+      "response": {
+        "incidentId": "6aea6b1cd5e78a840eea968e",
+        "status": "closed",
+        "reportedBy": "6aea6b1ad5e78a840eea963f",
+        "assignedTo": "6aea6b1ad5e78a840eea9643",
+        "assignedTeam": "6aea6b1bd5e78a840eea9649",
+        "history": [
+          {
+            "event": "created",
+            "status": "pending",
+            "previousStatus": null
+          },
+          {
+            "event": "assignment",
+            "status": "pending",
+            "previousStatus": null
+          },
+          {
+            "event": "transition",
+            "status": "in_progress",
+            "previousStatus": "pending"
+          },
+          {
+            "event": "progress",
+            "status": "in_progress",
+            "previousStatus": "in_progress"
+          },
+          {
+            "event": "transition",
+            "status": "resolved",
+            "previousStatus": "in_progress"
+          },
+          {
+            "event": "transition",
+            "status": "closed",
+            "previousStatus": "resolved"
+          }
+        ],
+        "image": {
+          "reference": "gridfs:6aea6b1cd5e78a840eea968c",
+          "fileId": "6aea6b1cd5e78a840eea968c",
+          "length": 68
+        },
+        "matchingDocuments": 1,
+        "assignmentEvents": 1
+      }
+    },
+    {
+      "label": "Indicadores de cohorte controlada",
+      "method": "GET",
+      "url": "http://127.0.0.1:5199/api/admin/dashboard?from=2026-09-01&to=2026-09-03",
+      "status": 200,
+      "request": null,
+      "response": {
+        "total": 5,
+        "pending": 1,
+        "inProgress": 1,
+        "resolved": 0,
+        "closed": 2,
+        "rejected": 0,
+        "duplicate": 1,
+        "byCategory": [
+          {
+            "_id": "green_areas",
+            "name": "green_areas",
+            "count": 1
+          },
+          {
+            "_id": "potholes",
+            "name": "potholes",
+            "count": 2
+          },
+          {
+            "_id": "street_lights",
+            "name": "street_lights",
+            "count": 1
+          },
+          {
+            "_id": "water",
+            "name": "water",
+            "count": 1
+          }
+        ],
+        "averageClosureDays": 1.5,
+        "closureSample": 2,
+        "spatial": [
+          {
+            "latitude": -17.399,
+            "longitude": -66.149,
+            "count": 1
+          },
+          {
+            "latitude": -17.375,
+            "longitude": -66.157,
+            "count": 1
+          },
+          {
+            "latitude": -17.373,
+            "longitude": -66.163,
+            "count": 1
+          },
+          {
+            "latitude": -17.389,
+            "longitude": -66.155,
+            "count": 1
+          },
+          {
+            "latitude": -17.373,
+            "longitude": -66.165,
+            "count": 1
+          }
+        ],
+        "daily": [
+          {
+            "_id": "2026-09-01",
+            "count": 5
+          }
+        ],
+        "technicians": 1,
+        "period": {
+          "from": "2026-09-01",
+          "to": "2026-09-03"
+        }
+      }
+    }
+  ],
+  "persistence": {
+    "incidentId": "6aea6b1cd5e78a840eea968e",
+    "status": "closed",
+    "reportedBy": "6aea6b1ad5e78a840eea963f",
+    "assignedTo": "6aea6b1ad5e78a840eea9643",
+    "assignedTeam": "6aea6b1bd5e78a840eea9649",
+    "history": [
+      {
+        "event": "created",
+        "status": "pending",
+        "previousStatus": null
+      },
+      {
+        "event": "assignment",
+        "status": "pending",
+        "previousStatus": null
+      },
+      {
+        "event": "transition",
+        "status": "in_progress",
+        "previousStatus": "pending"
+      },
+      {
+        "event": "progress",
+        "status": "in_progress",
+        "previousStatus": "in_progress"
+      },
+      {
+        "event": "transition",
+        "status": "resolved",
+        "previousStatus": "in_progress"
+      },
+      {
+        "event": "transition",
+        "status": "closed",
+        "previousStatus": "resolved"
+      }
+    ],
+    "image": {
+      "reference": "gridfs:6aea6b1cd5e78a840eea968c",
+      "fileId": "6aea6b1cd5e78a840eea968c",
+      "length": 68
+    },
+    "matchingDocuments": 1,
+    "assignmentEvents": 1
+  },
+  "indicators": {
+    "expected": {
+      "total": 5,
+      "closed": 2,
+      "pending": 1,
+      "inProgress": 1,
+      "duplicate": 1,
+      "closureSample": 2,
+      "averageClosureDays": 1.5
+    },
+    "observed": {
+      "total": 5,
+      "pending": 1,
+      "inProgress": 1,
+      "resolved": 0,
+      "closed": 2,
+      "rejected": 0,
+      "duplicate": 1,
+      "byCategory": [
+        {
+          "_id": "green_areas",
+          "name": "green_areas",
+          "count": 1
+        },
+        {
+          "_id": "potholes",
+          "name": "potholes",
+          "count": 2
+        },
+        {
+          "_id": "street_lights",
+          "name": "street_lights",
+          "count": 1
+        },
+        {
+          "_id": "water",
+          "name": "water",
+          "count": 1
+        }
+      ],
+      "averageClosureDays": 1.5,
+      "closureSample": 2,
+      "spatial": [
+        {
+          "latitude": -17.399,
+          "longitude": -66.149,
+          "count": 1
+        },
+        {
+          "latitude": -17.375,
+          "longitude": -66.157,
+          "count": 1
+        },
+        {
+          "latitude": -17.373,
+          "longitude": -66.163,
+          "count": 1
+        },
+        {
+          "latitude": -17.389,
+          "longitude": -66.155,
+          "count": 1
+        },
+        {
+          "latitude": -17.373,
+          "longitude": -66.165,
+          "count": 1
+        }
+      ],
+      "daily": [
+        {
+          "_id": "2026-09-01",
+          "count": 5
+        }
+      ],
+      "technicians": 1,
+      "period": {
+        "from": "2026-09-01",
+        "to": "2026-09-03"
+      }
+    },
+    "manual": "Cierre de cohorte calculado manualmente: 2 / (5 - 1 duplicado) = 50 %. El panel actual no calcula este porcentaje."
+  },
+  "serverLog": "API Express iniciada; MongoDB temporal aislado conectado; moderación de imagen simulada para fixture sintético."
+}

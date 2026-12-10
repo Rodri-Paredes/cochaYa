@@ -1,0 +1,38 @@
+{
+  "checkId": "CP-121",
+  "date": "2026-10-17",
+  "purpose": "Expose a current Expo Go QR after 8081 was occupied and provide Android a direct LAN test target.",
+  "startup": {
+    "requestedPort": 8081,
+    "port8081": "Expo reported this project running in another window; its process was preserved.",
+    "selectedPort": 8083,
+    "mode": "Expo Go",
+    "uri": "exp://192.168.0.38:8083",
+    "terminal": "Expo printed a QR and the Expo Go URI; the session remains running."
+  },
+  "httpChecks": [
+    {
+      "target": "http://127.0.0.1:8083/status",
+      "status": 200,
+      "body": "packager-status:running"
+    },
+    {
+      "target": "http://127.0.0.1:8083/index.bundle?platform=android&dev=true&minify=false",
+      "status": 200,
+      "bytes": 9296200
+    },
+    {
+      "target": "http://192.168.0.38:5004/",
+      "status": 200,
+      "message": "cochaYa! API disponible"
+    }
+  ],
+  "deviceStatus": {
+    "iphone": "Previously confirmed on an earlier QR; not retested against port 8083.",
+    "android": "Not yet opened with this QR; exact Android result is pending."
+  },
+  "limitations": [
+    "The bundle was fetched from the Metro host and the API answered over LAN; neither proves Expo Go can open the app on Android.",
+    "No physical report, photo, notification, technician, or administrator flow was tested."
+  ]
+}

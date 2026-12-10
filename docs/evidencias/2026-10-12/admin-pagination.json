@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-12T19:47:51.303Z",
+  "environment": "Firefox real; API simulada; 45 registros sintéticos; no toca base local",
+  "browser": "149.0",
+  "checks": [
+    "Enlace abre detalle fuera de primera página",
+    "Página 2 conserva detalle",
+    "Última página parcial",
+    "Filtro de prioridad reinicia página y cuenta global",
+    "Respuesta atrasada no reemplaza búsqueda reciente",
+    "Estado vacío",
+    "Error y recuperación",
+    "Período invertido explicado",
+    "Detalle atrasado no reemplaza selección reciente",
+    "Duplicado encuentra caso fuera de página visible",
+    "Decisión guardada y detalle actualizado",
+    "Todas las consultas de listado son resúmenes paginados",
+    "Última página eliminada vuelve a la última disponible",
+    "Sin desbordamiento horizontal a 390 px",
+    "Lista desplazable con altura limitada",
+    "Caso finalizado muestra detalle sin acciones inhabilitadas",
+    "Sin excepciones JavaScript"
+  ],
+  "errors": []
+}

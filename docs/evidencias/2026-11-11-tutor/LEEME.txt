@@ -1,0 +1,13 @@
+EVIDENCIAS TÉCNICAS DE COCHAYA! — REVISIÓN DEL TUTOR
+
+El ensayo del 3/11/2026 se ejecutó con docs/capture-tutor-api.cjs. La repetición con la cohorte de tres categorías se ejecutó el 11/11/2026 con docs/capture-tutor-2026-11-11.cjs desde la raíz del proyecto:
+
+  node docs/capture-tutor-2026-11-11.cjs
+
+Se necesitan las dependencias del backend y del cliente web instaladas, Node.js, MongoMemoryServer (binario disponible), Google Chrome en /usr/bin/google-chrome y Playwright en la ruta usada por el script. En otro equipo deben ajustarse las rutas de Chrome y Playwright. La ejecución inicia Express y una base MongoDB temporal aislada, carga datos sintéticos, ejecuta las solicitudes, consulta la persistencia y toma capturas del panel y las respuestas. No utiliza la base de presentación. La moderación de la imagen sintética se simula: el ensayo no mide la precisión del clasificador.
+
+El archivo api-evidencia.json conserva la estructura de las respuestas y el resumen de persistencia generado en la ejecución. Se excluyen tokens y contraseñas y se reemplaza el contenido de las imágenes por una descripción; no es una copia sin redacciones. ejecucion.log conserva la salida real de la repetición. Las capturas de solicitudes muestran campos seleccionados. Los registros del 3/11 se conservan sin sobrescribir. El tablero retrospectivo se construyó el 11/11 a partir del backlog y de registros fechados; no acredita reuniones ni iteraciones formales.
+
+El documento incluye como dato comunicado por el usuario iOS 26.6, Expo Go cliente 58.0.5 y SDK compatible 58.0.0, pero no acredita que fueran las versiones del ensayo anterior ni un recorrido nativo completo. La apertura y el envío en iPhone 17 fueron comunicados por el usuario, pero falta evidencia reproducible.
+
+La salida «28 solicitudes» del ejecutor cuenta 28 registros: 27 solicitudes HTTP y una consulta de persistencia MongoDB.

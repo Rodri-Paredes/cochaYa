@@ -1,0 +1,23 @@
+{
+  "checkId": "CP-123",
+  "date": "2026-10-17",
+  "purpose": "Confirmar acceso web y proxy de autenticación desde un navegador móvil conectado a la LAN.",
+  "web": {
+    "url": "http://192.168.0.38:5178/login",
+    "status": 200
+  },
+  "apiProxy": {
+    "path": "/api/auth/login",
+    "request": "Credenciales sintéticas inválidas, sin usuario real.",
+    "status": 401,
+    "expected": "El backend recibió la solicitud y rechazó las credenciales ficticias."
+  },
+  "browserFlow": {
+    "urlBefore": "http://127.0.0.1:5178/login",
+    "result": "El perfil de demostración inició sesión y navegó a /dashboard."
+  },
+  "limitations": [
+    "Las solicitudes LAN se hicieron desde el host; la verificación en Safari/iPhone y Chrome/Android queda pendiente.",
+    "Esta evidencia corresponde a la web. Expo Go utiliza su propia dirección de API."
+  ]
+}

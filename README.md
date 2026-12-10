@@ -34,6 +34,8 @@ cp -n mobile/.env.example mobile/.env
 
 Configura `backend/.env` con `MONGODB_URI=mongodb://127.0.0.1:27017/cochacity_demo`, `PORT=5000`, un `JWT_SECRET` propio de al menos 16 caracteres, `TEST_MEMORY_DB=false` y `SEED_DEMO=false`. No imprimas ni compartas `.env`.
 
+La API analiza cada foto localmente con NSFWJS antes de guardarla: una vista general, cuatro cuadrantes y el centro. Bloquea las clases Porn/Hentai desde 0,70, rechaza también sus resultados dudosos desde 0,45 y rechaza la clase `Sexy` desde 0,35. Los umbrales son configurables con `IMAGE_MODERATION_BLOCK_THRESHOLD`, `IMAGE_MODERATION_REVIEW_THRESHOLD` y `IMAGE_MODERATION_SEXY_THRESHOLD`. Si el modelo falla, el reporte o avance no se guarda. El clasificador ayuda a filtrar contenido explícito, pero no detecta todo y puede producir falsos positivos; revisar antes del piloto.
+
 Ejecuta el seed de forma explícita. Esta variante garantiza utilizar la URI local aunque ya exista otra en `.env`:
 
 ```bash
@@ -156,18 +158,19 @@ Para iniciar una demostración local con base persistente exclusiva y cuentas si
 node docs/start-local.cjs
 ```
 
-Arranca MongoDB en el puerto 27019, API en 5004 y web en 5178. Guarda datos en `.local/mongodb` y conserva una clave local en `.local/jwt-secret` con permisos de archivo privados. No borres `.local` para reiniciar. La pantalla web queda en `http://127.0.0.1:5178`; este lanzador mantiene `PUSH_ENABLED=false`. La API acepta la red local para que el teléfono pueda consultarla; usa esta configuración solo en un entorno de demostración confiable.
+Arranca MongoDB en el puerto 27019, API en 5004 y web en 5178. Espera disponibilidad real y reutiliza servicios cochaYa! ya iniciados; solo considera vigente una API cuya huella de código coincida con el backend actual. Si detecta una API antigua, informa el estado y no la detiene porque pertenece a otro lanzador: ciérrala desde su terminal con Ctrl+C y vuelve a ejecutar `node docs/start-local.cjs`. Solo reconoce MongoDB si su directorio coincide con `.local/mongodb`; ante un servicio ajeno en un puerto ocupado, informa el conflicto y no lo detiene ni conecta la demo a esa base. Los servicios que el script inicia se cierran con Ctrl+C; los preexistentes permanecen activos. Datos, logs y clave local JWT permanecen en `.local/`; no borres esa carpeta para reiniciar. La pantalla web queda en `http://127.0.0.1:5178`; `PUSH_ENABLED` permanece apagado por defecto. Solo en una prueba controlada, con credenciales y teléfonos de prueba configurados, se puede iniciar con `PUSH_ENABLED=true node docs/start-local.cjs`. La API acepta la red local para que el teléfono pueda consultarla; usa esta configuración solo en un entorno de demostración confiable. Para Expo, sigue configurando la IP LAN vigente y Metro por separado.
 
-Para el iPhone o Android, conecta teléfono y equipo al mismo Wi‑Fi. La dirección actual de este equipo se mostró como `192.168.0.38`; verifica que siga vigente al iniciar. Ejecuta:
+Para una ejecución aislada, el lanzador admite `COCHAYA_MONGO_PORT`, `COCHAYA_API_PORT`, `COCHAYA_WEB_PORT` y `COCHAYA_LOCAL_STATE_DIR`. Los tres puertos deben ser enteros distintos entre 1024 y 65535. Las carpetas de estado y base deben tener permisos privados 0700 y la clave JWT queda protegida con 0600. En `.local/` el lanzador corrige permisos demasiado abiertos; una carpeta personalizada ya existente con permisos abiertos se rechaza sin modificarla. Los valores normales de la demo no cambian.
+
+Para el iPhone o Android, conecta teléfono y equipo al mismo Wi‑Fi. Desde la raíz, con `node docs/start-local.cjs` activo en otra terminal, ejecuta:
 
 ```bash
-cd mobile
-EXPO_PUBLIC_API_URL=http://192.168.0.38:5004/api npx expo start --go --lan --port 8081
+node docs/start-expo-lan.cjs
 ```
 
-Inicia sesión con la misma cuenta Expo en Expo CLI (`npx expo login --browser`) y en Expo Go del iPhone; [SDK 57 lo exige para proyectos de desarrollo en iOS](https://expo.dev/changelog/expo-go-57-login). En Expo Go, vuelve a Inicio y toca el avatar de la esquina superior derecha para entrar. Si aparece “logged in to Expo CLI ... but not signed in to Expo Go”, la sesión que falta es la del teléfono. Abre Expo Go y escanea el [QR de la sesión local](docs/evidencias/2026-10-08/QR-Expo-Go-iPhone.png), o abre `exp://192.168.0.38:8081`. Prueba con la cuenta ciudadana o técnica de la tabla anterior. La prueba con el teléfono todavía debe registrar resultado, modelo y versión real.
+El comando detecta la IP de la red actual y la usa tanto en el QR de Expo Go como en la URL de la API. Si cambia el Wi‑Fi al llegar a la universidad, detén solo Expo con Ctrl+C, repite el comando y escanea el QR nuevo; conserva `docs/start-local.cjs` activo. `node docs/start-expo-lan.cjs --print` muestra las direcciones sin iniciar Metro. Si hay varias redes, puedes elegir una IPv4 del equipo mediante `COCHAYA_LAN_IP=... node docs/start-expo-lan.cjs`. El Wi‑Fi debe permitir comunicación entre el teléfono y este equipo; si bloquea conexiones entre dispositivos, usa un punto de acceso propio. La apertura desde un teléfono se confirma en el propio dispositivo.
 
-Las notificaciones internas se guardan por evento en MongoDB y admiten lectura. El envío push está implementado con cola, reintentos y consulta de recibos del proveedor, pero sigue **desactivado** en la demostración local. Para probar push de verdad, configura una compilación de desarrollo con `EXPO_PUBLIC_EAS_PROJECT_ID` y credenciales APNs/FCM, registra el dispositivo en la aplicación, habilita `PUSH_ENABLED=true` en una API de prueba y comprueba ticket, recibo y visualización en el teléfono. No confundas un ticket recibido por Expo con entrega final al dispositivo.
+Las notificaciones internas se guardan por evento y admiten lectura. El envío push tiene cola, reintentos y consulta de recibos; el cliente presenta la notificación y abre el caso al tocarla. El proyecto `@rodriparedes/cochacity-demo` ya está enlazado. Sigue pendiente la entrega física porque faltan configurar APNs/FCM y probar las compilaciones de desarrollo. Revisa [Preparar notificaciones push reales](docs/PUSH-SETUP.md) para los pasos, sin guardar secretos en el repositorio. Expo Go SDK 57 no recibe push remoto; se necesita un cliente de desarrollo instalado. No confundas un ticket recibido por Expo con entrega final al dispositivo.
 
 Pruebas adicionales:
 
@@ -183,4 +186,6 @@ npm run test:recovery --prefix backend
 BACKUP_WRITES_PAUSED=true BACKUP_DATABASE_URI=mongodb://127.0.0.1:27019/cochacity_demo_oct07 node backend/config/backup-runner.js backup .local/respaldo-2026-10-08.ejson
 ```
 
-Para restaurar, elige una base local **vacía** con otro nombre `cochacity_test...`; el comando se niega a sobrescribir datos. El archivo incluye cuentas e imágenes y queda con permisos privados; guárdalo de forma segura. Aún no hay programación diaria de respaldos, infraestructura HTTPS ni verificación de restauración en el entorno de destino.
+Para restaurar, elige una base local **vacía** con otro nombre `cochacity_test...`; el comando se niega a sobrescribir datos. El archivo incluye cuentas e imágenes y queda con permisos privados; guárdalo de forma segura.
+
+La API también puede generar copias locales diarias. En `backend/.env`, activa `BACKUP_SCHEDULE_ENABLED=true`, conserva `BACKUP_SINGLE_PROCESS=true` y configura la carpeta privada `.local/backups` y una retención de 30 días. La ruta de respaldo se resuelve desde la raíz del repositorio. Solo funciona con Mongo local `cochacity_demo` o `cochacity_test*`, una instancia API y sin escritores externos. Mientras copia, la API rechaza temporalmente nuevas escrituras y espera las que ya estaban en curso. Las copias permanecen en el mismo host y se retienen localmente; esto no cumple por sí solo RNF-07 del piloto: siguen pendientes réplica fuera del host, supervisión y medición de recuperación/pérdida de datos en infraestructura representativa. La programación está desactivada por defecto.

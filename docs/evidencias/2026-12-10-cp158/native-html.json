@@ -1,0 +1,12 @@
+{
+  "fixture": true,
+  "widths": [
+    390,
+    1366
+  ],
+  "categories": 6,
+  "states": 6,
+  "bridge": true,
+  "textSafe": true,
+  "errors": []
+}

@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-16T16:21:46.777Z",
+  "collections": 4,
+  "documents": 4,
+  "backupCreatedAt": "2026-10-16T16:21:46.420Z",
+  "durationMs": 215.41405299999997,
+  "checks": [
+    "Reporte e historial recuperados",
+    "Fotografía GridFS byte a byte",
+    "Contraseña cifrada operativa",
+    "Índice geoespacial recuperado",
+    "Destino no vacío y URI remota rechazados"
+  ],
+  "limitations": "Prueba de restauración local aislada con API sin escrituras; no demuestra ejecución diaria automática ni tiempos en otra infraestructura."
+}

@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-16T21:33:33.084Z",
+  "environment": "Fixture SVG gris neutro convertida a PNG en memoria; no representa contenido real ni demuestra precisión del clasificador.",
+  "runtime": "v24.14.1",
+  "model": "NSFWJS MobileNetV2 bundled",
+  "viewsPerImage": 6,
+  "validClassesPerRun": 5,
+  "runs": 3,
+  "elapsedMs": [
+    7246,
+    471,
+    421
+  ],
+  "neutralFixtureAccepted": true
+}

@@ -1,0 +1,27 @@
+{
+  "checkId": "CP-118",
+  "date": "2026-10-17",
+  "purpose": "Provide a current Expo Go QR after the user asked where to find it and reported that only iPhone loaded previously.",
+  "startup": {
+    "localLauncher": "Reused existing cochaYa! web, API, and MongoDB services.",
+    "requestedPort": 8081,
+    "port8081": "Already in use; its process was preserved.",
+    "selectedPort": 8082,
+    "expoMode": "Expo Go",
+    "uri": "exp://192.168.0.38:8082"
+  },
+  "httpChecks": [
+    {"target": "http://192.168.0.38:8082/status", "status": 200, "body": "packager-status:running"},
+    {"target": "http://192.168.0.38:8082/index.bundle?platform=android&dev=true&minify=false", "status": 200, "bytes": 9294785, "containsSessionLifecycleGuard": true},
+    {"target": "http://192.168.0.38:5004/", "status": 200, "message": "cochaYa! API disponible"}
+  ],
+  "deviceStatus": {
+    "iphone": "Previously opened using an earlier QR.",
+    "android": "The new QR on port 8082 has not yet been tested on device; exact Android error remains unknown."
+  },
+  "instructions": "The current QR is printed in the visible Expo terminal. In Expo Go, scan it or enter exp://192.168.0.38:8082 manually while connected to the same Wi-Fi.",
+  "limitations": [
+    "HTTP bundle delivery does not prove the Expo Go app can connect from Android.",
+    "No physical photo selection, submission, or technician/admin workflow was verified."
+  ]
+}

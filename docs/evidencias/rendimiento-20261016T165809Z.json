@@ -1,0 +1,85 @@
+{
+  "at": "2026-10-16T16:58:09.426Z",
+  "protocolComplete": true,
+  "configuration": {
+    "users": 30,
+    "records": 10000,
+    "warmupMs": 120000,
+    "measurementMs": 600000,
+    "sampleHasPhotos": false
+  },
+  "environment": {
+    "node": "v24.14.1",
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD Ryzen 5 5500U with Radeon Graphics",
+    "cpuCount": 12
+  },
+  "database": "MongoMemoryServer aislado temporal",
+  "results": [
+    {
+      "name": "listado_api",
+      "concurrentUsers": 30,
+      "warmup": {
+        "startedAt": "2026-10-16T16:22:07.836Z",
+        "elapsedMs": 120158,
+        "requests": 13207,
+        "errors": 0,
+        "p95ms": null,
+        "maxMs": null
+      },
+      "measurement": {
+        "startedAt": "2026-10-16T16:24:07.995Z",
+        "elapsedMs": 600050,
+        "requests": 68008,
+        "errors": 0,
+        "p95ms": 314.10922499996377,
+        "maxMs": 530.9910939999972
+      }
+    },
+    {
+      "name": "proximidad_http_diagnostico",
+      "concurrentUsers": 30,
+      "warmup": {
+        "startedAt": "2026-10-16T16:34:08.089Z",
+        "elapsedMs": 120026,
+        "requests": 54976,
+        "errors": 0,
+        "p95ms": null,
+        "maxMs": null
+      },
+      "measurement": {
+        "startedAt": "2026-10-16T16:36:08.115Z",
+        "elapsedMs": 600030,
+        "requests": 279755,
+        "errors": 0,
+        "p95ms": 81.93888699985109,
+        "maxMs": 206.3870739999693
+      }
+    },
+    {
+      "name": "consulta_geoespacial_servidor",
+      "concurrentUsers": 30,
+      "warmup": {
+        "startedAt": "2026-10-16T16:46:08.395Z",
+        "elapsedMs": 120002,
+        "requests": 215801,
+        "errors": 0,
+        "p95ms": null,
+        "maxMs": null
+      },
+      "measurement": {
+        "startedAt": "2026-10-16T16:48:08.397Z",
+        "elapsedMs": 600002,
+        "requests": 1095070,
+        "errors": 0,
+        "p95ms": 28.886801999993622,
+        "maxMs": 103.8524529999122
+      }
+    }
+  ],
+  "targets": {
+    "listP95ms": 2000,
+    "geospatialQueryP95ms": 250
+  }
+}

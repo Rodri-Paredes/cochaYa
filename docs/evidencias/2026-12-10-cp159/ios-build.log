@@ -1,0 +1,17 @@
+Starting Metro Bundler
+
+| (node:124044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:124044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:124044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+iOS Bundled 30753ms index.js (2752 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-27202573c9893fcc9f4c3c10a19306d5.hbc (4.3MB)
+
+› Files (1):
+metadata.json (142B)
+
+Exported: /tmp/cochaya-expo-cp159

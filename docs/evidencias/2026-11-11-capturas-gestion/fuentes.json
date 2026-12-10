@@ -1,0 +1,17 @@
+{
+  "source": "Archivos reales y salida Git; captura actual, no registro histórico de pantalla",
+  "files": {
+    "specs/backlog.md": {
+      "sha256": "d21b50e5c92af9161d9f68dac6be7329256a95759387665f6400163a0c376b8e"
+    },
+    "specs/README.md": {
+      "sha256": "e6d97d66d7732f54a8b12d297300a667c1602e512af020a58d51df05ee433e4c"
+    },
+    "docs/CHANGELOG.md": {
+      "git_commit": "d2635b808e6ad91eca0bde1106bd3906d9200ccf",
+      "command": "git show d2635b808e6ad91eca0bde1106bd3906d9200ccf:docs/CHANGELOG.md",
+      "sha256": "7f88c1d9cd42c161c6ab5e44c0a4131dc61e21052b47871d11f11f0566e2a5d9"
+    }
+  },
+  "git_command": "git log -14 --date=short --pretty=format:%h | %ad | %s -- backend mobile project"
+}

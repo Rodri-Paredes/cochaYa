@@ -1,0 +1,15 @@
+{
+  "case": "CP-122",
+  "date": "2026-10-17",
+  "reported_error": "Expo Go Android throws from expo-notifications addPushTokenListener because remote push is unsupported since SDK 53.",
+  "cause": "The expo-notifications module was statically imported. Its initialization can register the automatic device push token listener before any screen is opened.",
+  "change": "Load expo-notifications lazily only outside Expo Go. Keep the internal notice inbox and polling available in Expo Go; preserve remote push listeners and registration in development builds.",
+  "verification": {
+    "runtime_guard": "2/2 passed",
+    "push_permission_test": "passed",
+    "mobile_typecheck": "passed",
+    "android_export": "passed",
+    "metro_android_bundle_after_change": "rebundled 2841 modules"
+  },
+  "physical_android_retest": "pending; reload the current Expo Go project and confirm the app opens and Avisos loads"
+}

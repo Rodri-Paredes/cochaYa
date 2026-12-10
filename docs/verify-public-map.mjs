@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-const web='http://127.0.0.1:5178',out='docs/evidencias/2026-10-09';await mkdir(out,{recursive:true});
+const web='http://127.0.0.1:5178',out='docs/evidencias/2026-10-16/public-map';await mkdir(out,{recursive:true});
 const ws=new WebSocket('ws://127.0.0.1:9224/session');let seq=0;const pending=new Map();
 ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);}};
 await new Promise((ok,fail)=>{ws.onopen=ok;ws.onerror=fail;});

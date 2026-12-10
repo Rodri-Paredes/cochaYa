@@ -1,0 +1,24 @@
+{
+  "case": "CP-119",
+  "date": "2026-10-17",
+  "feature": "Expo notice polling lifecycle",
+  "checks": {
+    "pollingLifecycle": {"passed": 3, "failed": 0},
+    "noticeFeedContract": {"passed": 5, "failed": 0},
+    "notificationOpening": {"passed": 6, "failed": 0},
+    "mobileTypecheck": "passed",
+    "expoExport": {
+      "ios": "passed",
+      "android": "passed",
+      "bundleSizeEach": "4.1 MB"
+    },
+    "gitDiffCheck": "passed"
+  },
+  "behavior": {
+    "enabledOnlyWhenNoticeScreenAndSessionAreActive": true,
+    "backgroundPollingMakesNoRequest": true,
+    "foregroundReturnRefreshesImmediately": true,
+    "leavingScreenRemovesTimerAndListener": true
+  },
+  "physicalDeviceVerification": "pending"
+}

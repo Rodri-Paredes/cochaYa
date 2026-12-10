@@ -26,7 +26,7 @@ export default function CityInteractiveMap({ onSelectIncident }: CityInteractive
 
   const statusColors: Record<string, string> = {
     pending: 'bg-amber-500 text-white ring-amber-300',
-    in_progress: 'bg-blue-600 text-white ring-blue-300',
+    in_progress: 'bg-primary text-white ring-blue-300',
     resolved: 'bg-emerald-600 text-white ring-emerald-300',
     closed: 'bg-slate-500 text-white ring-slate-300',
   };
@@ -204,7 +204,7 @@ export default function CityInteractiveMap({ onSelectIncident }: CityInteractive
           <span>Pendiente</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+          <span className="w-2.5 h-2.5 rounded-full bg-primary" />
           <span>En Progreso</span>
         </div>
         <div className="flex items-center gap-1.5">

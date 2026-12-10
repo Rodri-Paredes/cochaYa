@@ -1,0 +1,6 @@
+.cochaya-brand { display:inline-flex; flex:0 0 auto; align-items:center; gap:9px; color:#203649; font-family:'Fira Sans Cocha','Fira Sans',sans-serif; font-size:24px; font-weight:600; letter-spacing:-.055em; line-height:1; text-decoration:none; }
+.cochaya-brand>.cochaya-brand-mark { display:grid; width:36px; height:36px; flex:0 0 auto; place-items:center; border-radius:9px; background:var(--app-action,#315f86); color:#fff; }
+.cochaya-brand>.cochaya-brand-mark>svg { display:block; width:21px; height:21px; padding:0; border:0; border-radius:0; background:transparent; color:inherit; }
+.cochaya-brand .cochaya-brand-word>span { color:var(--app-action,#315f86); }
+.cochaya-brand.is-light { color:#fff; }
+.cochaya-brand.is-light .cochaya-brand-word>span { color:#88bce5; }

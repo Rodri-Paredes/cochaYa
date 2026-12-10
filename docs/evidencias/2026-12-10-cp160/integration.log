@@ -1,0 +1,169 @@
+
+> cochacity-backend@1.0.0 test:integration
+> node test/integration.test.js
+
+Preparando datos de demostración de cochaYa!...
+Seed data successfully inserted!
+API lista
+PASS 1: CP-01 acceso tres roles
+PASS 2: CP-02 contraseña incorrecta
+PASS 3: Sin token
+PASS 4: Registro inválido
+PASS 5: Registro válido
+PASS 6: Rol no escalable
+PASS 7: CP-03 formulario vacío
+PASS 8: Fuera del área de Cochabamba
+PASS 9: Descripción menor de 10 caracteres
+PASS 10: Título menor de 10 caracteres
+PASS 11: Título vacío
+PASS 12: Título excesivo
+PASS 13: Título de tipo inválido
+PASS 14: Foto explícita bloqueada
+PASS 15: Desnudez probable bloqueada
+PASS 16: Imagen animada o de dimensiones excesivas rechazada
+PASS 17: Analizador no disponible
+PASS 18: Moderación fallida no crea reporte
+PASS 19: Validación latitude
+PASS 20: Validación images
+PASS 21: Validación images
+PASS 22: Validación category
+PASS 23: Validación description
+PASS 24: CP-04 registro
+PASS 25: Comprobar el resultado del envío por clave
+PASS 26: La comprobación devuelve un recibo mínimo del reporte propio
+PASS 27: La consulta de envío requiere sesión
+PASS 28: La clave de otro ciudadano no revela si existe
+PASS 29: Administración no usa la consulta ciudadana de envío
+PASS 30: Técnicos no usan la consulta ciudadana de envío
+PASS 31: La consulta exige clave válida
+PASS 32: Clave sin reporte confirmado
+PASS 33: Reporte breve con diez caracteres
+PASS 34: Título recortado
+PASS 35: Reintento idempotente
+PASS 36: Código conservado
+PASS 37: CP-120 deduplica dentro de la cuenta y mantiene aislada una clave coincidente de otra cuenta
+PASS 38: CP-05 proximidad
+PASS 39: Coincide sin datos privados
+PASS 40: Categoría o radio excluye
+PASS 41: Categoría o radio excluye
+PASS 42: CP-77 fotos e historial requieren autorización antes de hidratar
+PASS 43: Ciudadano no modifica
+PASS 44: Técnico ajeno no modifica
+PASS 45: Inicio sin asignación
+PASS 46: Asignación solo técnicos
+PASS 47: Prioridad requiere motivo
+PASS 48: CP-07 asignación con descripción automática
+PASS 49: Historial de asignación conserva actor, fecha y descripción automática
+PASS 50: Conflicto de versión
+PASS 51: CP-08 tareas
+PASS 52: Inicio técnico
+PASS 53: Evidencia explícita bloqueada antes de actualizar
+PASS 54: Evidencia clasificada Sexy bloqueada antes de actualizar
+PASS 55: Evidencia animada o de dimensiones excesivas se rechaza antes de actualizar
+PASS 56: Evidencia rechazada no crea avance parcial
+PASS 57: CP-09 avance
+PASS 58: CP-10 falta evidencia
+PASS 59: Transición inválida
+PASS 60: Resolución técnica
+PASS 61: Técnico no valida cierre
+PASS 62: CP-11 validación administrativa
+PASS 63: CP-12 historial
+PASS 64: Cronología persistida
+PASS 65: CP-153 técnico consulta tareas terminadas por página
+PASS 66: CP-153 filtro técnico por categoría conserva página y privacidad
+PASS 67: CP-153 página ciudadana filtra categoría sin fotos ni historial
+PASS 68: CP-153 informe de actividad técnica utiliza historial autorizado
+PASS 69: CP-153 actividad reservada a administración
+PASS 70: CP-13 admin denegado
+PASS 71: Estado de respaldo denegado a ciudadano
+PASS 72: Estado de respaldo administrativo no expone almacenamiento interno
+PASS 73: CP-14 indicadores exactos
+PASS 74: Métricas filtradas
+PASS 75: Período vacío no inventa tiempos
+PASS 76: Coordenadas de proximidad inválidas
+PASS 77: Proximidad fuera de Cochabamba
+PASS 78: Rol técnico no crea reportes
+PASS 79: No se reabre cierre
+PASS 80: Reporte principal activo
+PASS 81: Reporte para duplicidad
+PASS 82: Duplicidad motivada
+PASS 83: Reporte para rechazo
+PASS 84: Rechazo sin motivo
+PASS 85: Rechazo motivado
+PASS 86: Ciudadano no crea catálogos
+PASS 87: Alta categoría dinámica
+PASS 88: CP-160 identidad de categoría persistida
+PASS 89: CP-160 icono arbitrario rechazado
+PASS 90: CP-160 color fuera de paleta rechazado
+PASS 91: CP-160 ciudadano no edita identidad
+PASS 92: CP-160 catálogo visual público
+PASS 93: CP-160 lectura visual mínima con icono guardado
+PASS 94: Categoría duplicada
+PASS 95: Código histórico inmutable
+PASS 96: Edición de nombre categoría
+PASS 97: CP-160 editar identidad y conservar versión
+PASS 98: CP-160 nueva identidad persiste al volver a consultar
+PASS 99: CP-160 conflicto de versión protege identidad
+PASS 100: CP-160 edición no permite icono desconocido
+PASS 101: Reporte con categoría nueva
+PASS 102: Nombre de categoría conservado
+PASS 103: CP-153 categoría con reportes no se elimina
+PASS 104: CP-153 categoría temporal
+PASS 105: CP-153 categoría sin reportes se elimina
+PASS 106: Alta técnico institucional
+PASS 107: Alta no expone hash
+PASS 108: CP-153 usuarios por páginas sin contraseñas
+PASS 109: CP-153 selector de cuadrillas recibe técnicos marcados como activos
+PASS 110: Técnico no administra usuarios
+PASS 111: Administrador no se desactiva
+PASS 112: Actualización de técnico
+PASS 113: Credenciales institucionales funcionan
+PASS 114: Cuadrilla excluye ciudadanos
+PASS 115: Cuadrilla sin miembros rechazada
+PASS 116: CP-153 jefe debe integrar la cuadrilla
+PASS 117: Cuadrilla con varios técnicos
+PASS 118: CP-153 jefe visible
+PASS 119: Asignación a equipo y responsable
+PASS 120: No desactiva a técnico asignado en una cuadrilla activa
+PASS 121: Baja bloqueada conserva al técnico activo en la cuadrilla
+PASS 122: Integrante recibe tarea de cuadrilla
+PASS 123: Integrante inicia atención
+PASS 124: Exclusión de caso antes de conteo/paginación
+PASS 125: Exclusión disponible solo para administración
+PASS 126: Identificador de exclusión inválido
+PASS 127: Cuadrilla activa no se desactiva con tareas
+PASS 128: Responsable no se retira con tareas
+PASS 129: Retirar integrante sin responsabilidad
+PASS 130: Integrante retirado pierde permiso
+PASS 131: Responsable conserva permiso
+PASS 132: Reasignación individual conserva equipo anterior
+PASS 133: Referencia de cuadrilla anterior trazable
+PASS 134: Cuadrilla sin tareas puede desactivarse
+PASS 135: Equipo inactivo no recibe asignación
+PASS 136: No desactiva a responsable de incidencia abierta
+PASS 137: Baja bloqueada conserva activo al responsable de tarea abierta
+PASS 138: Reasigna tarea abierta antes de desactivar responsable
+PASS 139: Tarea abierta conserva al nuevo responsable
+PASS 140: Permite baja tras reasignar tarea abierta
+PASS 141: Revoca sesión del responsable ya reasignado
+PASS 142: Rol técnico en cuadrilla no cambia sin revisión
+PASS 143: Baja categoría
+PASS 144: Categoría inactiva
+PASS 145: Alta técnico sin asignaciones para baja
+PASS 146: Cuadrilla sin tareas para comprobar baja
+PASS 147: No desactiva a técnico de cuadrilla activa sin tareas
+PASS 148: Bloqueo por cuadrilla conserva técnico activo
+PASS 149: Se puede inactivar cuadrilla sin tareas
+PASS 150: Baja técnico sin dependencias activas
+PASS 151: Token de técnico desactivado
+PASS 152: Paginación: total completo y tamaño limitado
+PASS 153: Paginación: orden estable sin repetir casos
+PASS 154: Resumen paginado sin fotografías ni historial
+PASS 155: Paginación: filtros coinciden con indicadores globales
+PASS 156: Página vacía conserva total
+PASS 157: Paginación inválida page=0
+PASS 158: Paginación inválida page=1&limit=101
+PASS 159: Paginación inválida page=1.5
+PASS 160: Paginación inválida page=1&limit=-1
+PASS 161: Paginación ciudadana conserva privacidad
+RESULTADO: 161 comprobaciones pasaron en MongoDB aislado temporal.

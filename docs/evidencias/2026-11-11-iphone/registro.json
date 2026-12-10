@@ -1,0 +1,24 @@
+{
+  "id": "E-MOV-01",
+  "fecha_aportada": "2026-11-11",
+  "origen": "Capturas originales proporcionadas por el usuario en la conversación, sin editar.",
+  "dispositivo_y_versiones_segun_usuario": {
+    "modelo": "iPhone 17",
+    "ios": "26.6",
+    "expo_go_cliente": "58.0.5",
+    "sdk_compatible": "58.0.0"
+  },
+  "cochaya_version_configurada": "1.0.0",
+  "resultado_visible": "Pantalla de envío y posterior pantalla con el texto Reporte recibido.",
+  "limitaciones": "Las capturas no prueban por sí solas persistencia en MongoDB ni el recorrido completo de iOS, Android, notificaciones o aceptación con participantes.",
+  "archivos": [
+    {
+      "nombre": "envio-en-proceso.png",
+      "sha256": "166593ff1abb71acb799889af8eb3c5b65356a8a0d4268e35341327d0319a7c4"
+    },
+    {
+      "nombre": "reporte-recibido.png",
+      "sha256": "0f0d877fe20f1b5fb039d4f35fdd9beb1d9c1d8ec98e0c9dc226b790678ec616"
+    }
+  ]
+}

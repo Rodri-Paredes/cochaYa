@@ -5,6 +5,7 @@ const Category = require('../models/Category');
 const Team = require('../models/Team');
 const {SOUTH, NORTH, WEST, EAST, isInCochabamba} = require('../lib/cochabambaBounds');
 const {storePhotos,hydrate,discard}=require('../lib/photos');
+const {assertSafeImages,ImageModerationError}=require('../lib/imageModeration');
 const transitions = { pending: ['in_progress', 'rejected', 'duplicate'], in_progress: ['resolved'], resolved: ['closed'], closed: [], rejected: [], duplicate: [] };
 const populateIncident = q => q.populate('reportedBy', 'name email role').populate('assignedTo', 'name email role').populate('assignedTeam', 'name members active').populate('history.team', 'name').populate('history.previousTeam','name').populate('history.changedBy', 'name role');
 const fail = (res, message, status = 400) => res.status(status).json({ message });
@@ -20,9 +21,14 @@ const getPublicMap = async (req, res, next) => {
 const getIncidents = async (req, res) => {
   try {
     const filter = require('../lib/filters')(req.query);
+    if (req.query.excludeId !== undefined) {
+      if (req.user.role !== 'admin') return fail(res, 'Solo administración puede excluir casos de una búsqueda', 403);
+      if (typeof req.query.excludeId !== 'string' || !mongoose.isValidObjectId(req.query.excludeId)) return fail(res, 'Identificador de exclusión inválido');
+      filter._id = { $ne: req.query.excludeId };
+    }
     if (req.user.role === 'citizen') filter.reportedBy = req.user._id;
     if (req.user.role === 'technician') { const teams = await Team.find({members:req.user._id}).select('_id'); const scope = {$or:[{assignedTo:req.user._id},{assignedTeam:{$in:teams.map(t=>t._id)}}]}; filter.$and=[scope]; }
-    if (req.query.status) filter.status = String(req.query.status);
+    if (req.query.status) filter.status = req.query.status === 'done' && req.user.role === 'technician' ? {$in:['resolved','closed']} : String(req.query.status);
     if (req.query.category) filter.category = String(req.query.category);
     const summary=req.query.view==='summary';
     let query=populateIncident(Incident.find(filter).sort({createdAt:-1,_id:-1}));
@@ -39,6 +45,18 @@ const getIncidentById = async (req, res) => {
     res.json(await hydrate(i));
   } catch { fail(res, 'Identificador inválido'); }
 };
+const getSubmissionStatus = async (req, res) => {
+  if (req.user.role !== 'citizen') return fail(res, 'Solo el ciudadano reportante puede comprobar el resultado de un envío', 403);
+  const operationKey = req.query.key;
+  if (typeof operationKey !== 'string' || operationKey.length < 8 || operationKey.length > 128) return fail(res, 'Clave de operación inválida');
+  try {
+    const incident = await Incident.findOne({reportedBy: req.user._id, operationKey})
+      .select('_id title status createdAt')
+      .lean();
+    if (!incident) return fail(res, 'Todavía no encontramos un reporte confirmado para este envío. Puedes comprobarlo otra vez o reintentar con el mismo formulario.', 404);
+    res.json({_id: String(incident._id), title: incident.title, status: incident.status, createdAt: incident.createdAt});
+  } catch { fail(res, 'No se pudo comprobar el resultado del envío', 500); }
+};
 const createIncident = async (req, res) => {
   const createdFiles=[];let saved=false;
   if (req.user.role !== 'citizen') return fail(res, 'Solo el ciudadano registra reportes', 403);
@@ -51,12 +69,13 @@ const createIncident = async (req, res) => {
     const reportTitle=title.trim();
     if (operationKey !== undefined && (typeof operationKey !== 'string' || operationKey.length < 8 || operationKey.length > 128)) return fail(res, 'Clave de operación inválida');
     if (operationKey) { const prior = await populateIncident(Incident.findOne({ reportedBy: req.user._id, operationKey })); if (prior) return res.json(await hydrate(prior)); }
+    await assertSafeImages(images, req.get('x-test-image-moderation'));
     const imageRefs=await storePhotos(images,createdFiles);
     const i = await Incident.create({ title:reportTitle, description: description.trim(), category, categoryName:catalogCategory.name, latitude, longitude, location: { type: 'Point', coordinates: [longitude, latitude] }, images:imageRefs, image: imageRefs[0], operationKey, reportedBy: req.user._id, history: [{ event: 'created', status: 'pending', note: 'Incidencia registrada', changedBy: req.user._id }] });
     saved=true;
     await require('../lib/notifications').syncIncident(i._id).catch(()=>{});
     res.status(201).json(await hydrate(populateIncident(Incident.findById(i._id))));
-  } catch (e) { if(!saved)await discard(createdFiles); if (e.code === 11000) return res.json(await hydrate(populateIncident(Incident.findOne({ reportedBy: req.user._id, operationKey: req.body.operationKey })))); fail(res, 'No se pudo registrar: comprueba la categoría y los campos'); }
+  } catch (e) { if(!saved)await discard(createdFiles); if (e instanceof ImageModerationError) return fail(res,e.message,e.status); if (e.code === 11000) return res.json(await hydrate(populateIncident(Incident.findOne({ reportedBy: req.user._id, operationKey: req.body.operationKey })))); fail(res, 'No se pudo registrar: comprueba la categoría y los campos'); }
 };
 const updateIncident = async (req, res) => {
   const createdFiles=[];let saved=false;
@@ -71,6 +90,7 @@ const updateIncident = async (req, res) => {
     if (version !== undefined && version !== i.__v) return fail(res, 'El caso cambió; actualiza antes de guardar', 409);
     if (['closed','rejected','duplicate'].includes(i.status)) return fail(res, 'El caso ya está finalizado', 409);
     if (evidence.length && !validPhotos(evidence)) return fail(res, 'Evidencia fotográfica inválida');
+    if (evidence.length) await assertSafeImages(evidence, req.get('x-test-image-moderation'));
     if (status) {
       if (status === 'closed' && req.user.role !== 'admin') return fail(res, 'Solo administración puede validar el cierre final', 403);
       if (['rejected','duplicate'].includes(status) && req.user.role !== 'admin') return fail(res, 'Solo administración revisa reportes', 403);
@@ -101,7 +121,7 @@ const updateIncident = async (req, res) => {
     }
     if (!status && !note && assignedTo === undefined && assignedTeam === undefined && priority === undefined) return fail(res, 'No hay cambios para guardar');
     i.notificationsPending=true; await i.save(); saved=true; await require('../lib/notifications').syncIncident(i._id).catch(()=>{}); res.json(await hydrate(populateIncident(Incident.findById(i._id))));
-  } catch (e) { if(!saved)await discard(createdFiles); fail(res, e.name === 'VersionError' ? 'Conflicto concurrente; actualiza el caso' : 'No se pudo guardar el cambio', e.name === 'VersionError' ? 409 : 400); }
+  } catch (e) { if(!saved)await discard(createdFiles); if(e instanceof ImageModerationError)return fail(res,e.message,e.status); fail(res, e.name === 'VersionError' ? 'Conflicto concurrente; actualiza el caso' : 'No se pudo guardar el cambio', e.name === 'VersionError' ? 409 : 400); }
 };
 const getNearby = async (req, res) => {
   try {
@@ -112,4 +132,4 @@ const getNearby = async (req, res) => {
   } catch { fail(res, 'No se pudieron consultar las coincidencias'); }
 };
 const deleteIncident = (req,res) => fail(res, 'Las incidencias se conservan en el historial; usa rechazo motivado', 405);
-module.exports = { getIncidents, getIncidentById, createIncident, updateIncident, getNearby, getPublicMap, deleteIncident };
+module.exports = { getIncidents, getIncidentById, getSubmissionStatus, createIncident, updateIncident, getNearby, getPublicMap, deleteIncident };

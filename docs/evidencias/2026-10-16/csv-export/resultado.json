@@ -1,0 +1,31 @@
+{
+  "checkedAtUtc": "2026-10-16T23:25:12.210Z",
+  "change": "CP-111",
+  "scope": "cochaYa! CSV filename and browser download cleanup",
+  "automated": {
+    "backendClosure": {
+      "passed": 30,
+      "failed": 0,
+      "checks": [
+        "CSV formula values remain neutralized",
+        "Content-Disposition uses cochaYa!-incidencias.csv"
+      ]
+    },
+    "firefox": {
+      "version": "149.0",
+      "adminFlowChecksPassed": 33,
+      "csvChecksPassed": 2,
+      "csvFilename": "cochaYa!-incidencias.csv",
+      "temporaryUrlRevokedAfterClick": true,
+      "javascriptErrors": 0,
+      "api": "synthetic"
+    },
+    "webProductionBuild": "passed",
+    "backendRouteSyntax": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "limitations": [
+    "Firefox intercepted the anchor click to inspect its filename and cleanup timing; it did not save a file through the browser download manager.",
+    "The separate backend integration test exercised the real CSV response against a temporary MongoDB instance; no production records were used."
+  ]
+}

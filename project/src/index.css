@@ -1,16 +1,30 @@
+@font-face{font-family:"Fira Sans Cocha";src:url("@fontsource/fira-sans/files/fira-sans-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Fira Sans Cocha";src:url("@fontsource/fira-sans/files/fira-sans-latin-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Fira Sans Cocha";src:url("@fontsource/fira-sans/files/fira-sans-latin-600-normal.woff2") format("woff2");font-weight:600 900;font-style:normal;font-display:swap}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --app-navy: #203649;
+    --app-action: #315f86;
+    --app-action-hover: #254b6b;
+    --app-action-soft: #eef3f8;
+    --app-focus: #91abc2;
+    --app-canvas: #f3f5f7;
+    --app-ink: #293c4c;
+    --app-muted: #74818e;
+    --app-line: #dde4eb;
+    --app-surface: #fff;
+    --app-teal: #0d9488;
+    --background: 216 57% 97%;
+    --foreground: 217 44% 15%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 3.9%;
-    --primary: 217 91% 60%;
+    --primary: 207 46% 36%;
     --primary-foreground: 0 0% 98%;
     --secondary: 0 0% 96.1%;
     --secondary-foreground: 0 0% 9%;
@@ -20,9 +34,9 @@
     --accent-foreground: 0 0% 9%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 217 91% 60%;
+    --border: 214 32% 89%;
+    --input: 214 32% 89%;
+    --ring: 207 46% 36%;
     --chart-1: 217 91% 60%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -38,7 +52,7 @@
     --card-foreground: 0 0% 98%;
     --popover: 0 0% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 217 91% 60%;
+    --primary: 207 33% 65%;
     --primary-foreground: 0 0% 9%;
     --secondary: 0 0% 14.9%;
     --secondary-foreground: 0 0% 98%;
@@ -50,7 +64,7 @@
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 14.9%;
     --input: 0 0% 14.9%;
-    --ring: 217 91% 60%;
+    --ring: 207 33% 65%;
     --chart-1: 217 91% 60%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -64,6 +78,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    font-family: "Fira Sans Cocha", "Fira Sans", ui-sans-serif, system-ui, sans-serif;
     margin: 0;
     min-height: 100vh;
   }
@@ -124,3 +139,10 @@
     -webkit-backdrop-filter: blur(20px);
   }
 }
+
+/* Shared action controls, including legacy outline and link utilities. */
+button[class*="text-blue-"], a[class*="text-blue-"] { color: var(--app-action); }
+button[class*="bg-primary"], a[class*="bg-primary"] { background-color: var(--app-action); color: #fff; }
+button[class*="bg-primary"]:hover, a[class*="bg-primary"]:hover { background-color: var(--app-action-hover); }
+button[class*="border-blue-"], a[class*="border-blue-"] { border-color: var(--app-action); }
+button:focus-visible, a:focus-visible { outline-color: var(--app-focus); }

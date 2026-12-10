@@ -66,7 +66,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Search & Placeholders
     'search.placeholder': 'Buscar incidentes, ubicaciones, categorías...',
     'search.reports': 'Buscar en mis reportes...',
-    'demo.access': '💡 Acceso a Demostración',
+    'demo.access': 'Acceso a Demostración',
     'demo.access.sub': 'Selecciona un rol o inicia sesión para presentar en vivo.',
 
     // Common Buttons
@@ -91,9 +91,9 @@ const translations: Record<Language, Record<string, string>> = {
     'btn.submit_another': 'Enviar Otro Reporte',
 
     // Report Incident Page
-    'report.title': 'Reportar Incidente',
+    'report.title': 'Registrar incidencia',
     'report.subtitle': 'Ayúdanos a mejorar Cochabamba reportando problemas urbanos',
-    'report.select_category': 'Selecciona una Categoría',
+    'report.select_category': 'Selecciona una categoría',
     'report.incident_details': 'Detalles del Incidente',
     'report.field_title': 'Título (mínimo 10 caracteres)',
     'report.field_title_ph': 'Ej. Bache profundo en Av. América',
@@ -222,7 +222,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Search & Placeholders
     'search.placeholder': 'Search incidents, locations, categories...',
     'search.reports': 'Search my reports...',
-    'demo.access': '💡 Demo Presentation Access',
+    'demo.access': 'Demo Presentation Access',
     'demo.access.sub': 'Select any role above or sign in to present live.',
 
     // Common Buttons

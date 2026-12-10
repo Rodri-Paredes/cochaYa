@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-03T02:36:15.272Z",
+  "environment": "Firefox real, API y MongoDB de demostración locales; solo lectura",
+  "checks": [
+    "mis-reportes-filtros-390",
+    "mis-reportes-detalle-390-1366",
+    "mis-reportes-historial",
+    "mis-reportes-ubicacion",
+    "tecnico-foco-en-tarea",
+    "tecnico-mapa-general",
+    "administracion",
+    "indicadores-dia",
+    "pdf",
+    "responsive-390"
+  ],
+  "consoleErrors": []
+}

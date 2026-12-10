@@ -1,0 +1,16 @@
+{
+  "document": "Proyecto_de_Grado_Reyes_Paredes_Anexos_Integrados.docx",
+  "sha256": "d0f2a843c23c313f6f540bdfc45414eaa4fde7a9e0f93a411ecfc534fc1c2ce7",
+  "pages": 192,
+  "index_references_verified": 231,
+  "index_mismatches": 0,
+  "real_screenshots_embedded": 4,
+  "external_zip_reference": false,
+  "software_tests_rerun": false,
+  "screenshots": {
+    "historial-real.jpg": "e07afade8773bad418cb451271e68c97ed93e3ff4fa386f20b74b378a607e053",
+    "cambios-real.jpg": "66da4abd732fda084cfe8b6691f8c28529f4f4a9218686fa1fd1efa16b46a905",
+    "backlog-real.jpg": "5495da5ca02f9a941739c93bcdcbe4279ac3f0c89cf0c380c8bfabeb821eb03f",
+    "especificaciones-real.jpg": "3d53336d2308d1928fd4224b4f509fda311c0753d64aa86a0db0c0114261e90c"
+  }
+}

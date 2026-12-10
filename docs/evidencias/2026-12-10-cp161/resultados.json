@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "width": 1366,
+      "brandBlue": true,
+      "transparentSVG": true,
+      "searchRecovery": true,
+      "filters": true,
+      "tour": true,
+      "guideTabs": true,
+      "reducedMotion": true,
+      "loginEmpty": true,
+      "demoOptional": true,
+      "passwordVisible": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "brandBlue": true,
+      "transparentSVG": true,
+      "searchRecovery": true,
+      "filters": true,
+      "tour": true,
+      "guideTabs": true,
+      "reducedMotion": true,
+      "loginEmpty": true,
+      "demoOptional": true,
+      "passwordVisible": true,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

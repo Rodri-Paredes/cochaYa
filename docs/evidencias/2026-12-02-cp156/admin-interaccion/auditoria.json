@@ -1,0 +1,175 @@
+{
+  "at": "2026-12-03T03:07:40.948Z",
+  "environment": "Firefox real, web/API/Mongo de demostración locales, navegación de solo lectura",
+  "results": [
+    {
+      "width": 390,
+      "group": "admin",
+      "route": "/admin",
+      "url": "/admin",
+      "title": "cochaYa! · Reportes ciudadanos de Cochabamba",
+      "h1": "Panel administrativo",
+      "text": "cochaYa!\nAdministración\ncochaYa!\nAdministración\nMantenimiento urbano\nAdministración\nUsuarios\nCategorías\nCuadrillas\nIndicadores\nAvisos\nMi perfil\nCochabamba\nÁrea urbana de cobertura\n",
+      "viewport": 390,
+      "scrollWidth": 378,
+      "bodyWidth": 378,
+      "leftOverflow": [
+        "a.app-brand active",
+        "span.app-brand-mark",
+        "path.[object SVGAnimatedString]",
+        "circle.[object SVGAnimatedString]",
+        "div.app-workspace"
+      ],
+      "buttons": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "group": "admin",
+      "route": "/catalogs/users",
+      "url": "/catalogs/users",
+      "title": "cochaYa! · Reportes ciudadanos de Cochabamba",
+      "h1": "Usuarios y roles",
+      "text": "cochaYa!\nAdministración\ncochaYa!\nAdministración\nMantenimiento urbano\nAdministración\nUsuarios\nCategorías\nCuadrillas\nIndicadores\nAvisos\nMi perfil\nCochabamba\nÁrea urbana de cobertura\n",
+      "viewport": 390,
+      "scrollWidth": 378,
+      "bodyWidth": 378,
+      "leftOverflow": [
+        "a.app-brand",
+        "span.app-brand-mark",
+        "path.[object SVGAnimatedString]",
+        "circle.[object SVGAnimatedString]",
+        "div.app-workspace"
+      ],
+      "buttons": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "group": "admin",
+      "route": "/catalogs/categories",
+      "url": "/catalogs/categories",
+      "title": "cochaYa! · Reportes ciudadanos de Cochabamba",
+      "h1": "Categorías de incidencias",
+      "text": "cochaYa!\nAdministración\ncochaYa!\nAdministración\nMantenimiento urbano\nAdministración\nUsuarios\nCategorías\nCuadrillas\nIndicadores\nAvisos\nMi perfil\nCochabamba\nÁrea urbana de cobertura\n",
+      "viewport": 390,
+      "scrollWidth": 378,
+      "bodyWidth": 378,
+      "leftOverflow": [
+        "a.app-brand",
+        "span.app-brand-mark",
+        "path.[object SVGAnimatedString]",
+        "circle.[object SVGAnimatedString]",
+        "div.app-workspace"
+      ],
+      "buttons": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "group": "admin",
+      "route": "/catalogs/teams",
+      "url": "/catalogs/teams",
+      "title": "cochaYa! · Reportes ciudadanos de Cochabamba",
+      "h1": "Cuadrillas de mantenimiento",
+      "text": "cochaYa!\nAdministración\ncochaYa!\nAdministración\nMantenimiento urbano\nAdministración\nUsuarios\nCategorías\nCuadrillas\nIndicadores\nAvisos\nMi perfil\nCochabamba\nÁrea urbana de cobertura\n",
+      "viewport": 390,
+      "scrollWidth": 378,
+      "bodyWidth": 378,
+      "leftOverflow": [
+        "a.app-brand",
+        "span.app-brand-mark",
+        "path.[object SVGAnimatedString]",
+        "circle.[object SVGAnimatedString]",
+        "div.app-workspace"
+      ],
+      "buttons": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "group": "admin",
+      "route": "/analytics",
+      "url": "/analytics",
+      "title": "cochaYa! · Reportes ciudadanos de Cochabamba",
+      "h1": "Indicadores de mantenimiento",
+      "text": "cochaYa!\nAdministración\ncochaYa!\nAdministración\nMantenimiento urbano\nAdministración\nUsuarios\nCategorías\nCuadrillas\nIndicadores\nAvisos\nMi perfil\nCochabamba\nÁrea urbana de cobertura\n",
+      "viewport": 390,
+      "scrollWidth": 378,
+      "bodyWidth": 378,
+      "leftOverflow": [
+        "a.app-brand",
+        "span.app-brand-mark",
+        "path.[object SVGAnimatedString]",
+        "circle.[object SVGAnimatedString]",
+        "div.app-workspace"
+      ],
+      "buttons": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "group": "admin",
+      "route": "/activity-report",
+      "url": "/activity-report",
+      "title": "cochaYa! · Reportes ciudadanos de Cochabamba",
+      "h1": "Informe de actividad técnica",
+      "text": "cochaYa!\nAdministración\ncochaYa!\nAdministración\nMantenimiento urbano\nAdministración\nUsuarios\nCategorías\nCuadrillas\nIndicadores\nAvisos\nMi perfil\nCochabamba\nÁrea urbana de cobertura\n",
+      "viewport": 390,
+      "scrollWidth": 378,
+      "bodyWidth": 378,
+      "leftOverflow": [
+        "a.app-brand",
+        "span.app-brand-mark",
+        "path.[object SVGAnimatedString]",
+        "circle.[object SVGAnimatedString]",
+        "div.app-workspace"
+      ],
+      "buttons": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "group": "admin",
+      "route": "/notifications",
+      "url": "/notifications",
+      "title": "cochaYa! · Reportes ciudadanos de Cochabamba",
+      "h1": "Avisos",
+      "text": "cochaYa!\nAdministración\ncochaYa!\nAdministración\nMantenimiento urbano\nAdministración\nUsuarios\nCategorías\nCuadrillas\nIndicadores\nAvisos\nMi perfil\nCochabamba\nÁrea urbana de cobertura\n",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "bodyWidth": 390,
+      "leftOverflow": [
+        "a.app-brand",
+        "span.app-brand-mark",
+        "path.[object SVGAnimatedString]",
+        "circle.[object SVGAnimatedString]",
+        "div.app-workspace"
+      ],
+      "buttons": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "group": "admin",
+      "route": "/profile",
+      "url": "/profile",
+      "title": "cochaYa! · Reportes ciudadanos de Cochabamba",
+      "h1": "Mi perfil",
+      "text": "cochaYa!\nAdministración\ncochaYa!\nAdministración\nMantenimiento urbano\nAdministración\nUsuarios\nCategorías\nCuadrillas\nIndicadores\nAvisos\nMi perfil\nCochabamba\nÁrea urbana de cobertura\n",
+      "viewport": 390,
+      "scrollWidth": 378,
+      "bodyWidth": 378,
+      "leftOverflow": [
+        "a.app-brand",
+        "span.app-brand-mark",
+        "path.[object SVGAnimatedString]",
+        "circle.[object SVGAnimatedString]",
+        "div.app-workspace"
+      ],
+      "buttons": [],
+      "errors": []
+    }
+  ],
+  "consoleErrors": []
+}

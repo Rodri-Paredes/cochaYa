@@ -9,20 +9,29 @@
     "seed": "node config/seed-runner.js",
     "test:integration": "node test/integration.test.js",
     "test:persistence": "node test/persistence.test.js",
-    "test:unit": "node --test test/filters.test.js",
+    "test:persistence:isolated": "node test/persistence-isolated.test.js",
+    "test:unit": "node --test test/filters.test.js test/imageModeration.test.js test/notifications-receipt.test.js test/backup-validation.test.js test/backup-scheduler.test.js test/backup-status.test.js test/backup-write-gate.test.js test/notice-pagination.test.js",
     "test:storage": "node test/storage.test.js",
     "test:closure": "node test/closure.test.js",
     "test:performance": "node test/performance.test.js",
     "test:recovery": "node test/recovery.test.js"
   },
   "dependencies": {
+    "@tensorflow/tfjs-node": "^4.22.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "mongodb-memory-server": "^11.2.0",
-    "mongoose": "^8.4.0"
+    "mongoose": "^8.4.0",
+    "nsfwjs": "^4.3.0",
+    "sharp": "^0.35.5"
+  },
+  "overrides": {
+    "adm-zip": "^0.6.1",
+    "argparse": "^3.0.2",
+    "tar": "^7.5.19"
   },
   "engines": {
     "node": ">=20.19"

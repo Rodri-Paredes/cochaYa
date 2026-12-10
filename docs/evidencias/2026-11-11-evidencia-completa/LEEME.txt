@@ -1,0 +1,24 @@
+EVIDENCIA TÉCNICA ADICIONAL — 11 DE NOVIEMBRE DE 2026
+
+Desde la raíz del repositorio, con dependencias del backend y cliente instaladas, MongoMemoryServer, Google Chrome y Playwright disponibles, ejecutar:
+
+    node docs/capture-tutor-respuestas-2026-11-11.cjs
+
+El script usa una instancia temporal aislada de MongoDB y Express en 127.0.0.1:5199, con datos sintéticos. Se simula la moderación de la imagen sintética; esta prueba no mide la precisión del clasificador. En otro equipo debe ajustarse la ruta de Chrome y del módulo Playwright indicadas en el script.
+
+El archivo api-evidencia.json conserva solicitudes y respuestas de los casos probados, con sus campos y referencias de imagen. Se omiten credenciales y la carga sintética sobredimensionada se sustituye por un texto con su longitud; los registros de inicio de sesión, que contienen credenciales y tokens, no se incluyen. Las capturas api-*.png muestran campos seleccionados. El archivo ejecucion.log contiene la salida real del proceso.
+
+mongo-documentos.ejson contiene el documento completo de incidencia, el documento de metadatos del archivo GridFS y los documentos de avisos, consultados directamente en MongoDB antes de destruir la instancia temporal. Los identificadores, usuarios y archivos son sintéticos y pertenecen a esta ejecución. El ensayo conserva la cohorte de 5 casos: 2 baches, 1 luminaria y 2 áreas verdes, con 2 cierres y media de cierre de 1,5 días.
+
+El archivo ../2026-11-11-gestion/git-hitos-original.txt contiene salida de Git existente en el repositorio. La vista seguimiento-git.png reproduce esa salida como captura; muestra cambios fechados, pero no acredita reuniones o sprints formales. El tablero retrospectivo anterior está identificado como reconstrucción.
+
+PARA REPETIR EN OTRO EQUIPO CON ESTE ANEXO
+
+El anexo incluye el código necesario de backend y web sin dependencias instaladas ni archivos .env. Extraiga todo en una carpeta privada y ejecute desde ella:
+
+    npm ci --prefix backend
+    npm ci --prefix project
+    npm install --no-save --prefix backend playwright
+    node docs/capture-tutor-respuestas-portable.cjs
+
+Se necesita Node.js compatible, acceso al binario de MongoMemoryServer y Google Chrome. Por defecto se busca Chrome en /usr/bin/google-chrome; utilice CHROME_BIN con la ruta de su navegador si es distinta. Si Playwright se instala en otra ubicación, utilice PLAYWRIGHT_MODULE con la ruta del módulo. La variante portable guarda una nueva repetición en docs/evidencias/repeticion-portable y no modifica las evidencias archivadas.

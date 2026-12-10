@@ -1,0 +1,21 @@
+{
+  "results": [
+    {
+      "width": 1366,
+      "overflow": false,
+      "menu": true,
+      "reducedMotion": true,
+      "categories": 6,
+      "markers": 4
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "menu": true,
+      "reducedMotion": true,
+      "categories": 6,
+      "markers": 4
+    }
+  ],
+  "errors": []
+}

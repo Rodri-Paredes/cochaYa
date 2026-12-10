@@ -21,11 +21,45 @@ jobs:
           npm ci --prefix backend
           npm ci --prefix project
           npm ci --prefix mobile
+      - name: Verificar contratos del lanzador local
+        run: node docs/test-start-local-contract.cjs
+      - name: Verificar ciclo aislado del lanzador local
+        run: node docs/test-start-local-lifecycle.cjs
       - name: Pruebas de API
         run: |
           npm run test:unit --prefix backend
           npm run test:integration --prefix backend
+          npm run test:closure --prefix backend
+          npm run test:storage --prefix backend
+          npm run test:recovery --prefix backend
+          npm run test:persistence:isolated --prefix backend
       - name: Compilar web
-        run: npm run build --prefix project
+        run: |
+          npm run test:notice-pagination --prefix project
+          npm run test:notice-feed --prefix project
+          npm run test:notice-opening --prefix project
+          npm run test:request-failure --prefix project
+          npm run test:nearby-results --prefix project
+          npm run lint --prefix project
+          npm run build --prefix project
       - name: Comprobar tipos móviles
-        run: npm run typecheck --prefix mobile
+        run: |
+          npm run test:session --prefix mobile
+          npm run test:session-lifecycle --prefix mobile
+          npm run test:request-failure --prefix mobile
+          npm run test:image-pipeline --prefix mobile
+          node --test mobile/test/photo-picker-gate.test.cjs
+          node --test mobile/test/photo-picker-options.test.cjs
+          npm run test:notification-open --prefix mobile
+          npm run test:notice-feed --prefix mobile
+          npm run test:notice-polling --prefix mobile
+          npm run test:push-permission --prefix mobile
+          npm run test:admin-change-set --prefix mobile
+          npm run test:admin-period --prefix mobile
+          npm run test:nearby-search --prefix mobile
+          npm run test:nearby-render --prefix mobile
+          npm run test:report-submission --prefix mobile
+          npm run test:submission-status --prefix mobile
+          npm run typecheck --prefix mobile
+      - name: Exportar Expo para iOS y Android
+        run: npm run build --prefix mobile

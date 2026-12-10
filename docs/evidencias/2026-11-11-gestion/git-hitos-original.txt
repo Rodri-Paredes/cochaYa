@@ -1,0 +1,7 @@
+$ git show -s --date=short '--format=%ad  %h  %s' dabe400 620ad6c 94bb111 a969d8d 31c4736 ac7aad3
+2026-10-09  dabe400  Exigir título y descripción de al menos diez caracteres
+2026-10-16  620ad6c  feat: strengthen cochaYa core flows and CI
+2026-10-16  94bb111  fix(report): recover uncertain submissions safely
+2026-10-16  a969d8d  fix(moderation): inspect localized image regions
+2026-10-17  31c4736  test: audit protected API route matrix
+2026-10-17  ac7aad3  test: verify concurrent report idempotency (CP-120)
