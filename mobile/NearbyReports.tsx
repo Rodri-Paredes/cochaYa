@@ -32,7 +32,7 @@ export default function NearbyReports({items, ownIds}: {items: NearbyItem[]; own
 
   const image = detail?.images?.[0] || detail?.image;
   return <View style={styles.section}>
-    <View style={styles.intro}><MapPin size={19} color={C.blue}/><View style={styles.introText}>
+    <View style={styles.intro}><MapPin size={19} color={C.action}/><View style={styles.introText}>
       <Text style={styles.heading}>Reportes cerca de este punto</Text>
       <Text style={styles.caption}>A menos de 30 m, en esta categoría. Revisa si alguno describe lo mismo.</Text>
     </View></View>
@@ -49,10 +49,10 @@ export default function NearbyReports({items, ownIds}: {items: NearbyItem[]; own
             </View>
             <Text style={styles.link}>{expanded ? 'Ocultar información' : 'Ver más información'}</Text>
           </View>
-          {expanded ? <ChevronUp size={19} color={C.blue}/> : <ChevronDown size={19} color={C.blue}/>}
+          {expanded ? <ChevronUp size={19} color={C.action}/> : <ChevronDown size={19} color={C.action}/>}
         </Pressable>
         {expanded && <View style={styles.details}>
-          {!isOwn ? <Text style={styles.body}>Por privacidad, la descripción y las fotos solo están disponibles para la cuenta que registró este reporte.</Text> : loading ? <View style={styles.loading}><ActivityIndicator size="small" color={C.blue}/><Text style={styles.body}>Cargando información…</Text></View> : error ? <><Text accessibilityRole="alert" style={styles.body}>{error}</Text><Pressable accessibilityRole="button" onPress={() => setAttempt(value => value + 1)}><Text style={styles.link}>Volver a intentar</Text></Pressable></> : detail ? <>
+          {!isOwn ? <Text style={styles.body}>Por privacidad, la descripción y las fotos solo están disponibles para la cuenta que registró este reporte.</Text> : loading ? <View style={styles.loading}><ActivityIndicator size="small" color={C.action}/><Text style={styles.body}>Cargando información…</Text></View> : error ? <><Text accessibilityRole="alert" style={styles.body}>{error}</Text><Pressable accessibilityRole="button" onPress={() => setAttempt(value => value + 1)}><Text style={styles.link}>Volver a intentar</Text></Pressable></> : detail ? <>
             <Text style={styles.detailLabel}>Descripción</Text><Text style={styles.body}>{detail.description || 'Sin descripción disponible.'}</Text>
             <Text style={styles.detailLabel}>Fotografía</Text>{image && !imageError ? <Image source={{uri: image}} style={styles.photo} resizeMode="cover" accessibilityLabel="Fotografía del reporte" onError={() => setImageError(true)}/> : <View style={styles.noPhoto}><ImageOff size={18} color={C.muted}/><Text style={styles.body}>Fotografía no disponible.</Text></View>}
           </> : null}
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   heading: {fontSize: 15, fontWeight: '800', color: C.ink}, caption: {fontSize: 12, lineHeight: 18, color: C.muted},
   card: {borderWidth: 1, borderColor: '#DDE6F2', borderRadius: 15, backgroundColor: '#F8FAFE', overflow: 'hidden'},
   cardButton: {flexDirection: 'row', alignItems: 'center', padding: 14, gap: 12, minHeight: 64}, cardBody: {flex: 1, gap: 8},
-  title: {fontSize: 14, lineHeight: 20, fontWeight: '800', color: C.ink}, metadata: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8}, date: {fontSize: 12, color: C.muted}, link: {fontSize: 12, fontWeight: '700', color: C.blue},
+  title: {fontSize: 14, lineHeight: 20, fontWeight: '800', color: C.ink}, metadata: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8}, date: {fontSize: 12, color: C.muted}, link: {fontSize: 12, fontWeight: '700', color: C.action},
   details: {borderTopWidth: 1, borderTopColor: C.line, padding: 14, gap: 8, backgroundColor: C.white}, detailLabel: {fontSize: 12, fontWeight: '800', color: C.ink}, body: {fontSize: 13, lineHeight: 19, color: C.muted},
   loading: {flexDirection: 'row', alignItems: 'center', gap: 8}, photo: {width: '100%', height: 190, borderRadius: 10, backgroundColor: C.pale}, noPhoto: {flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8}, footnote: {fontSize: 12, lineHeight: 18, color: C.muted},
 });

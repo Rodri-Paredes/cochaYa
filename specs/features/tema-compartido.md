@@ -72,3 +72,8 @@ CP-55: build web y lint completos aprobados (cero errores, diez advertencias). I
 El login escucha cambios de foco, `VisualViewport.resize/scroll`, ventana y orientación. En móvil el input mantiene tamaño de 16 px para evitar zoom automático de Safari; el campo enfocado se desplaza al área visible, el formulario admite scroll hasta el botón y el texto secundario se contrae con transición respetando `prefers-reduced-motion`. Al cerrar teclado, se restaura su altura con CSS `dvh`/`100vh`, safe areas y retorno animado del contenido. La URL de API por defecto se comparte con el origen web y Vite hace el proxy LAN.
 
 Firefox con viewport reducido como teclado simuló 390×844 y 360×740; probó ambos campos, visibilidad del botón y recuperación: **14/14**, sin errores JavaScript. El helper pasó 3/3; typecheck, ESLint dirigido y build web aprobaron. No es prueba de Safari o Chrome físicos. Ver [CP-123](../../docs/TEST-MATRIX.md) y [evidencia](../../docs/evidencias/2026-10-17/auth/login-viewport.json).
+
+
+## CP-159 — Azul tinta para acciones (10/12/2026)
+
+La nueva preferencia del usuario reemplaza la paleta anterior para controles: principal azul tinta `#315f86`, hover `#254b6b`, superficies claras y controles secundarios neutros. Tokens compartidos y controles personalizados deben coincidir en web y Expo. Esta decisión no reasigna los colores de categorías ni los estados del mapa. Ver `catalogos-administracion.md` para criterios y evidencia.

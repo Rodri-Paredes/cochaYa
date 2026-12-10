@@ -1,0 +1,59 @@
+
+> vite-react-typescript-starter@0.0.0 build
+> tsc -b && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 2141 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                          0.96 kB │ gzip:   0.49 kB
+dist/assets/fira-sans-latin-400-normal-a0AnQzuD.woff2   23.87 kB
+dist/assets/fira-sans-latin-500-normal-Bvbxc8ch.woff2   24.06 kB
+dist/assets/fira-sans-latin-600-normal-CXKlxLG9.woff2   24.84 kB
+dist/assets/IncidentMapVisuals-D76QjKee.css              3.22 kB │ gzip:   1.05 kB
+dist/assets/ManagementAnalytics-COnReRx_.css             6.02 kB │ gzip:   1.49 kB
+dist/assets/CitizenDashboard-C_8vj25o.css                9.30 kB │ gzip:   2.34 kB
+dist/assets/CatalogsPage-KJ73evW2.css                   13.73 kB │ gzip:   3.32 kB
+dist/assets/PublicExplorerPage-BZhnNVO1.css             14.78 kB │ gzip:   3.58 kB
+dist/assets/LandingPage-BXkOtMhX.css                    20.42 kB │ gzip:   4.61 kB
+dist/assets/index-B3DlyZvo.css                         147.62 kB │ gzip:  31.04 kB
+dist/assets/incidentPresentation-CBBo2S38.js             0.27 kB │ gzip:   0.23 kB
+dist/assets/plus-DmmLhTL2.js                             0.32 kB │ gzip:   0.26 kB
+dist/assets/arrow-right-BZUdvLeK.js                      0.33 kB │ gzip:   0.27 kB
+dist/assets/arrow-up-right-C5GED-rd.js                   0.33 kB │ gzip:   0.26 kB
+dist/assets/search-Z9sqnb_0.js                           0.34 kB │ gzip:   0.27 kB
+dist/assets/clock-3-BAyW7GVO.js                          0.35 kB │ gzip:   0.27 kB
+dist/assets/users-round-C7uogL6U.js                      0.42 kB │ gzip:   0.32 kB
+dist/assets/lock-keyhole-DeGqcqbR.js                     0.42 kB │ gzip:   0.32 kB
+dist/assets/lightbulb-Dvk8jQ8k.js                        0.46 kB │ gzip:   0.33 kB
+dist/assets/clipboard-check-Ctlr_zPP.js                  0.47 kB │ gzip:   0.33 kB
+dist/assets/refresh-cw-BK9u48wX.js                       0.49 kB │ gzip:   0.33 kB
+dist/assets/file-text-B24c9SBZ.js                        0.50 kB │ gzip:   0.32 kB
+dist/assets/trash-2-DW18eJIL.js                          0.53 kB │ gzip:   0.34 kB
+dist/assets/Popup-G6kbdPCz.js                            0.59 kB │ gzip:   0.35 kB
+dist/assets/eye-off-DUy8vbSQ.js                          0.60 kB │ gzip:   0.38 kB
+dist/assets/history-C6-aUbnL.js                          0.70 kB │ gzip:   0.36 kB
+dist/assets/usePublicIncidents-CL110WDK.js               1.85 kB │ gzip:   0.97 kB
+dist/assets/IncidentMapDialog-CinzoMvy.js                2.52 kB │ gzip:   1.26 kB
+dist/assets/ProfilePage-B-D22ofw.js                      3.18 kB │ gzip:   1.47 kB
+dist/assets/RegisterPage-nvagxSUL.js                     4.70 kB │ gzip:   1.80 kB
+dist/assets/CitizenDashboard-jccMbcok.js                 5.22 kB │ gzip:   1.83 kB
+dist/assets/IncidentMapVisuals-O36dJ7l6.js               6.00 kB │ gzip:   2.75 kB
+dist/assets/TechnicianActivityReport-BxRDzVeQ.js         6.07 kB │ gzip:   2.32 kB
+dist/assets/NotificationsPage-BMEtv_BN.js                6.93 kB │ gzip:   2.79 kB
+dist/assets/LoginPage-Clb0qVe6.js                        7.42 kB │ gzip:   2.87 kB
+dist/assets/PublicExplorerPage-Bk_CrKWk.js               9.58 kB │ gzip:   3.37 kB
+dist/assets/ManagementAnalytics-KznVPGsw.js              9.80 kB │ gzip:   3.85 kB
+dist/assets/MyReportsPage-DjI1AmZn.js                   12.07 kB │ gzip:   4.03 kB
+dist/assets/LandingPage-bEwAE6ZA.js                     12.90 kB │ gzip:   4.33 kB
+dist/assets/TechnicianPanel-CnhsfxYe.js                 15.79 kB │ gzip:   5.58 kB
+dist/assets/CatalogsPage-Bgs0A5Ta.js                    21.96 kB │ gzip:   7.17 kB
+dist/assets/AdminDashboard-BlfEwx8B.js                  24.56 kB │ gzip:   7.90 kB
+dist/assets/index-Dp6XGRA2.js                          600.27 kB │ gzip: 191.02 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 15.85s

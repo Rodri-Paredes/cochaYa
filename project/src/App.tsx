@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import CategoryVisualCatalog from './components/common/CategoryVisualCatalog';
 import ScreenBoundary from './components/common/ScreenBoundary';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { getSession } from './lib/api';
@@ -64,7 +65,7 @@ import { LanguageProvider } from './context/LanguageContext';
 
 function App() {
   return (
-    <LanguageProvider>
+    <LanguageProvider><CategoryVisualCatalog/>
       <Router>
         <ScreenBoundary>
           <Suspense fallback={<div role="status" aria-live="polite" className="min-h-screen flex items-center justify-center bg-slate-50 p-6 text-slate-600">Cargando cochaYa!…</div>}>

@@ -1,0 +1,108 @@
+{
+  "fixture": true,
+  "results": [
+    {
+      "width": 1366,
+      "pagination": true,
+      "search": true,
+      "errorPreservesDraft": true,
+      "focusReturns": true,
+      "password": true,
+      "memberSearch": true,
+      "inactiveBlocked": true,
+      "leaderRemoved": true,
+      "oneSubmission": true,
+      "version": true,
+      "categoryCode": true,
+      "deleteCancel": true
+    },
+    {
+      "width": 390,
+      "pagination": true,
+      "search": true,
+      "errorPreservesDraft": true,
+      "focusReturns": true,
+      "password": true,
+      "memberSearch": true,
+      "inactiveBlocked": true,
+      "leaderRemoved": true,
+      "oneSubmission": true,
+      "version": true,
+      "categoryCode": true,
+      "deleteCancel": true
+    }
+  ],
+  "errors": [],
+  "writes": [
+    {
+      "path": "/api/catalogs/users/000000000000000000000004",
+      "method": "PUT",
+      "payload": {
+        "name": "Nombre conservado",
+        "email": "persona3@ejemplo.test",
+        "role": "technician",
+        "version": 2
+      }
+    },
+    {
+      "path": "/api/catalogs/teams",
+      "method": "POST",
+      "payload": {
+        "name": "Cuadrilla de prueba 1366",
+        "members": [
+          "000000000000000000000003",
+          "000000000000000000000002"
+        ],
+        "leader": "000000000000000000000003"
+      }
+    },
+    {
+      "path": "/api/catalogs/teams/team1",
+      "method": "PUT",
+      "payload": {
+        "name": "Equipo centro",
+        "members": [
+          "000000000000000000000002",
+          "000000000000000000000003"
+        ],
+        "leader": "000000000000000000000002",
+        "version": 4
+      }
+    },
+    {
+      "path": "/api/catalogs/users/000000000000000000000004",
+      "method": "PUT",
+      "payload": {
+        "name": "Nombre conservado",
+        "email": "persona3@ejemplo.test",
+        "role": "technician",
+        "version": 2
+      }
+    },
+    {
+      "path": "/api/catalogs/teams",
+      "method": "POST",
+      "payload": {
+        "name": "Cuadrilla de prueba 390",
+        "members": [
+          "000000000000000000000003",
+          "000000000000000000000002"
+        ],
+        "leader": "000000000000000000000003"
+      }
+    },
+    {
+      "path": "/api/catalogs/teams/team1",
+      "method": "PUT",
+      "payload": {
+        "name": "Equipo centro",
+        "members": [
+          "000000000000000000000002",
+          "000000000000000000000003"
+        ],
+        "leader": "000000000000000000000002",
+        "version": 4
+      }
+    }
+  ]
+}

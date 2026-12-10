@@ -112,3 +112,13 @@ La portada web respondió HTTP 200 tanto por loopback como por la IP LAN actual 
 La portada web prioriza el mapa público y presenta el acceso a reportes con texto operativo. El aviso académico queda en una franja compacta, las categorías forman un índice y los pasos una secuencia breve; se retira el bloque promocional repetido y el contador del mapa que podía mostrar cero durante la carga. Se conservan navegación, rutas, contenido funcional, atribución y datos sintéticos.
 
 Typecheck, ESLint dirigido y build de producción aprobaron. Tras iniciar el entorno local, `/` y `/mapa` respondieron HTTP 200 y el API público devolvió cuatro puntos sintéticos. La revisión visual en navegador a 1366×900 y 390×844 queda pendiente.
+
+
+## CP-160 — Portada editorial y movimiento discreto (10/12/2026)
+
+La solicitud actual sustituye la composición anterior: azul tinta `#315f86`, mapa real de demostración protagonista, titular breve, categorías del catálogo visual y pasos claros. No incluir fotos de ciudad inventadas, cifras promocionales ni atención municipal afirmada.
+
+- Animación inicial breve, aparición de secciones al desplazarse y hover discretos; con movimiento reducido no hay traslaciones ni entrada que oculte contenido. El contenido sigue disponible sin IntersectionObserver.
+- Navegación pública adaptable con menú móvil accesible, acceso, registro y enlaces reales; mapa y acciones conservan los destinos por rol. Portada sin acceso debe seguir siendo útil.
+- Mantener carga, error y reintento del mapa, avisos académicos, privacidad, atribución y cobertura. Categorías dinámicas con iconos guardados.
+- Inspeccionar portada completa, navegación, mapa y selección de categorías a 1366 y 390 px, con y sin movimiento reducido. Compilar y comprobar cero desbordes o errores de JavaScript.

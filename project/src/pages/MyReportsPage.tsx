@@ -7,18 +7,9 @@ import { Input } from '../components/ui/input';
 import { api } from '../lib/api';
 import { formatIncidentDate, incidentStatusLabels, type RealIncident } from '../lib/incidentPresentation';
 import IncidentMapDialog from '../components/common/IncidentMapDialog';
-
-const categoryLabels: Record<string, string> = {
-  potholes: 'Baches',
-  street_lights: 'Alumbrado público',
-  green_areas: 'Áreas verdes',
-  garbage: 'Basura',
-  water: 'Agua',
-  infrastructure: 'Infraestructura',
-};
+import {CategoryBadge, IncidentProgress} from '../components/common/IncidentMapVisuals';
 
 const statusLabel = (status: string) => incidentStatusLabels[status] || status;
-const categoryLabel = (category: string) => categoryLabels[category] || category.replace(/_/g, ' ');
 const statusDescription: Record<string, string> = {
   pending: 'Recibimos tu reporte. Podrás seguir aquí los cambios de atención.',
   in_progress: 'El equipo técnico está atendiendo esta incidencia.',
@@ -224,7 +215,7 @@ export default function MyReportsPage() {
                     </span>
                     <strong>{incident.title}</strong>
                     <span className="reports-item-meta">
-                      <span>{categoryLabel(incident.category)}</span>
+                      <CategoryBadge category={incident.category} name={categories.find(c=>c.code===incident.category)?.name}/>
                       <span aria-hidden="true">·</span>
                       <time dateTime={incident.createdAt}>{formatIncidentDate(incident.createdAt)}</time>
                     </span>
@@ -253,13 +244,14 @@ export default function MyReportsPage() {
             ) : selected ? (
               <article className="reports-detail">
                 <header className="reports-detail-header">
-                  <p className="reports-detail-category">{categoryLabel(selected.category)}<span aria-hidden="true"> · </span>Registrado el {formatIncidentDate(selected.createdAt)}</p>
+                  <p className="reports-detail-category"><CategoryBadge category={selected.category} name={categories.find(c=>c.code===selected.category)?.name}/><span aria-hidden="true"> · </span>Registrado el {formatIncidentDate(selected.createdAt)}</p>
                   <h2>{selected.title}</h2>
                   <div className="reports-current-state">
                     <span className={`reports-status-pill ${selected.status}`}><span aria-hidden="true" />{statusLabel(selected.status)}</span>
                     <p>{statusDescription[selected.status] || 'Consulta el historial para conocer los cambios del reporte.'}</p>
                     {latestChange && <time dateTime={latestChange.changedAt}>Última actualización: {formatIncidentDate(latestChange.changedAt)}</time>}
                   </div>
+                  <IncidentProgress status={selected.status}/>
                   <p className="reports-description">{selected.description || 'Este reporte no tiene una descripción adicional.'}</p>
                 </header>
 

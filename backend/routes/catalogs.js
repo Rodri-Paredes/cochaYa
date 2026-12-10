@@ -16,15 +16,17 @@ const assertTechnicianCanBeDeactivated = async id => {
  ]);
  if(activeTeam||openIncident)throw Object.assign(new Error('Retira al técnico de las cuadrillas activas y reasigna sus incidencias abiertas antes de desactivarlo'),{status:409});
 };
+const {visualFields,publicVisual}=require('../lib/categoryVisuals.cjs');
+router.get('/visuals',wrap(async(req,res)=>{const categories=await Category.find().select('code name icon color active -_id').sort({name:1}).lean();res.json(categories.map(publicVisual));}));
 router.use(protect);
 router.get('/categories',wrap(async(req,res)=>res.json(await Category.find().sort({name:1}))));
 router.use(authorize('admin'));
 router.get('/teams',wrap(async(req,res)=>res.json(await Team.find().populate('members leader','name email role active').sort({name:1}))));
 router.post('/categories',wrap(async(req,res)=>{
  const code=text(req.body.code,2,40,'Código'); if(!/^[a-z][a-z0-9_]{1,39}$/.test(code))throw invalid('Código: usa minúsculas, números o guion bajo, comenzando con letra');
- res.status(201).json(await Category.create({code,name:text(req.body.name,2,80,'Nombre'),updatedBy:req.user._id}));
+ res.status(201).json(await Category.create({code,name:text(req.body.name,2,80,'Nombre'),...visualFields(req.body),updatedBy:req.user._id}));
 }));
-router.put('/categories/:id',wrap(async(req,res)=>{const doc=await find(Category,req.params.id);editable(doc,req.body);if(req.body.code!==undefined&&req.body.code!==doc.code)throw invalid('El código se conserva para mantener los reportes históricos');if(req.body.name!==undefined)doc.name=text(req.body.name,2,80,'Nombre');if(req.body.active!==undefined)doc.active=activeField(req.body.active);doc.updatedBy=req.user._id;await doc.save();res.json(doc);}));
+router.put('/categories/:id',wrap(async(req,res)=>{const doc=await find(Category,req.params.id);editable(doc,req.body);if(req.body.code!==undefined&&req.body.code!==doc.code)throw invalid('El código se conserva para mantener los reportes históricos');if(req.body.name!==undefined)doc.name=text(req.body.name,2,80,'Nombre');Object.assign(doc,visualFields(req.body));if(req.body.active!==undefined)doc.active=activeField(req.body.active);doc.updatedBy=req.user._id;await doc.save();res.json(doc);}));
 router.delete('/categories/:id',wrap(async(req,res)=>{const doc=await find(Category,req.params.id);if(await Incident.exists({category:doc.code}))throw Object.assign(new Error('Esta categoría tiene reportes; desactívala para conservar el historial'),{status:409});await doc.deleteOne();res.json({deleted:true,code:doc.code});}));
 router.post('/users',wrap(async(req,res)=>{
  const name=text(req.body.name,2,100,'Nombre'),email=text(req.body.email,3,254,'Correo').toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw invalid('Correo inválido');

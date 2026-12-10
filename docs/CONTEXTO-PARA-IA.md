@@ -1,5 +1,37 @@
 # Contexto portable para continuar cochaYa!
 
+## Iconos de categoría y portada — CP-160 (10/12/2026)
+
+Solicitud actual completada: elegir/validar la imagen de categoría y mejorar la landing con animaciones profesionales. La solución es una biblioteca de 12 iconos y 10 colores, no una carga de archivos. `Category` guarda `icon`/`color`; API/modelo validan enum y defaults mantienen categorías anteriores. `backend/lib/categoryVisuals.cjs` define opciones/valores públicos. `/api/catalogs/visuals` expone solo código, nombre, icono, color y activo sin autenticar. El mapa público conserva sus siete campos. [Decisión](../specs/decisions/2026-12-10-category-visuals.md).
+
+El selector administrativo exige icono y muestra el marcador. Registro visual validado en `project/src/lib/incidentMapVisuals.ts` y copia Expo; el test exige igualdad. El cargador público `CategoryVisualCatalog` notifica cambios al hook `useCategoryVisuals`, badges y marcadores. ReportIncidentPage y el formulario Expo usan iconos guardados; `mobile/IncidentMap.tsx` regenera el HTML al cambiar la identidad. La portada obtiene categorías activas del catálogo y mantiene mapa/ejemplos, aviso académico y destinos por rol.
+
+Landing nueva: «Tu barrio, en el mapa», mapa real protagonista, pasos, categorías, proceso y preguntas; animación inicial/aparición discreta y `prefers-reduced-motion` sin contenido oculto. Menú móvil con Escape y foco. Se mantiene **azul tinta** para acciones; el acceso de la captura se alineó a esa identidad.
+
+Verificado: API 161/161 en MongoDB temporal, contrato público 3/3, biblioteca/paleta web/Expo/API y notificación de cambios, Typecheck web/Expo, lint dirigido sin incidencias, build web y Hermes iOS. Chrome real: portada en 1366/390 y movimiento reducido; prueba de categoría con API interceptada: icono obligatorio, vista previa, guardado, recarga, conflicto, mapa y formulario ciudadano. Capturas inspeccionadas; sin desborde ni error JavaScript. Evidencia en `docs/evidencias/2026-12-10-cp160/README.md`.
+
+Siguiente paso: revisión del usuario en `/` y `/catalogs/categories`; prueba física de Expo si se quiere acreditar interacción nativa. No hubo prueba física nueva. API/web locales reiniciadas para servir el nuevo endpoint en `http://localhost:5178`.
+
+## Administración y azul tinta — CP-159 (10/12/2026)
+
+El usuario pidió mejorar Usuarios, Categorías y Cuadrillas y cambiar los botones. Su preferencia final explícita es **azul bonito**, no verde. La paleta vigente de acciones es azul tinta `#315f86`, hover `#254b6b`, foco `#91abc2`, navegación `#203649`. Tokens web en `project/src/index.css`; Expo en `mobile/ui.tsx` con `C.action` y `C.actionDark`, reemplazando los nombres cromáticos anteriores. No volver a usar verde como color principal. Los colores informativos de categorías y estados del mapa se mantienen independientes.
+
+`CatalogsPage.tsx` fue reorganizado: directorio principal, búsqueda/paginación, nuevas filas de categorías y equipos, creación/edición en panel lateral accesible con pie fijo. Cuadrillas tiene pasos, selección/búsqueda de técnicos, contador, jefe entre seleccionados y resumen. Conserva contratos, versiones y restricciones del servidor; no se cambiaron backend ni permisos. Se guardan los datos ante conflicto, se evita doble envío y se devuelve foco al cerrar. La búsqueda ya no reinicia una paginación temprana al montar la pantalla. CSS propio en `styles/catalogs.css`.
+
+Verificado: Chrome real, 46 observaciones de rutas y formularios a 1366/390, sin desbordamiento ni errores; 24 comprobaciones de formularios con API completamente interceptada (sin altas persistentes). Typecheck web/Expo, build web y exportación Hermes iOS (2752 módulos, 4,3 MB) aprobados. Prueba de mapa/HTML seguro y contrato público 3/3 aprobados. ESLint dirigido sin errores, con aviso previo de Fast Refresh en Button. Evidencias y reproducción en `docs/evidencias/2026-12-10-cp159/README.md`, scripts `verify-admin-catalogs-real.mjs` y `verify-admin-catalogs-flows.mjs`.
+
+Siguiente paso: que el usuario revise el nuevo aspecto en `/catalogs/users`, `/catalogs/categories` y `/catalogs/teams`. La compilación Expo no acredita presentación/interacción en un teléfono físico; no se hizo una nueva prueba de dispositivo. La web local se reutilizó en `http://localhost:5178`.
+
+## Mapas por categoría y estado — CP-158 (10/12/2026)
+
+Solicitud actual: distinguir agua y otras categorías en los mapas, conocer el estado de atención y mejorar el diseño. Las identidades están en `project/src/lib/incidentMapVisuals.ts` y su copia de Expo `mobile/incidentMapVisuals.ts`; una prueba exige que sean iguales. Color e icono indican categoría; insignia indica estado. React comparte marcadores, leyendas, etiquetas y avance en `IncidentMapVisuals.tsx`. El mapa público conserva su contrato de siete campos. No se modificaron API, permisos ni reglas de transición.
+
+Mapas activos: portada `PublicDemoMap`, `/mapa` con `PublicExplorerPage`, ciudadano/técnico con `IncidentMapDialog`, administración con `AdminDashboard`. Las listas ciudadanas y técnicas incorporan los iconos. Los antiguos `CityMapPage`, `CityLeafletMap` y `CityInteractiveMap` no forman parte de las rutas activas y no se confundieron con el software utilizado. El encuadre inicial incluye los puntos con margen; zoom mínimo 13 en público/diálogo. El explorador mantiene la leyenda visible al seleccionar un caso y respeta movimiento reducido al acercarlo.
+
+Verificación: build y Typecheck web, ESLint dirigido, contrato público 3/3, prueba de identidades, fallback y HTML seguro; Chrome real a 1366/390, 12 observaciones sin errores ni desbordamiento. Expo: dependencias del lockfile instaladas, Typecheck aprobado y exportación Hermes iOS correcta (2752 módulos, 4,3 MB). HTML nativo verificado en Chrome con seis categorías/estados y puente de selección. Evidencias y comandos en `docs/evidencias/2026-12-10-cp158/README.md`; scripts `docs/verify-map-ux.mjs` y `docs/verify-native-map-html.mjs`. Firefox Snap no arranca en este entorno, por eso se empleó Chrome. El Node instalado carece de TypeScript stripping; `project/test/register-typescript.mjs` carga los tipos de los tests con TypeScript local.
+
+Siguiente paso: revisar el resultado con el usuario en `http://localhost:5178/mapa` y, para acreditar comportamiento nativo, abrir Expo en un teléfono y comprobar interacción, iconos y leyenda. No se ha realizado una prueba física nueva de iPhone/Android.
+
 ## Defensa privada corregida — PD-02 (07/12/2026)
 
 La versión vigente de la presentación es `docs/entrega/defensa-revision-06-12/cochaYa_Defensa_Corregida_07-12-2026.pdf` (40 diapositivas). Se corrigieron título íntegro, objetivos formales, requisitos, casos de uso, metodología Scrum/Kanban, marco teórico con logotipos, pruebas, costos y variedad visual según la devolución de la tutora. No usar la copia anterior de 39 diapositivas. La palabra rechazada no aparece en el PDF. Las capturas de producto, iPhone, GitHub Projects y solicitudes HTTP son originales; el tablero se incorporó retrospectivamente el 13/11/2026. La revisión acredita la maquetación y coherencia de la defensa, no nuevas pruebas funcionales ni aceptación del tribunal. Siguiente paso: ensayar la exposición y ajustar el tiempo si la tutora fija una duración.

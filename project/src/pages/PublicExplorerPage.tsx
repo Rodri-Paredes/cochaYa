@@ -1,34 +1,17 @@
 import {useEffect, useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {CircleMarker, MapContainer, Popup, TileLayer, useMap} from 'react-leaflet';
+import {MapContainer, Popup, TileLayer, useMap} from 'react-leaflet';
 import {AlertCircle, Check, ChevronRight, LocateFixed, MapPin, RefreshCw, Search, SlidersHorizontal} from 'lucide-react';
 import {COCHABAMBA_BOUNDS, COCHABAMBA_CENTER} from '../lib/cochabambaBounds';
 import {filterPublicIncidents, publicCategoryName, type PublicIncident} from '../lib/publicExplorer';
 import {getSession} from '../lib/api';
 import {usePublicIncidents} from '../hooks/usePublicIncidents';
+import {CategoryBadge, IncidentMapLegend, IncidentMarker, IncidentProgress, StatusBadge} from '../components/common/IncidentMapVisuals';
+import {getStatusVisual} from '../lib/incidentMapVisuals';
 import 'leaflet/dist/leaflet.css';
 import '../styles/public-explorer.css';
 
-const statusLabels: Record<string, string> = {
-  pending: 'Recibido',
-  in_progress: 'En proceso',
-  resolved: 'Finalizado por técnico',
-  closed: 'Cierre validado',
-  rejected: 'Rechazado',
-  duplicate: 'Duplicado',
-};
-
-const statusColors: Record<string, string> = {
-  pending: '#d99a20',
-  in_progress: '#2865d8',
-  resolved: '#13836e',
-  closed: '#0e766e',
-  rejected: '#b44950',
-  duplicate: '#78869a',
-};
-
-const statusClass = (status: string) => status.replace(/[^a-z_]/g, '');
-const readableStatus = (status: string) => statusLabels[status] || status.replace(/_/g, ' ');
+const readableStatus = (status: string) => getStatusVisual(status).label;
 
 function MapSelection({items, selectedId, onSelect}: {
   items: PublicIncident[];
@@ -44,29 +27,16 @@ function MapSelection({items, selectedId, onSelect}: {
   }, [map]);
 
   useEffect(() => {
-    if (selected) map.flyTo([selected.latitude, selected.longitude], Math.max(map.getZoom(), 16), {duration: 0.5});
-  }, [map, selected]);
+    if (!selected && items.length) map.fitBounds(items.map(item => [item.latitude, item.longitude] as [number, number]), {padding: [42, 42], maxZoom: 15, animate: false});
+    if (selected) map.flyTo([selected.latitude, selected.longitude], Math.max(map.getZoom(), 16), {duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.5});
+  }, [map, selected, items]);
 
   return <>
     {items.map((item) => {
       const active = item.id === selectedId;
-      return <CircleMarker
-        key={item.id}
-        center={[item.latitude, item.longitude]}
-        radius={active ? 11 : 8}
-        pathOptions={{color: '#fff', weight: active ? 4 : 2.5, fillColor: statusColors[item.status] || '#2865d8', fillOpacity: 1}}
-        eventHandlers={{click: () => onSelect(item.id)}}
-      >
-        <Popup>
-          <div className="explorer-popup">
-            <strong>{item.title}</strong>
-            <span>{publicCategoryName(item)}</span>
-            <span className={`explorer-status explorer-status-${statusClass(item.status)}`}>
-              <i />{readableStatus(item.status)}
-            </span>
-          </div>
-        </Popup>
-      </CircleMarker>;
+      return <IncidentMarker key={item.id} item={item} selected={active} onSelect={() => onSelect(item.id)}>
+        <Popup><div className="incident-popup"><CategoryBadge category={item.category} name={publicCategoryName(item)}/><strong>{item.title}</strong><IncidentProgress status={item.status}/></div></Popup>
+      </IncidentMarker>;
     })}
   </>;
 }
@@ -89,6 +59,8 @@ export default function PublicExplorerPage() {
   const categories = useMemo(() => [...new Set(items.map(publicCategoryName))].sort((a, b) => a.localeCompare(b, 'es')), [items]);
   const statuses = useMemo(() => [...new Set(items.map((item) => item.status))], [items]);
   const visibleItems = useMemo(() => filterPublicIncidents(items, {query, category, status}), [items, query, category, status]);
+  const selectedItem = visibleItems.find(item => item.id === selectedId);
+  const [tileError, setTileError] = useState(false);
   const filtersActive = Boolean(query.trim() || category || status);
 
   useEffect(() => {
@@ -125,7 +97,7 @@ export default function PublicExplorerPage() {
         <div className="explorer-heading-row">
           <div>
             <h1 id="explorer-title">Reportes de la ciudad</h1>
-            <p>Explora incidencias registradas en el área de cobertura.</p>
+            <p>Identifica el problema por su icono y consulta cómo avanza su atención.</p>
           </div>
           <span className="explorer-demo-tag">Demostración académica</span>
         </div>
@@ -158,25 +130,21 @@ export default function PublicExplorerPage() {
             <MapContainer
               center={COCHABAMBA_CENTER}
               zoom={14}
-              minZoom={14}
+              minZoom={13}
               maxZoom={18}
               maxBounds={COCHABAMBA_BOUNDS}
               maxBoundsViscosity={1}
               scrollWheelZoom
               className="explorer-leaflet"
             >
-              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
+              <TileLayer eventHandlers={{tileerror: () => setTileError(true), tileload: () => setTileError(false)}} url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
               <MapSelection items={visibleItems} selectedId={selectedId} onSelect={setSelectedId} />
               <RecenterMap />
             </MapContainer>
             <div className="explorer-map-note"><MapPin size={14} /><span>Área urbana de demostración; no representa un límite municipal oficial.</span></div>
-            <div className="explorer-map-credit">Datos sintéticos</div>
+            <div className="explorer-map-credit">Datos sintéticos</div>{tileError && <p className="explorer-tile-error" role="status">El fondo del mapa no está disponible. Puedes consultar los reportes en la lista.</p>}
           </div>
-          <div className="explorer-map-legend" aria-label="Leyenda de estados">
-            <span><i className="explorer-legend-dot is-pending" />Recibido</span>
-            <span><i className="explorer-legend-dot is-progress" />En proceso</span>
-            <span><i className="explorer-legend-dot is-finished" />Finalizado</span>
-          </div>
+          <IncidentMapLegend items={items}/>
         </div>
 
         <aside className="explorer-results" aria-label="Resultados del mapa">
@@ -189,14 +157,14 @@ export default function PublicExplorerPage() {
           {!loading && error && <div className="explorer-message explorer-error" role="alert"><AlertCircle size={18} /><p>{error}</p><button type="button" onClick={retry}><RefreshCw size={14} />Reintentar</button></div>}
           {!loading && !error && visibleItems.length === 0 && <div className="explorer-message explorer-empty"><Search size={19} /><strong>{items.length ? 'No hay resultados con estos filtros' : 'Aún no hay reportes públicos'}</strong><p>{items.length ? 'Prueba otra búsqueda o limpia los filtros.' : 'Los datos de demostración aparecerán aquí cuando estén disponibles.'}</p>{filtersActive && <button type="button" onClick={clearFilters}>Limpiar filtros</button>}</div>}
 
+          {selectedItem && <section className="explorer-selected-detail" aria-label="Avance del reporte seleccionado" aria-live="polite"><span className="explorer-detail-eyebrow">REPORTE SELECCIONADO</span><h3>{selectedItem.title}</h3><IncidentProgress status={selectedItem.status}/></section>}
           {!loading && !error && visibleItems.length > 0 && <ul className="explorer-result-list">
             {visibleItems.map((item) => {
               const active = item.id === selectedId;
               return <li key={item.id}>
                 <button className={`explorer-result${active ? ' is-selected' : ''}`} type="button" onClick={() => setSelectedId(item.id)} aria-pressed={active}>
-                  <span className={`explorer-result-marker explorer-status-${statusClass(item.status)}`}><i /></span>
-                  <span className="explorer-result-copy"><strong>{item.title}</strong><span>{publicCategoryName(item)}</span></span>
-                  <span className={`explorer-status-label explorer-status-${statusClass(item.status)}`}><i />{readableStatus(item.status)}</span>
+                  <CategoryBadge category={item.category} name={publicCategoryName(item)} iconOnly/>
+                  <span className="explorer-result-copy"><strong>{item.title}</strong><span>{publicCategoryName(item)}</span><StatusBadge status={item.status}/></span>
                   {active && <Check className="explorer-selected-check" size={15} aria-label="Seleccionado" />}
                 </button>
               </li>;

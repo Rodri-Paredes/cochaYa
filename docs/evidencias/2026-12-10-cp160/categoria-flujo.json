@@ -1,0 +1,28 @@
+{
+  "fixture": true,
+  "results": [
+    {
+      "width": 1366,
+      "required": true,
+      "preview": true,
+      "savedFields": true,
+      "reload": true,
+      "conflictPreservesIdentity": true,
+      "mapIdentity": true,
+      "reportFormIdentity": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "required": true,
+      "preview": true,
+      "savedFields": true,
+      "reload": true,
+      "conflictPreservesIdentity": true,
+      "mapIdentity": true,
+      "reportFormIdentity": true,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

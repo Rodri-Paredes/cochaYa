@@ -30,3 +30,17 @@ Si el proveedor externo rechaza las teselas del mapa en ese diálogo, la pantall
 **Verificación CP-126 (18/10/2026):** el criterio 8 pasó en Firefox: ambos enlaces de la landing abren `/mapa` sin sesión, se ven los cuatro puntos sintéticos, sus popups responden y el enlace de regreso vuelve a portada. A 390 px no hay desbordamiento. [Capturas de la vista pública](../../docs/evidencias/2026-10-18T224747759Z/tema/) y [resultado](../../docs/evidencias/2026-10-18T224747759Z/tema/resultado.json).
 
 **Evidencia anterior:** [matriz CP-37 y CP-38](../../docs/TEST-MATRIX.md), capturas en `docs/evidencias/2026-10-09/`, suite de integración de 86 comprobaciones.
+
+
+## CP-158 — Categoría y estado distinguibles (10-12-2026)
+
+- Color e icono identifican la categoría de cada marcador; una insignia con símbolo independiente identifica el estado. La leyenda explica ambas lecturas y muestra únicamente categorías/estados presentes.
+- Agua, alumbrado, áreas verdes, limpieza, baches e infraestructura conservan una identidad estable en portada, explorador, mapas de ciudadanos, técnicos y administración. Las categorías de catálogo adicionales tienen un estilo determinista y su nombre visible.
+- Cada marcador admite teclado, etiqueta accesible con título/categoría/estado, y selección visible. El detalle muestra el estado completo y el paso del proceso sin confundir finalización técnica con cierre administrativo. Rechazados y duplicados no aparecen como completados.
+- Los filtros de categoría y estado se combinan con búsqueda, sincronizan mapa/lista y permiten limpiar la consulta. Sin resultados y fallos de mapa tienen un mensaje recuperable.
+- Diseño legible a 390 y 1366 px sin desbordamiento horizontal, tipografía coherente y sin animación decorativa. El movimiento de selección respeta la preferencia de movimiento reducido.
+- Se conserva la lista pública de siete campos autorizados y el aviso de demostración. No se agregan datos privados ni se cambian permisos o estados del servidor.
+- Verificar compilación, contrato público, estilos estables ante estados desconocidos y navegación real con filtros y selección; registrar evidencias y límites de la comprobación.
+
+- Encuadre inicial con margen para todos los puntos y zoom mínimo 13 en público y diálogos; el detalle individual conserva zoom 17. La leyenda permanece visible al abrir el avance.
+- Expo conserva las identidades y el WebView escapa datos de servidor, inserta texto con `textContent` y valida el identificador antes de abrir el detalle. La exportación iOS se verifica separadamente de una prueba física.

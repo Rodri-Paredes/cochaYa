@@ -1,5 +1,28 @@
 # Registro de cambios de cochaYa!
 
+## 2026-12-10 — Identidad configurable y nueva portada (CP-160)
+
+- Categorías con icono y color persistidos, biblioteca de 12 símbolos y paleta de 10 tonos, elección explícita en administración y vista previa de marcador. API/modelo validan los valores, conservan versiones y dan defaults compatibles a datos anteriores.
+- Catálogo visual público con cinco campos mínimos; el mapa público conserva su contrato de siete campos. Web y Expo consumen la identidad elegida; formularios, leyendas y marcadores se actualizan desde el catálogo.
+- Portada recompuesta con titular breve, mapa real como pieza principal, categorías dinámicas, pasos, estados y preguntas. Entrada y revelado al desplazarse con soporte de movimiento reducido; menú móvil operable con teclado. Acceso público alineado al azul tinta.
+- Integración API **161/161**, contrato público **3/3**, identidad web/Expo, Typecheck, lint dirigido, build web y exportación iOS aprobados. Chrome a 1366/390 px: portada real y formulario/mapa con API controlada sin errores ni desbordes. [Evidencias](evidencias/2026-12-10-cp160/README.md).
+
+## 2026-12-10 — Administración y azul tinta (CP-159)
+
+- Usuarios, Categorías y Cuadrillas priorizan listado, búsqueda y acción de alta. Crear/editar abre un panel lateral con pie de acciones visible en escritorio y móvil. Usuarios usa directorio con roles y estado; categorías muestra identificación del mapa; cuadrillas presenta equipo, jefe e integrantes.
+- Crear cuadrilla separa nombre, técnicos y coordinación; búsqueda de integrantes, contador, técnicos inactivos bloqueados y jefe limitado a los seleccionados. Los miembros inactivos de una cuadrilla antigua siguen visibles para retirarlos al editar.
+- Conflictos conservan el formulario, el foco regresa al control de edición y el envío tiene exclusión de doble clic. Se corrigió el reinicio de página causado por el temporizador inicial de búsqueda. El código de categoría nueva se sugiere sin sobrescribir una edición manual.
+- Preferencia final del usuario aplicada: azul tinta `#315f86`, hover `#254b6b`, controles secundarios neutros. Tokens compartidos, botones personalizados y Expo consumen la nueva dirección; estados/categorías de mapa conservan sus colores. Etiqueta de cierre de diálogos en español.
+- Chrome real: 46 observaciones de rutas/formularios a 1366/390 px sin desbordamiento ni error JavaScript; 24 comprobaciones adicionales con API interceptada. Build/Typecheck web y Expo, exportación iOS y regresión de mapas/contrato público aprobados. [Evidencias](evidencias/2026-12-10-cp159/README.md).
+
+## 2026-12-10 — Categorías y avance legibles en los mapas (CP-158)
+
+- Categorías con color e icono estables; estado con insignia independiente y nombres completos. Leyendas compartidas en portada, explorador y mapas autenticados. Agua, alumbrado, áreas verdes, limpieza, baches e infraestructura tienen símbolos distintos; los catálogos adicionales conservan su nombre.
+- Avance con cuatro pasos y distinción entre finalización técnica y cierre validado; rechazados y duplicados conservan su condición. Iconos de categoría en listas ciudadanas y técnicas.
+- Explorador con texto mayor, filas de reportes, foco visible, selección sincronizada y leyenda siempre visible. Encuadre automático y zoom mínimo 13 en mapas públicos y de diálogo para admitir pantallas pequeñas.
+- Expo comparte las identidades visuales; WebView con marcadores accesibles, leyenda y texto seguro. Typecheck y exportación iOS aprobados; sin comprobación física nueva en teléfono.
+- Build web, ESLint dirigido, pruebas de identidad/seguridad y contrato público aprobados. Chrome: 12 observaciones a 1366/390 px sin desbordamiento ni errores. [Evidencia y reproducción](evidencias/2026-12-10-cp158/README.md).
+
 ## 2026-12-07 — Corrección final de la defensa privada (PD-02)
 
 - Se corrigió la portada con el título completo de la tesis, se restauró la redacción formal del objetivo general y de los seis específicos y se eliminó la palabra descartada de la presentación.

@@ -1,12 +1,12 @@
 .analytics-page{display:grid;gap:20px;max-width:1420px}
 .analytics-filters{border:1px solid #dce4e9;border-radius:10px;background:#fff;padding:19px 22px 15px}
 .analytics-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.analytics-filters label{display:grid;align-content:start;gap:7px;color:#41596c;font-size:12px;font-weight:600}
+.analytics-filters label{display:grid;align-content:start;gap:7px;color:var(--app-action);font-size:12px;font-weight:600}
 .analytics-filters input,.analytics-filters select{width:100%;min-width:0;min-height:43px;margin:0!important;border-radius:6px!important;background:#fff!important;font-size:13px!important}
 .analytics-filter-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:15px;border-top:1px solid #e9eef1;padding-top:13px}
-.analytics-filter-footer p{color:#637789;font-size:12px;line-height:1.45}
-.analytics-filter-footer button{display:inline-flex;min-height:40px!important;align-items:center;justify-content:center;gap:8px;border-radius:6px;background:#1b5ed7;padding:8px 15px;color:#fff;font-size:12px;font-weight:650;white-space:nowrap}
-.analytics-filter-footer button:hover{background:#154ba8}
+.analytics-filter-footer p{color:var(--app-action);font-size:12px;line-height:1.45}
+.analytics-filter-footer button{display:inline-flex;min-height:40px!important;align-items:center;justify-content:center;gap:8px;border-radius:6px;background:var(--app-action);padding:8px 15px;color:#fff;font-size:12px;font-weight:650;white-space:nowrap}
+.analytics-filter-footer button:hover{background:var(--app-action)}
 .analytics-loading{padding:38px 12px;color:#5c7184}
 .analytics-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden;border:1px solid #122c40;border-radius:10px;background:#102638;color:#fff}
 .analytics-metric{display:flex;min-height:136px;flex-direction:column;justify-content:center;padding:19px 23px}
@@ -36,10 +36,10 @@
 .analytics-daily th:last-child,.analytics-daily td:last-child{text-align:right;width:95px;font-variant-numeric:tabular-nums}
 .analytics-daily tbody tr+tr{border-top:1px solid #edf1f3}
 .analytics-daily td{color:#2b4559;font-size:13px}
-.analytics-daily td button{display:inline-flex;align-items:center;gap:6px;color:#1b56b3;font-size:13px;font-weight:600;text-align:left}
+.analytics-daily td button{display:inline-flex;align-items:center;gap:6px;color:var(--app-action);font-size:13px;font-weight:600;text-align:left}
 .analytics-daily td button:hover{text-decoration:underline}
-.analytics-report-link{display:inline-flex;min-height:44px;align-items:center;justify-content:space-between;gap:18px;justify-self:start;border:1px solid #bfcddd;border-radius:6px;background:#fff;padding:8px 15px;color:#1d4f9b;font-size:13px;font-weight:600}
-.analytics-report-link:hover{border-color:#7fa5d4;background:#f4f8ff}
+.analytics-report-link{display:inline-flex;min-height:44px;align-items:center;justify-content:space-between;gap:18px;justify-self:start;border:1px solid #e2ebda;border-radius:6px;background:#fff;padding:8px 15px;color:var(--app-action);font-size:13px;font-weight:600}
+.analytics-report-link:hover{border-color:#b1c5a8;background:#f4f8ff}
 @media(max-width:1120px){.analytics-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-analysis-grid{grid-template-columns:1fr}.analytics-map{height:340px}}
 @media(max-width:760px){.analytics-page{gap:14px}.analytics-filters{padding:16px}.analytics-filter-grid{gap:12px}.analytics-filter-footer{align-items:stretch;flex-direction:column;gap:9px}.analytics-filter-footer button{width:100%}.analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-metric{min-height:112px;padding:16px}.analytics-metric:nth-child(3){border-left:0;border-top:1px solid #ffffff27}.analytics-metric:nth-child(4){border-top:1px solid #ffffff27}.analytics-metric strong{font-size:30px}.analytics-category>header,.analytics-density>header,.analytics-daily>header{padding:16px}.analytics-bars{padding:19px 16px}.analytics-map{height:300px}.analytics-page :is(.analytics-category,.analytics-density,.analytics-daily) header>span{font-size:10px}.analytics-page :is(.analytics-category,.analytics-density,.analytics-daily) h2{font-size:16px}}
 @media(max-width:420px){.analytics-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-page :is(.analytics-category,.analytics-density,.analytics-daily) header{flex-direction:column;gap:5px}.analytics-page :is(.analytics-category,.analytics-density,.analytics-daily) header>span{margin:0}}

@@ -13,6 +13,8 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import DashboardLayout from '../components/layout/DashboardLayout';
+import {CategoryBadge} from '../components/common/IncidentMapVisuals';
+import {configureCategoryVisuals} from '../lib/incidentMapVisuals';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -85,7 +87,7 @@ export default function ReportIncidentPage() {
 
   const [categories,setCategories] = useState<{id:string;label:string;description:string}[]>([]);
   const [categoriesLoading,setCategoriesLoading] = useState(true);
-  const loadCategories = () => { setCategoriesLoading(true); api<{code:string;name:string;active:boolean}[]>('/catalogs/categories').then(items=>setCategories(items.filter(c=>c.active).map(c=>({id:c.code,label:c.name,description:categoryHint(c.code,c.name)})))).catch(e=>setError(e.message)).finally(()=>setCategoriesLoading(false)); };
+  const loadCategories = () => { setCategoriesLoading(true); api<{code:string;name:string;active:boolean}[]>('/catalogs/categories').then(items=>{configureCategoryVisuals(items);setCategories(items.filter(c=>c.active).map(c=>({id:c.code,label:c.name,description:categoryHint(c.code,c.name)})));}).catch(e=>setError(e.message)).finally(()=>setCategoriesLoading(false)); };
   useEffect(loadCategories,[]);
   useEffect(() => () => { nearbyRequestId.current += 1; }, []);
   const priorities = [
@@ -232,7 +234,7 @@ export default function ReportIncidentPage() {
                     )}
                   >
                     <div className="relative z-10">
-                      <div className="mb-2 text-blue-700"><MapPin className="w-6 h-6" aria-hidden="true" /></div>
+                      <div className="mb-2"><CategoryBadge category={category.id} name={category.label} iconOnly/></div>
                       <p className="font-bold text-sm text-slate-900">
                         {category.label}
                       </p>
@@ -244,7 +246,7 @@ export default function ReportIncidentPage() {
                       <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        className="absolute top-2 right-2 w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center shadow"
+                        className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center shadow"
                       >
                         <Check className="w-3 h-3 text-white" />
                       </motion.div>
@@ -364,7 +366,7 @@ export default function ReportIncidentPage() {
               size="lg"
               onClick={handleSubmit}
               disabled={isSubmitting || preparingPhotos}
-              className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-md shadow-blue-600/20 rounded-xl gap-2 h-12 text-base"
+              className="w-full bg-primary hover:bg-primary text-white font-bold shadow-md shadow-none rounded-xl gap-2 h-12 text-base"
             >
               {isSubmitting ? (
                 <>
@@ -428,7 +430,7 @@ export default function ReportIncidentPage() {
             {/* Tips card */}
             <div className="bg-blue-50/70 border border-blue-200 rounded-2xl p-5">
               <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center flex-shrink-0 font-bold">
+                <div className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center flex-shrink-0 font-bold">
                   <AlertTriangle className="w-4 h-4" />
                 </div>
                 <div>
@@ -458,7 +460,7 @@ export default function ReportIncidentPage() {
             </DialogHeader>
             <DialogFooter className="mt-2 gap-2 sm:gap-2">
               <Button variant="outline" className="rounded-xl" onClick={resetForm}>Crear otro reporte</Button>
-              <Button className="rounded-xl bg-blue-600 text-white hover:bg-blue-500" onClick={() => navigate('/my-reports')}>Ver mis reportes</Button>
+              <Button className="rounded-xl bg-primary text-white hover:bg-primary" onClick={() => navigate('/my-reports')}>Ver mis reportes</Button>
             </DialogFooter>
           </> : null}
         </DialogContent>

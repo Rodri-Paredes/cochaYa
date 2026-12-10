@@ -1,0 +1,78 @@
+{
+  "results": [
+    {
+      "label": "portada-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "markers": 4
+    },
+    {
+      "label": "publico-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "markers": 4
+    },
+    {
+      "label": "publico-restaurado-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "markers": 4
+    },
+    {
+      "label": "ciudadano-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "markers": 4
+    },
+    {
+      "label": "tecnico-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "markers": 1
+    },
+    {
+      "label": "admin-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "markers": 4
+    },
+    {
+      "label": "portada-390",
+      "width": 390,
+      "scroll": 390,
+      "markers": 4
+    },
+    {
+      "label": "publico-390",
+      "width": 390,
+      "scroll": 390,
+      "markers": 4
+    },
+    {
+      "label": "publico-restaurado-390",
+      "width": 390,
+      "scroll": 390,
+      "markers": 4
+    },
+    {
+      "label": "ciudadano-390",
+      "width": 390,
+      "scroll": 390,
+      "markers": 4
+    },
+    {
+      "label": "tecnico-390",
+      "width": 390,
+      "scroll": 390,
+      "markers": 1
+    },
+    {
+      "label": "admin-390",
+      "width": 390,
+      "scroll": 390,
+      "markers": 4
+    }
+  ],
+  "errors": [],
+  "output": "docs/evidencias/2026-12-10-cp158"
+}

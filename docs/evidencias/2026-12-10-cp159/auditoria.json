@@ -1,0 +1,327 @@
+{
+  "results": [
+    {
+      "label": "publico-/-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 17
+    },
+    {
+      "label": "publico-/mapa-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 12
+    },
+    {
+      "label": "publico-/login-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 8
+    },
+    {
+      "label": "publico-/register-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 4
+    },
+    {
+      "label": "ciudadano-/dashboard-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 15
+    },
+    {
+      "label": "ciudadano-/report-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 23
+    },
+    {
+      "label": "ciudadano-/my-reports-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 14
+    },
+    {
+      "label": "ciudadano-/notifications-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 31
+    },
+    {
+      "label": "ciudadano-/profile-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 8
+    },
+    {
+      "label": "tecnico-/technician-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 16
+    },
+    {
+      "label": "tecnico-/notifications-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 15
+    },
+    {
+      "label": "tecnico-/profile-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 6
+    },
+    {
+      "label": "admin-/admin-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 24
+    },
+    {
+      "label": "admin-/catalogs/users-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 22
+    },
+    {
+      "label": "users-editor-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 27
+    },
+    {
+      "label": "admin-/catalogs/categories-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 32
+    },
+    {
+      "label": "categories-editor-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 35
+    },
+    {
+      "label": "admin-/catalogs/teams-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 18
+    },
+    {
+      "label": "teams-editor-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 21
+    },
+    {
+      "label": "admin-/analytics-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 16
+    },
+    {
+      "label": "admin-/activity-report-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 10
+    },
+    {
+      "label": "admin-/notifications-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 14
+    },
+    {
+      "label": "admin-/profile-1366",
+      "width": 1366,
+      "scroll": 1366,
+      "blue": [],
+      "buttons": 10
+    },
+    {
+      "label": "publico-/-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 14
+    },
+    {
+      "label": "publico-/mapa-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 12
+    },
+    {
+      "label": "publico-/login-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 8
+    },
+    {
+      "label": "publico-/register-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 4
+    },
+    {
+      "label": "ciudadano-/dashboard-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 16
+    },
+    {
+      "label": "ciudadano-/report-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 24
+    },
+    {
+      "label": "ciudadano-/my-reports-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 15
+    },
+    {
+      "label": "ciudadano-/notifications-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 32
+    },
+    {
+      "label": "ciudadano-/profile-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 9
+    },
+    {
+      "label": "tecnico-/technician-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 17
+    },
+    {
+      "label": "tecnico-/notifications-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 16
+    },
+    {
+      "label": "tecnico-/profile-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 7
+    },
+    {
+      "label": "admin-/admin-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 25
+    },
+    {
+      "label": "admin-/catalogs/users-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 23
+    },
+    {
+      "label": "users-editor-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 28
+    },
+    {
+      "label": "admin-/catalogs/categories-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 33
+    },
+    {
+      "label": "categories-editor-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 36
+    },
+    {
+      "label": "admin-/catalogs/teams-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 19
+    },
+    {
+      "label": "teams-editor-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 22
+    },
+    {
+      "label": "admin-/analytics-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 17
+    },
+    {
+      "label": "admin-/activity-report-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 11
+    },
+    {
+      "label": "admin-/notifications-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 15
+    },
+    {
+      "label": "admin-/profile-390",
+      "width": 390,
+      "scroll": 390,
+      "blue": [],
+      "buttons": 11
+    }
+  ],
+  "errors": []
+}

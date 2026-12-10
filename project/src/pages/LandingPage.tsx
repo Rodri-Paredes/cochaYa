@@ -1,189 +1,63 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Building2, Camera, ChevronRight, CircleHelp, ClipboardCheck, Droplets, FileText, Lightbulb, MapPin, RefreshCw, Trees, Trash2, Wrench } from 'lucide-react';
+import {useEffect, useRef, useState} from 'react';
+import {Link} from 'react-router-dom';
+import {ArrowDown, ArrowRight, ArrowUpRight, Camera, Check, ClipboardCheck, LocateFixed, MapPin, Menu, RefreshCw, ShieldCheck, X} from 'lucide-react';
 import PublicDemoMap from '../components/common/PublicDemoMap';
-import { getSession } from '../lib/api';
-import { publicCategoryName, type PublicIncident } from '../lib/publicExplorer';
-import { usePublicIncidents } from '../hooks/usePublicIncidents';
+import {CategoryBadge, StatusBadge} from '../components/common/IncidentMapVisuals';
+import {useCategoryVisualVersion} from '../hooks/useCategoryVisuals';
+import {categoryVisuals, getCategoryVisual, readCategoryCatalog} from '../lib/incidentMapVisuals';
+import {getSession} from '../lib/api';
+import {usePublicIncidents} from '../hooks/usePublicIncidents';
 import '../styles/landing.css';
 
-const categories = [
-  { name: 'Baches y calzadas', description: 'Huecos, hundimientos y daño en la calzada.', Icon: Wrench },
-  { name: 'Alumbrado público', description: 'Luminarias apagadas o con funcionamiento irregular.', Icon: Lightbulb },
-  { name: 'Áreas verdes', description: 'Deterioro en parques, plazas, jardines y áreas comunes.', Icon: Trees },
-  { name: 'Basura y limpieza', description: 'Acumulación de residuos en calles y espacios públicos.', Icon: Trash2 },
-  { name: 'Agua', description: 'Fugas visibles u otros problemas de agua en espacios públicos.', Icon: Droplets },
-  { name: 'Infraestructura', description: 'Daño en mobiliario y otros elementos de uso público.', Icon: Building2 },
-];
-
-const requirements = [
-  { title: 'Título', detail: 'Obligatorio · de 10 a 120 caracteres', Icon: FileText },
-  { title: 'Descripción', detail: 'Obligatoria · de 10 a 1.000 caracteres', Icon: CircleHelp },
-  { title: 'Fotografías', detail: 'De 1 a 3 · PNG, JPEG o WebP · se ajustan automáticamente', Icon: Camera },
-  { title: 'Ubicación', detail: 'Punto confirmado dentro del área urbana de demostración', Icon: MapPin },
-];
-
-const statusFlow = [
-  { key: 'pending', title: 'Recibido', detail: 'El reporte quedó registrado y espera gestión.' },
-  { key: 'in_progress', title: 'En proceso', detail: 'Un técnico inició la atención del reporte.' },
-  { key: 'resolved', title: 'Finalizado por técnico', detail: 'El trabajo fue registrado y espera validación administrativa.' },
-  { key: 'closed', title: 'Cierre validado', detail: 'Administración revisó y confirmó el cierre.' },
-];
-
-const statusLabels: Record<string, string> = {
-  pending: 'Recibido',
-  in_progress: 'En proceso',
-  resolved: 'Finalizado por técnico',
-  closed: 'Cierre validado',
-  rejected: 'Rechazado',
-  duplicate: 'Duplicado',
+const categoryDescriptions: Record<string,string> = {
+  potholes:'Baches, hundimientos y daños en la calzada.', street_lights:'Luminarias apagadas o que funcionan de forma irregular.',
+  green_areas:'Parques, plazas y espacios verdes descuidados.', garbage:'Residuos acumulados y espacios que necesitan limpieza.',
+  water:'Fugas visibles y problemas de agua en espacios públicos.', infrastructure:'Mobiliario urbano y elementos de uso público dañados.',
 };
-
-function statusClass(status: string) {
-  return status.replace(/[^a-z_]/g, '');
-}
-
-function RecentReport({ item }: { item: PublicIncident }) {
-  return <li className="home-report-row">
-    <span className={`home-report-marker is-${statusClass(item.status)}`} aria-hidden="true" />
-    <span className="home-report-copy">
-      <strong>{item.title}</strong>
-      <span>{publicCategoryName(item)}</span>
-    </span>
-    <span className={`home-report-status is-${statusClass(item.status)}`}>{statusLabels[item.status] || item.status.replace(/_/g, ' ')}</span>
-  </li>;
-}
-
+const steps = [
+  {title:'Ubica lo que pasa.',detail:'Señala el punto en el mapa y elige la categoría del problema.',Icon:LocateFixed},
+  {title:'Muéstralo con claridad.',detail:'Describe lo que observaste y adjunta de una a tres fotografías.',Icon:Camera},
+  {title:'Sigue su atención.',detail:'Consulta el avance, las actualizaciones y el historial desde tu cuenta.',Icon:ClipboardCheck},
+];
+const states = [
+  {key:'pending',label:'Recibido',detail:'Tu reporte quedó registrado.'},
+  {key:'in_progress',label:'En proceso',detail:'El equipo técnico está atendiendo el caso.'},
+  {key:'resolved',label:'Finalizado por técnico',detail:'El trabajo terminó y espera revisión.'},
+  {key:'closed',label:'Cierre validado',detail:'Administración confirmó el cierre.'},
+];
 export default function LandingPage() {
-  const { items, loading, error, retry } = usePublicIncidents();
-  const session = getSession();
-  const reportPath = session?.role === 'citizen' ? '/report' : session?.role === 'admin' ? '/admin' : session?.role === 'technician' ? '/technician' : '/login';
-  const reportLabel = session?.role === 'citizen' ? 'Crear un reporte' : session ? 'Abrir mi panel' : 'Crear un reporte';
-
-  return <div className="landing-page">
+  const {items,loading,error,retry}=usePublicIncidents();
+  const version=useCategoryVisualVersion();
+  const session=getSession(), root=useRef<HTMLDivElement>(null);
+  const [menuOpen,setMenuOpen]=useState(false);
+  const reportPath=session?.role==='citizen'?'/report':session?.role==='admin'?'/admin':session?.role==='technician'?'/technician':'/login';
+  const reportLabel=session&&session.role!=='citizen'?'Abrir mi panel':'Reportar un problema';
+  const catalog=readCategoryCatalog();
+  const categories=(version ? catalog : Object.entries(categoryVisuals).map(([code,visual])=>({code,name:visual.name,active:true}))).filter(item=>item.active!==false);
+  useEffect(()=>{
+    if(!root.current || typeof IntersectionObserver==='undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const elements=[...root.current.querySelectorAll('[data-reveal]')];
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-revealed');observer.unobserve(entry.target);}}),{threshold:.1});
+    elements.forEach(element=>{element.classList.add('reveal-ready');observer.observe(element);});
+    return()=>{observer.disconnect();elements.forEach(element=>element.classList.remove('reveal-ready'));};
+  },[]);
+  useEffect(()=>{if(!menuOpen)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){setMenuOpen(false);document.querySelector<HTMLButtonElement>('.landing-menu-toggle')?.focus();}};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[menuOpen]);
+  return <div className="landing-page" ref={root}>
     <a className="landing-skip" href="#contenido">Saltar al contenido</a>
-
-    <header className="landing-header">
-      <nav className="landing-nav" aria-label="Navegación principal">
-        <Link className="landing-brand" to="/" aria-label="cochaYa!, inicio">
-          <span className="landing-brand-mark"><MapPin size={19} strokeWidth={2.2} /></span>
-          <span>cochaYa<span>!</span></span>
-        </Link>
-
-        <div className="landing-nav-links">
-          <Link to="/mapa">Reportes públicos</Link>
-          <a href="#categorias">Categorías</a>
-          <a href="#estados">Estados</a>
-        </div>
-
-        <div className="landing-nav-actions">
-          <Link className="landing-login" to={session ? '/profile' : '/login'}>{session ? 'Mi cuenta' : 'Iniciar sesión'}</Link>
-          <Link className="landing-nav-cta" to={session ? reportPath : '/register'}>{session?.role === 'citizen' ? 'Nuevo reporte' : session ? 'Abrir mi panel' : 'Crear cuenta'} <ArrowUpRight size={16} /></Link>
-        </div>
-      </nav>
-    </header>
-
+    <header className="landing-header"><nav className="landing-nav" aria-label="Navegación principal">
+      <Link className="landing-brand" to="/" aria-label="cochaYa!, inicio"><span className="landing-brand-mark"><MapPin size={21}/></span><span>cochaYa<span>!</span></span></Link>
+      <div className="landing-nav-links"><a href="#como-funciona">Cómo funciona</a><a href="#categorias">Qué puedes reportar</a><Link to="/mapa">Explorar el mapa</Link></div>
+      <div className="landing-nav-actions"><Link className="landing-login" to={session?'/profile':'/login'}>{session?'Mi cuenta':'Iniciar sesión'}</Link><Link className="landing-nav-cta" to={session?reportPath:'/register'}>{session?'Abrir mi panel':'Crear cuenta'}<ArrowUpRight size={16}/></Link><button type="button" className="landing-menu-toggle" aria-label={menuOpen?'Cerrar navegación':'Abrir navegación'} aria-expanded={menuOpen} aria-controls="landing-mobile-navigation" onClick={()=>setMenuOpen(value=>!value)}>{menuOpen?<X size={22}/>:<Menu size={22}/>}</button></div>
+    </nav>{menuOpen&&<nav id="landing-mobile-navigation" className="landing-mobile-navigation" aria-label="Navegación móvil"><a href="#como-funciona" onClick={()=>setMenuOpen(false)}>Cómo funciona</a><a href="#categorias" onClick={()=>setMenuOpen(false)}>Qué puedes reportar</a><Link to="/mapa">Explorar el mapa</Link><Link to={session?reportPath:'/register'}>{session?'Abrir mi panel':'Crear una cuenta'}</Link></nav>}</header>
     <main id="contenido" className="landing-main">
       <section className="home-hero" aria-labelledby="landing-title">
-        <div className="home-intro">
-          <p className="home-location"><MapPin size={16} aria-hidden="true" /> Cochabamba, Bolivia</p>
-          <h1 id="landing-title">Reportes de espacios públicos</h1>
-          <p className="home-lede">cochaYa! permite registrar problemas de calles, alumbrado, áreas verdes y otros espacios de uso público. Cada reporte señala un lugar, describe lo ocurrido y adjunta fotografías; luego puedes consultar los cambios desde tu cuenta.</p>
-          <div className="home-actions">
-            <Link className="home-action-primary" to={reportPath}>{reportLabel}<ArrowRight size={17} /></Link>
-            <Link className="home-action-secondary" to="/mapa">Consultar reportes <MapPin size={16} /></Link>
-          </div>
-          <p className="home-academic-note">Proyecto de grado con datos sintéticos. No es un canal oficial del Gobierno Municipal de Cochabamba.</p>
-          <ul className="home-feature-list" aria-label="Funciones de cochaYa!">
-            <li><FileText size={17} /><span><strong>Registrar</strong> un problema con ubicación y evidencia.</span></li>
-            <li><MapPin size={17} /><span><strong>Consultar</strong> reportes de demostración en el mapa.</span></li>
-            <li><ClipboardCheck size={17} /><span><strong>Revisar</strong> el estado y el Historial de tus reportes.</span></li>
-          </ul>
-        </div>
-
-        <section className="home-observatory" aria-labelledby="home-map-title">
-          <div className="home-observatory-heading">
-            <div>
-              <h2 id="home-map-title">Mapa y reportes de demostración</h2>
-              <p>Ejemplos públicos para mostrar cómo se consulta la información.</p>
-            </div>
-            <Link className="home-open-map" to="/mapa" aria-label="Abrir explorador de reportes"><ArrowUpRight size={18} /></Link>
-          </div>
-
-          <div className="home-map-frame">
-            <PublicDemoMap items={items} loading={loading} error={error} />
-            <span className="home-map-area"><MapPin size={12} /> Cobertura urbana de demostración</span>
-          </div>
-
-          <div className="home-reports-heading">
-            <h3>Registros de ejemplo</h3>
-            <span>{loading ? 'Cargando…' : error ? 'No disponibles' : `${items.length} en el mapa`}</span>
-          </div>
-
-          {loading && <div className="home-feed-state" role="status"><span className="home-feed-spinner" />Cargando reportes…</div>}
-          {!loading && error && <div className="home-feed-error" role="alert"><p>No se pudo cargar el mapa de reportes.</p><button className="home-retry" type="button" onClick={retry}><RefreshCw size={14} /> Reintentar</button></div>}
-          {!loading && !error && items.length === 0 && <p className="home-feed-empty">Aún no hay ejemplos disponibles.</p>}
-          {!loading && !error && items.length > 0 && <ul className="home-report-list">{items.map((item) => <RecentReport key={item.id} item={item} />)}</ul>}
-
-          <Link className="home-all-reports" to="/mapa">Abrir el mapa con búsqueda y filtros <ChevronRight size={16} /></Link>
-        </section>
+        <div className="home-intro"><p className="home-location"><span/>COCHABAMBA, BOLIVIA</p><h1 id="landing-title">Tu barrio,<br/><span>en el mapa.</span></h1><p className="home-lede">Un bache. Una fuga. Una luminaria apagada.<br className="home-desktop-break"/> Lo que ves en tu zona, repórtalo en cochaYa!</p><p className="home-supporting-copy">Ubica el problema, comparte una foto y consulta cómo avanza su atención. Todo desde un mismo lugar.</p><div className="home-actions"><Link className="home-action-primary" to={reportPath}>{reportLabel}<ArrowUpRight size={18}/></Link><Link className="home-action-secondary" to="/mapa">Explorar el mapa<ArrowRight size={18}/></Link></div><div className="home-service-notes"><span><MapPin size={15}/>Ubicación precisa</span><span><Camera size={15}/>Evidencia visual</span><span><ClipboardCheck size={15}/>Seguimiento</span></div><div className="home-academic-note"><ShieldCheck size={16}/><p>Prototipo académico con datos de demostración.<br/>No es un canal oficial del Gobierno Municipal.</p></div><a className="home-scroll-cue" href="#como-funciona"><ArrowDown size={15}/>Conoce cómo funciona</a></div>
+        <section className="home-observatory" aria-labelledby="home-map-title"><div className="home-observatory-heading"><div><p className="home-map-eyebrow">UNA CIUDAD, MUCHOS DETALLES</p><h2 id="home-map-title">Cochabamba, de cerca.</h2></div><span className="home-demo-label">Mapa de demostración</span></div><div className="home-map-frame"><PublicDemoMap items={items} loading={loading} error={error}/></div><div className="home-reports-heading"><h3>Así se ve un reporte</h3><span>{loading?'Consultando…':error?'Sin conexión':`${items.length} ejemplos públicos`}</span></div>{loading&&<p className="home-feed-state" role="status">Cargando ejemplos…</p>}{!loading&&error&&<div className="home-feed-error" role="alert"><p>No se pudieron cargar los ejemplos.</p><button className="home-retry" type="button" onClick={retry}><RefreshCw size={15}/>Reintentar</button></div>}{!loading&&!error&&!items.length&&<p className="home-feed-state">Aún no hay ejemplos disponibles.</p>}{!loading&&!error&&!!items.length&&<ul className="home-report-list">{items.slice(0,2).map(item=><li key={item.id} className="home-report-row"><CategoryBadge category={item.category} name={item.categoryName} iconOnly/><div className="home-report-copy"><strong>{item.title}</strong><CategoryBadge category={item.category} name={item.categoryName}/></div><StatusBadge status={item.status}/></li>)}</ul>}<Link className="home-all-reports" to="/mapa">Ver todos los reportes de demostración<ArrowUpRight size={16}/></Link></section>
       </section>
-
-      <section id="categorias" className="landing-section landing-categories" aria-labelledby="categories-title">
-        <div className="landing-section-intro">
-          <h2 id="categories-title">Qué problemas puedes reportar</h2>
-          <p>Elige la categoría que describa mejor el problema que observaste.</p>
-        </div>
-        <ul className="landing-category-list">
-          {categories.map(({ name, description, Icon }) => <li key={name}>
-            <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
-            <div><h3>{name}</h3><p>{description}</p></div>
-          </li>)}
-        </ul>
-      </section>
-
-      <section id="requisitos" className="landing-section landing-requirements" aria-labelledby="requirements-title">
-        <div className="landing-section-intro">
-          <h2 id="requirements-title">Antes de enviar el reporte</h2>
-          <p>Ten a mano estos datos para completar el formulario sin interrupciones.</p>
-        </div>
-        <ul className="home-requirement-list">
-          {requirements.map(({ title, detail, Icon }) => <li key={title}>
-            <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
-            <strong>{title}</strong>
-            <span>{detail}</span>
-          </li>)}
-        </ul>
-      </section>
-
-      <section id="estados" className="landing-section landing-statuses" aria-labelledby="statuses-title">
-        <div className="landing-section-intro">
-          <h2 id="statuses-title">Qué significa cada estado</h2>
-          <p>Consulta el avance de tus casos en “Mis reportes”. Los cambios aparecen también en su Historial.</p>
-        </div>
-        <ol className="home-status-flow">
-          {statusFlow.map(({ key, title, detail }) => <li key={key}>
-            <span className={`home-status-marker is-${statusClass(key)}`} aria-hidden="true" />
-            <div><h3>{title}</h3><p>{detail}</p></div>
-          </li>)}
-        </ol>
-        <p className="home-status-exceptions"><strong>Rechazado o duplicado:</strong> si el caso recibe uno de estos estados, revisa en el Historial el motivo o el reporte relacionado.</p>
-      </section>
-
-      <section className="home-how-to" aria-label="Pasos para crear un reporte">
-        <p><strong>1. Ubica</strong> el lugar en el mapa.</p>
-        <p><strong>2. Describe</strong> el problema y adjunta de 1 a 3 fotografías.</p>
-        <p><strong>3. Consulta</strong> el estado desde tu cuenta.</p>
-        <Link to={reportPath}>Empezar un reporte <ArrowRight size={15} /></Link>
-      </section>
-    </main>
-
-    <footer id="acerca" className="landing-footer">
-      <Link className="landing-brand landing-footer-brand" to="/">
-        <span className="landing-brand-mark"><MapPin size={17} strokeWidth={2.2} /></span>
-        <span>cochaYa<span>!</span></span>
-      </Link>
-      <p>Proyecto de grado para registrar y consultar reportes sobre espacios públicos en Cochabamba. No representa un canal oficial del Gobierno Municipal.</p>
-      <span className="landing-footer-place">Cochabamba, Bolivia</span>
-    </footer>
+      <section className="home-how-section" id="como-funciona" aria-labelledby="how-title" data-reveal><div className="landing-section-intro"><p className="landing-kicker">DE LO QUE VES A LO QUE REPORTAS</p><h2 id="how-title">Haz visible el problema.</h2><p>No necesitas saber de trámites. Empieza por lo que observaste.</p></div><ol className="home-steps">{steps.map(({title,detail,Icon},index)=><li key={title}><div className="home-step-top"><span>0{index+1}</span><Icon size={27} strokeWidth={1.5}/></div><h3>{title}</h3><p>{detail}</p>{index<2&&<ArrowRight className="home-step-arrow" size={20}/>}</li>)}</ol></section>
+      <section className="landing-categories" id="categorias" aria-labelledby="categories-title" data-reveal><div className="landing-section-intro"><p className="landing-kicker">EL ESPACIO QUE COMPARTIMOS</p><h2 id="categories-title">¿Qué pasa en tu zona?</h2><p>Encuentra la categoría que mejor describa el problema.</p></div><ul className="landing-category-list">{categories.map(category=>{const visual=getCategoryVisual(category.code,category.name);return <li key={category.code}><CategoryBadge category={category.code} name={category.name} iconOnly/><div><h3>{visual.name}</h3><p>{categoryDescriptions[category.code]||'Describe el problema y señala dónde ocurre.'}</p></div><Check size={16} className="home-category-check"/></li>;})}</ul>{!categories.length&&<p className="home-feed-state">No hay categorías disponibles por ahora.</p>}</section>
+      <section className="landing-statuses" id="estados" aria-labelledby="statuses-title" data-reveal><div className="landing-section-intro"><p className="landing-kicker">CADA PASO, A LA VISTA</p><h2 id="statuses-title">Reportar es solo el comienzo.</h2><p>Consulta la situación de tu caso y el historial de sus actualizaciones.</p></div><ol className="home-status-flow">{states.map((state,index)=><li key={state.key}><div className="home-state-step"><span>{index+1}</span>{index<states.length-1&&<i/>}</div><StatusBadge status={state.key}/><p>{state.detail}</p></li>)}</ol><p className="home-status-exceptions">Si un reporte se rechaza o se identifica como duplicado, el motivo se muestra en su historial.</p></section>
+      <section className="home-practical" aria-labelledby="practical-title" data-reveal><div><p className="landing-kicker">ANTES DE EMPEZAR</p><h2 id="practical-title">Un reporte claro<br/>hace la diferencia.</h2><p>Necesitarás una cuenta, una ubicación dentro de la cobertura de demostración y de una a tres fotografías del problema.</p><Link to={reportPath}>Empezar un reporte<ArrowUpRight size={17}/></Link></div><div className="home-questions"><details><summary>¿Qué información debo incluir?</summary><p>Un título de 10 a 120 caracteres, una descripción de 10 a 1.000, la categoría, el punto en el mapa y de una a tres fotografías.</p></details><details><summary>¿Mis datos personales aparecen en el mapa?</summary><p>El mapa público muestra únicamente reportes sintéticos de demostración. No publica nombres, fotografías ni el historial privado de una persona.</p></details><details><summary>¿Puedo usarlo como canal municipal?</summary><p>cochaYa! es un proyecto de grado. Esta demostración no reemplaza los canales oficiales del Gobierno Municipal de Cochabamba.</p></details></div></section>
+    </main><footer className="landing-footer"><Link className="landing-brand" to="/"><span className="landing-brand-mark"><MapPin size={19}/></span><span>cochaYa<span>!</span></span></Link><p>Un proyecto para mirar la ciudad con más atención.</p><span>Cochabamba, Bolivia · Proyecto de grado</span></footer>
   </div>;
 }
